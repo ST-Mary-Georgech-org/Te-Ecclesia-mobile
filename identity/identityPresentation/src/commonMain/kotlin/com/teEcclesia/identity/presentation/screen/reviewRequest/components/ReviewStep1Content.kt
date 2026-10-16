@@ -26,22 +26,22 @@ import com.teEcclesia.designsystem.components.textField.CustomTextField
 import com.teEcclesia.designsystem.theme.theme.Theme
 import com.teEcclesia.designsystem.utils.Preview
 import com.teEcclesia.designsystem.utils.asString
-import com.teEcclesia.identity.presentation.screen.reviewRequest.actionTypeLabel
+import com.teEcclesia.identity.domain.model.DeaconsSchoolStatus
 import com.teEcclesia.identity.domain.model.Priest
 import com.teEcclesia.identity.domain.model.ShamamsaStudyStatus
 import com.teEcclesia.identity.domain.model.UserSummary
 import com.teEcclesia.identity.presentation.screen.register.UploadTarget
-import com.teEcclesia.shared.domain.model.SafeByteArray
 import com.teEcclesia.identity.presentation.screen.register.components.AvatarPicker
 import com.teEcclesia.identity.presentation.screen.register.components.FilePickOption
 import com.teEcclesia.identity.presentation.screen.reviewRequest.ReviewAndEditRequestInteractionListener
 import com.teEcclesia.identity.presentation.screen.reviewRequest.ReviewAndEditRequestUiState
+import com.teEcclesia.identity.presentation.screen.reviewRequest.actionTypeLabel
 import com.teEcclesia.identity.presentation.shared.components.AddressFieldsSection
 import com.teEcclesia.identity.presentation.shared.components.ConfessionPriestField
 import com.teEcclesia.identity.presentation.shared.components.ContactInfoFields
 import com.teEcclesia.identity.presentation.shared.components.FourNamesFields
-import com.teEcclesia.identity.domain.model.DeaconsSchoolStatus
 import com.teEcclesia.lookups.domain.model.LookupResponse
+import com.teEcclesia.shared.domain.model.SafeByteArray
 import com.teEcclesia.shared.domain.model.UserRole
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -53,6 +53,7 @@ import teecclesia.designsystem.generated.resources.code
 import teecclesia.designsystem.generated.resources.confession_priest
 import teecclesia.designsystem.generated.resources.display_name
 import teecclesia.designsystem.generated.resources.display_name_hint
+import teecclesia.designsystem.generated.resources.file_identity_card
 import teecclesia.designsystem.generated.resources.ic_church_mark
 import teecclesia.designsystem.generated.resources.ic_clock
 import teecclesia.designsystem.generated.resources.ic_contact
@@ -60,18 +61,17 @@ import teecclesia.designsystem.generated.resources.ic_eye_closed
 import teecclesia.designsystem.generated.resources.ic_eye_opened
 import teecclesia.designsystem.generated.resources.ic_home_mark
 import teecclesia.designsystem.generated.resources.ic_profile_mark
-import teecclesia.designsystem.generated.resources.last_action_title
 import teecclesia.designsystem.generated.resources.job
 import teecclesia.designsystem.generated.resources.job_hint
+import teecclesia.designsystem.generated.resources.last_action_title
 import teecclesia.designsystem.generated.resources.national_id
 import teecclesia.designsystem.generated.resources.national_id_hint
 import teecclesia.designsystem.generated.resources.next_step
 import teecclesia.designsystem.generated.resources.optional_password_hint
 import teecclesia.designsystem.generated.resources.password
 import teecclesia.designsystem.generated.resources.personal_info
-import teecclesia.designsystem.generated.resources.upload_national_id_card
-import teecclesia.designsystem.generated.resources.file_identity_card
 import teecclesia.designsystem.generated.resources.should_have_whatsapp
+import teecclesia.designsystem.generated.resources.upload_national_id_card
 import teecclesia.designsystem.generated.resources.view_attendance_history
 
 @Composable
@@ -79,7 +79,8 @@ fun ReviewStep1Content(
     state: ReviewAndEditRequestUiState,
     listener: ReviewAndEditRequestInteractionListener,
     modifier: Modifier = Modifier,
-    onFileClickIdentityCertificate: (() -> Unit)? = null
+    onFileClickIdentityCertificate: (() -> Unit)? = null,
+    onCopyPhoneNumber: ((phone: String, isMobile: Boolean) -> Unit)? = null
 ) {
     val scrollState = rememberScrollState()
 
@@ -124,7 +125,7 @@ fun ReviewStep1Content(
                         color = Theme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        text = state.actionTakenAt.orEmpty(),
+                        text = state.actionTakenAt,
                         style = Theme.typography.bodyMedium,
                         color = Theme.colorScheme.onSurface
                     )
@@ -139,6 +140,10 @@ fun ReviewStep1Content(
                 type = AppButtonType.Secondary,
                 modifier = Modifier.fillMaxWidth()
             )
+//            DevLoginButton(
+//                userId = state.userId,
+//                modifier = Modifier.fillMaxWidth()
+//            )
         }
 
         ReviewSectionCard(
@@ -257,7 +262,8 @@ fun ReviewStep1Content(
                 onLoadNextPriests = listener::onLoadNextPriests,
                 onExternalPriestNameChange = listener::onConfessionPriestNameChanged,
                 onExternalPriestChurchChange = listener::onConfessionPriestChurchChanged,
-                onExternalPriestPhoneChange = listener::onConfessionPriestPhoneChanged
+                onExternalPriestPhoneChange = listener::onConfessionPriestPhoneChanged,
+                onCopyExternalPriestPhone = onCopyPhoneNumber?.let { copy -> { copy(state.confessionPriestPhone, true) } }
             )
         }
 
@@ -275,7 +281,9 @@ fun ReviewStep1Content(
                 email = state.email,
                 onEmailChange = listener::onEmailChanged,
                 emailError = state.emailError?.asString(),
-                supportingTextPhone = stringResource(Res.string.should_have_whatsapp)
+                supportingTextPhone = stringResource(Res.string.should_have_whatsapp),
+                onCopyPhone = onCopyPhoneNumber?.let { copy -> { copy(state.phone, true) } },
+                onCopyHomePhone = onCopyPhoneNumber?.let { copy -> { copy(state.homePhone, false) } }
             )
             
             if (state.isUpdateMode) {

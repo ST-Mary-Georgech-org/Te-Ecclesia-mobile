@@ -17,11 +17,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.teEcclesia.designsystem.createClipEntry
+import com.teEcclesia.shared.domain.utils.formatWithEgyptCountryCode
+import kotlinx.coroutines.launch
 import com.teEcclesia.designsystem.components.dialog.ImageViewerDialog
 import com.teEcclesia.designsystem.components.dialog.PdfViewerDialog
 import com.teEcclesia.designsystem.components.icon.Icon
@@ -77,6 +82,21 @@ private fun ReviewAndEditRequestContent(
     state: ReviewAndEditRequestUiState,
     listener: ReviewAndEditRequestInteractionListener
 ) {
+    val clipboard = LocalClipboard.current
+    val scope = rememberCoroutineScope()
+
+    val onCopyPhoneNumber: (String, Boolean) -> Unit = { phone, isMobile ->
+        val textToCopy = if (isMobile) phone.formatWithEgyptCountryCode() else phone
+        scope.launch {
+            clipboard.setClipEntry(
+                clipEntry = createClipEntry(
+                    text = textToCopy,
+                    label = "Phone Number"
+                )
+            )
+        }
+    }
+
     BackHandler(enabled = state.canGoPrevious) {
         listener.onPreviousStep()
     }
@@ -185,12 +205,14 @@ private fun ReviewAndEditRequestContent(
                         1 -> ReviewStep1Content(
                             state = state,
                             listener = listener,
-                            onFileClickIdentityCertificate = listener::onClickIdentityCertificate
+                            onFileClickIdentityCertificate = listener::onClickIdentityCertificate,
+                            onCopyPhoneNumber = onCopyPhoneNumber
                         )
                         2 -> ReviewStep2Content(
                             state = state,
                             listener = listener,
-                            onFileClickOrdinationCertificate = listener::onClickOrdinationCertificate
+                            onFileClickOrdinationCertificate = listener::onClickOrdinationCertificate,
+                            onCopyPhoneNumber = onCopyPhoneNumber
                         )
                     }
                 }

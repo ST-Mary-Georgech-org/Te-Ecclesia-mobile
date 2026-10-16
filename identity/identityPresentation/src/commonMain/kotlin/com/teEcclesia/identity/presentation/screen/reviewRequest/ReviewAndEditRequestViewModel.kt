@@ -71,6 +71,7 @@ import kotlinx.coroutines.Job
 import teecclesia.designsystem.generated.resources.invalid_phone_format
 import teecclesia.designsystem.generated.resources.invalid_year_format
 import teecclesia.designsystem.generated.resources.user_created_successfully
+import com.teEcclesia.shared.domain.utils.removeEgyptCountryCode
 
 class ReviewAndEditRequestViewModel(
     private val userId: String? = null,
@@ -284,15 +285,15 @@ class ReviewAndEditRequestViewModel(
         tryToCall(
             block = { profileRepository.getUserProfile(uid) },
             onSuccess = { profile ->
-                val preloadedFatherPhone = profile.makhdoomProfile?.fatherPhone?.let { if (it.startsWith("+201")) it.removePrefix("+2") else it } ?: ""
-                val preloadedFatherWhatsapp = profile.makhdoomProfile?.fatherWhatsapp?.let { if (it.startsWith("+201")) it.removePrefix("+2") else it } ?: ""
+                val preloadedFatherPhone = profile.makhdoomProfile?.fatherPhone?.removeEgyptCountryCode() ?: ""
+                val preloadedFatherWhatsapp = profile.makhdoomProfile?.fatherWhatsapp?.removeEgyptCountryCode() ?: ""
                 val isFatherSame = preloadedFatherWhatsapp.isBlank() || preloadedFatherWhatsapp == preloadedFatherPhone
 
-                val preloadedMotherPhone = profile.makhdoomProfile?.motherPhone?.let { if (it.startsWith("+201")) it.removePrefix("+2") else it } ?: ""
-                val preloadedMotherWhatsapp = profile.makhdoomProfile?.motherWhatsapp?.let { if (it.startsWith("+201")) it.removePrefix("+2") else it } ?: ""
+                val preloadedMotherPhone = profile.makhdoomProfile?.motherPhone?.removeEgyptCountryCode() ?: ""
+                val preloadedMotherWhatsapp = profile.makhdoomProfile?.motherWhatsapp?.removeEgyptCountryCode() ?: ""
                 val isMotherSame = preloadedMotherWhatsapp.isBlank() || preloadedMotherWhatsapp == preloadedMotherPhone
-                val cleanedExternalPriestPhone = if (profile.externalConfessionPhone.startsWith("+201")) profile.externalConfessionPhone.removePrefix("+2") else profile.externalConfessionPhone
-                val cleanedPhone = if (profile.phone.startsWith("+201")) profile.phone.removePrefix("+2") else profile.phone
+                val cleanedExternalPriestPhone = profile.externalConfessionPhone.removeEgyptCountryCode()
+                val cleanedPhone = profile.phone.removeEgyptCountryCode()
                 val isMale = if (profile.gender == Gender.FEMALE) false else isMaleFromEgyptianNationalId(profile.nationalId) ?: (profile.gender == Gender.MALE)
 
                 updateState {

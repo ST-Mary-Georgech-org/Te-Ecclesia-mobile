@@ -28,15 +28,18 @@ import com.teEcclesia.appEntryPoint.MainEntryInteractionListener
 import com.teEcclesia.designsystem.components.bottomNavigation.BottomNavigationBar
 import com.teEcclesia.designsystem.theme.theme.Theme
 import com.teEcclesia.identity.api.AttendanceServicesRoute
+import com.teEcclesia.identity.api.MyAttendanceRoute
 import com.teEcclesia.identity.api.ProfileRoute
 import com.teEcclesia.identity.api.RegistrationRequestsRoute
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import teecclesia.designsystem.generated.resources.Res
 import teecclesia.designsystem.generated.resources.attendance
+import teecclesia.designsystem.generated.resources.ic_calendar
 import teecclesia.designsystem.generated.resources.ic_document
 import teecclesia.designsystem.generated.resources.ic_folder
 import teecclesia.designsystem.generated.resources.ic_profile
+import teecclesia.designsystem.generated.resources.my_attendance
 import teecclesia.designsystem.generated.resources.profile
 import teecclesia.designsystem.generated.resources.requests
 
@@ -106,6 +109,15 @@ fun BoxScope.AppBottomNavigationBar(
                     }
 
                     bottomNavigationItem(
+                        selectedIcon = painterResource(Res.drawable.ic_calendar),
+                        notSelectedIcon = painterResource(Res.drawable.ic_calendar),
+                        title = stringResource(Res.string.my_attendance),
+                        entry = {
+                            interactionListener.resetToRoute(MyAttendanceRoute)
+                        }
+                    )
+
+                    bottomNavigationItem(
                         selectedIcon = painterResource(Res.drawable.ic_profile),
                         notSelectedIcon = painterResource(Res.drawable.ic_profile),
                         title = stringResource(Res.string.profile),
@@ -134,6 +146,7 @@ private fun getSelectedNavigationIndex(
 //    items.add(HomeRoute)
     if (hasAttendanceAccess) items.add(AttendanceServicesRoute)
     if (hasRequestsAccess) items.add(RegistrationRequestsRoute)
+    items.add(MyAttendanceRoute)
     items.add(ProfileRoute)
 
     return items.indexOfFirst { it::class == route?.let { r -> r::class } }

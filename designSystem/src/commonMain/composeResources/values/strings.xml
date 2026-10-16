@@ -380,6 +380,9 @@
     <string name="no_attendance_history_found">No attendance history recorded</string>
     <string name="total_attended_sessions">Total Attended Sessions</string>
     <string name="attended_at">Recorded at</string>
+    <string name="my_attendance">My Attendance</string>
+    <string name="me">Me</string>
+    <string name="parent_me_format">%1$s (Me)</string>
 
     <!-- Admin Send Notification Strings -->
     <string name="send_notification">Send Notification</string>
@@ -449,4 +452,13 @@
     <!-- Flavor / Age Restrictions -->
     <string name="error_kids_app_age_restriction">This app is intended for children under 13 years old. Please download and use the standard Te Ecclesia app.</string>
     <string name="error_full_app_age_restriction">This app is intended for users 13 years and older. Please download and use the Te Ecclesia Kids app.</string>
+
+    <!-- View Profile Details -->
+    <string name="view_profile_details">View Profile Details</string>
+    <string name="profile_details">Profile Details</string>
+    <string name="no_file_uploaded">No file uploaded</string>
+    <string name="not_specified">Not specified</string>
+    <string name="no_partner">No partner added</string>
+    <string name="no_children">No children added</string>
+    <string name="copied">Copied!</string>
 </resources>

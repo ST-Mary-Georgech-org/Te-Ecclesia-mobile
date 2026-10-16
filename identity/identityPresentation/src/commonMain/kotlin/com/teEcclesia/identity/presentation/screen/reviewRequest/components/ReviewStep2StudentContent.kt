@@ -67,7 +67,8 @@ fun ReviewStep2StudentContent(
     state: ReviewAndEditRequestUiState,
     listener: ReviewAndEditRequestInteractionListener,
     modifier: Modifier = Modifier,
-    onFileClickOrdinationCertificate: (() -> Unit)? = null
+    onFileClickOrdinationCertificate: (() -> Unit)? = null,
+    onCopyPhoneNumber: ((phone: String, isMobile: Boolean) -> Unit)? = null
 ) {
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -286,7 +287,11 @@ fun ReviewStep2StudentContent(
                 onMotherWhatsappChange = listener::onMotherWhatsappChange,
                 motherWhatsappError = state.motherWhatsappError?.asString(),
                 isMotherWhatsappSameAsPhone = state.isMotherWhatsappSameAsPhone,
-                onToggleMotherWhatsappSameAsPhone = listener::onToggleMotherWhatsappSameAsPhone
+                onToggleMotherWhatsappSameAsPhone = listener::onToggleMotherWhatsappSameAsPhone,
+                onCopyFatherPhone = onCopyPhoneNumber?.let { copy -> { copy(state.fatherPhone, true) } },
+                onCopyFatherWhatsapp = onCopyPhoneNumber?.let { copy -> { copy(state.fatherWhatsapp, true) } },
+                onCopyMotherPhone = onCopyPhoneNumber?.let { copy -> { copy(state.motherPhone, true) } },
+                onCopyMotherWhatsapp = onCopyPhoneNumber?.let { copy -> { copy(state.motherWhatsapp, true) } }
             )
         }
     }

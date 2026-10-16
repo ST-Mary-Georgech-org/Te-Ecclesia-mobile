@@ -10,6 +10,7 @@ import com.teEcclesia.identity.api.EditSuggestionsRoute
 import com.teEcclesia.identity.api.DeletionRequestsRoute
 import com.teEcclesia.identity.api.LoginRoute
 import com.teEcclesia.identity.api.UsersSearchRoute
+import com.teEcclesia.identity.api.ViewProfileDetailsRoute
 import com.teEcclesia.identity.domain.repository.AuthenticationRepository
 import com.teEcclesia.identity.domain.repository.ProfileRepository
 import com.teEcclesia.identity.domain.repository.SettingsRepository
@@ -135,6 +136,10 @@ class ProfileViewModel(
             onSuccess = { },
             onError = { }
         )
+    }
+
+    fun onClickViewProfileDetails() {
+        navigate(ViewProfileDetailsRoute())
     }
 
     fun onClickEditProfile() {

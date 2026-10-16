@@ -63,5 +63,6 @@ interface AttendanceRepository {
     suspend fun addAttendee(eventId: Long, code: String): EventAttendee
     suspend fun removeAttendee(eventId: Long, userId: String)
     suspend fun getUserAttendanceHistory(userId: String, serviceId: Long? = null, page: Int, size: Int = 20): PagedData<UserAttendanceHistory>
+    suspend fun getMyAttendanceHistory(serviceId: Long?, page: Int, size: Int): PagedData<UserAttendanceHistory>
 }
 

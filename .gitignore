@@ -42,3 +42,5 @@ DerivedData/
 iosApp/KotlinMultiplatformLinkedPackage/
 .antigravityignore
 /goldie
+
+**/DevLogin*

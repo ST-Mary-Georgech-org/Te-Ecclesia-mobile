@@ -3,6 +3,7 @@ package com.teEcclesia.identity.presentation.di
 import com.teEcclesia.identity.presentation.screen.academicYear.AcademicYearSettingsViewModel
 import com.teEcclesia.identity.presentation.screen.attendance.events.EventsListViewModel
 import com.teEcclesia.identity.presentation.screen.attendance.history.AttendanceHistoryViewModel
+import com.teEcclesia.identity.presentation.screen.attendance.myAttendance.MyAttendanceViewModel
 import com.teEcclesia.identity.presentation.screen.attendance.register.AttendanceRegisterViewModel
 import com.teEcclesia.identity.presentation.screen.attendance.services.ServicesListViewModel
 import com.teEcclesia.identity.presentation.screen.login.LoginViewModel
@@ -19,6 +20,7 @@ import com.teEcclesia.identity.presentation.screen.usersSearch.UsersSearchViewMo
 import com.teEcclesia.identity.presentation.screen.areaSuggestion.AreaSuggestionsSettingsViewModel
 import com.teEcclesia.identity.presentation.screen.deletionRequests.DeletionRequestsViewModel
 import com.teEcclesia.identity.presentation.screen.reviewDeletionRequest.ReviewDeletionRequestViewModel
+import com.teEcclesia.identity.presentation.screen.viewProfileDetails.ViewProfileDetailsViewModel
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
@@ -80,6 +82,7 @@ val identityScreensModule = module {
             attendanceRepository = get()
         )
     }
+    viewModelOf(::MyAttendanceViewModel)
 
     viewModel { parameters ->
         ReviewAndEditRequestViewModel(
@@ -90,6 +93,12 @@ val identityScreensModule = module {
             lookupRepository = get(),
             authorizationService = get(),
             appFlavorConfig = get()
+        )
+    }
+    viewModel { parameters ->
+        ViewProfileDetailsViewModel(
+            userId = parameters.getOrNull<String>(),
+            profileRepository = get()
         )
     }
     viewModel { parameters ->

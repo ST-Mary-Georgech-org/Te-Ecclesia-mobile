@@ -72,6 +72,7 @@ import teecclesia.designsystem.generated.resources.academic_year
 import teecclesia.designsystem.generated.resources.edit
 import teecclesia.designsystem.generated.resources.edit_area_suggestions
 import teecclesia.designsystem.generated.resources.send_notification
+import teecclesia.designsystem.generated.resources.view_profile_details
 
 @Composable
 fun ProfileScreen(
@@ -90,6 +91,7 @@ fun ProfileScreen(
     ProfileContent(
         state = state,
         onClickNotifications = viewModel::onClickNotifications,
+        onClickViewProfileDetails = viewModel::onClickViewProfileDetails,
         onLanguageSelected = viewModel::onLanguageSelected,
         onThemeSelected = viewModel::onThemeSelected,
         onClickEditProfile = viewModel::onClickEditProfile,
@@ -115,6 +117,7 @@ fun ProfileScreen(
 private fun ProfileContent(
     state: ProfileScreenState,
     onClickNotifications: () -> Unit,
+    onClickViewProfileDetails: () -> Unit,
     onLanguageSelected: (language: AppLanguage) -> Unit,
     onThemeSelected: (theme: AppTheme) -> Unit,
     onClickEditProfile: () -> Unit,
@@ -243,6 +246,15 @@ private fun ProfileContent(
         QrCodeSection(
             userCode = state.userCode,
             modifier = Modifier.fillMaxWidth()
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        AppButton(
+            type = AppButtonType.Secondary,
+            onClick = onClickViewProfileDetails,
+            modifier = Modifier.fillMaxWidth(),
+            text = stringResource(Res.string.view_profile_details)
         )
 
         Spacer(modifier = Modifier.height(24.dp))
@@ -492,6 +504,7 @@ private fun ProfileContentPreview() = Theme {
             unreadNotificationsCount = 5
         ),
         onClickNotifications = {},
+        onClickViewProfileDetails = {},
         onLanguageSelected = {},
         onThemeSelected = {},
         onClickEditProfile = {},

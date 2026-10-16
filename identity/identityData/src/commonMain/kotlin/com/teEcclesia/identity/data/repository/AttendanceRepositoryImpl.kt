@@ -256,5 +256,22 @@ class AttendanceRepositoryImpl(
         }
         return response.toPagedData { it.toDomain() }
     }
+
+    override suspend fun getMyAttendanceHistory(
+        serviceId: Long?,
+        page: Int,
+        size: Int
+    ): PagedData<UserAttendanceHistory> {
+        val response = tryToExecute<BasePagedData<UserAttendanceHistoryDto>> {
+            get("/api/v1/attendance/my-history") {
+                parameter("page", page)
+                parameter("size", size)
+                if (serviceId != null) {
+                    parameter("serviceId", serviceId)
+                }
+            }
+        }
+        return response.toPagedData { it.toDomain() }
+    }
 }
 

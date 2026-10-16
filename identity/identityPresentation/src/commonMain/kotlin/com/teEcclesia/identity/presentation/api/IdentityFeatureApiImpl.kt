@@ -8,6 +8,7 @@ import com.teEcclesia.identity.api.AttendanceEventsRoute
 import com.teEcclesia.identity.api.AttendanceRegisterRoute
 import com.teEcclesia.identity.api.AttendanceServicesRoute
 import com.teEcclesia.identity.api.AttendanceHistoryRoute
+import com.teEcclesia.identity.api.MyAttendanceRoute
 import com.teEcclesia.identity.api.CreateNewPasswordRoute
 import com.teEcclesia.identity.api.ForgotPasswordRoute
 import com.teEcclesia.identity.api.IdentityFeatureApi
@@ -27,6 +28,7 @@ import com.teEcclesia.identity.presentation.screen.academicYear.AcademicYearSett
 import com.teEcclesia.identity.presentation.screen.areaSuggestion.AreaSuggestionsSettingScreen
 import com.teEcclesia.identity.presentation.screen.attendance.events.EventsListScreen
 import com.teEcclesia.identity.presentation.screen.attendance.history.AttendanceHistoryScreen
+import com.teEcclesia.identity.presentation.screen.attendance.myAttendance.MyAttendanceScreen
 import com.teEcclesia.identity.presentation.screen.attendance.register.AttendanceRegisterScreen
 import com.teEcclesia.identity.presentation.screen.attendance.services.ServicesListScreen
 import com.teEcclesia.identity.presentation.screen.login.LoginScreen
@@ -38,8 +40,10 @@ import com.teEcclesia.identity.presentation.screen.resetPassword.createNewPasswo
 import com.teEcclesia.identity.presentation.screen.resetPassword.forgotPassword.ForgotPasswordScreen
 import com.teEcclesia.identity.presentation.screen.resetPassword.verifyEmail.VerifyEmailResetPasswordScreen
 import com.teEcclesia.identity.presentation.screen.resetPassword.verifyPhone.VerifyPhoneResetPasswordScreen
+import com.teEcclesia.identity.api.ViewProfileDetailsRoute
 import com.teEcclesia.identity.presentation.screen.reviewRequest.ReviewAndEditRequestScreen
 import com.teEcclesia.identity.presentation.screen.usersSearch.UsersSearchScreen
+import com.teEcclesia.identity.presentation.screen.viewProfileDetails.ViewProfileDetailsScreen
 
 import com.teEcclesia.identity.api.DeletionRequestsRoute
 import com.teEcclesia.identity.api.ReviewDeletionRequestRoute
@@ -111,8 +115,14 @@ class IdentityFeatureApiImpl : IdentityFeatureApi {
                     userName = route.userName
                 )
             }
+            entry<MyAttendanceRoute> {
+                MyAttendanceScreen()
+            }
             entry<EditSuggestionsRoute> {
                 AreaSuggestionsSettingScreen()
+            }
+            entry<ViewProfileDetailsRoute> { route ->
+                ViewProfileDetailsScreen(userId = route.userId)
             }
         }
     }

@@ -51,7 +51,8 @@ fun ReviewStep2Content(
     state: ReviewAndEditRequestUiState,
     listener: ReviewAndEditRequestInteractionListener,
     modifier: Modifier = Modifier,
-    onFileClickOrdinationCertificate: (() -> Unit)? = null
+    onFileClickOrdinationCertificate: (() -> Unit)? = null,
+    onCopyPhoneNumber: ((phone: String, isMobile: Boolean) -> Unit)? = null
 ) {
     val scrollState = rememberScrollState()
 
@@ -113,7 +114,8 @@ fun ReviewStep2Content(
                 UserRole.MAKHDOOM -> ReviewStep2StudentContent(
                     state = state,
                     listener = listener,
-                    onFileClickOrdinationCertificate = onFileClickOrdinationCertificate
+                    onFileClickOrdinationCertificate = onFileClickOrdinationCertificate,
+                    onCopyPhoneNumber = onCopyPhoneNumber
                 )
                 UserRole.KHADEM -> ReviewStep2ServantContent(
                     state = state,

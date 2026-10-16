@@ -66,6 +66,8 @@ fun CustomTextField(
     modifier: Modifier = Modifier,
     labelText: String = "",
     leadingIcon: Painter? = null,
+    onLeadingIconClick: (() -> Unit)? = null,
+    showLeadingDivider: Boolean = onLeadingIconClick == null,
     trailingIcon: Painter? = null,
     onTrailingIconClick: (() -> Unit)? = null,
     trailingIconColor: Color? = null,
@@ -195,7 +197,7 @@ fun CustomTextField(
         }
     }
 
-    val rememberedLeadingIcon = remember(leadingIcon) {
+    val rememberedLeadingIcon = remember(leadingIcon, onLeadingIconClick, showLeadingDivider, onClick, isRtl) {
         leadingIcon?.let { painter ->
             @Composable {
                 Row(
@@ -212,15 +214,25 @@ fun CustomTextField(
                                 if (isRtl) Modifier.scale(scaleX = -1f, scaleY = 1f)
                                 else Modifier
                             )
+                            .thenIf(onLeadingIconClick != null || onClick != null) {
+                                clickableNoRipple {
+                                    onLeadingIconClick?.invoke() ?: onClick?.let {
+                                        focusManager.clearFocus()
+                                        it()
+                                    }
+                                }
+                            }
                     )
 
-                    Box(
-                        Modifier
-                            .padding(horizontal = 12.dp)
-                            .width(1.dp)
-                            .height(30.dp)
-                            .background(colors.outlineVariant)
-                    )
+                    if (showLeadingDivider) {
+                        Box(
+                            Modifier
+                                .padding(horizontal = 12.dp)
+                                .width(1.dp)
+                                .height(30.dp)
+                                .background(colors.outlineVariant)
+                        )
+                    }
                 }
             }
         }

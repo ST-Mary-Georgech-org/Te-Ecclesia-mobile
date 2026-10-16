@@ -101,4 +101,10 @@ data class AttendanceHistoryRoute(
 ) : NavKey
 
 @Serializable
+data object MyAttendanceRoute : NavKey
+
+@Serializable
 data object EditSuggestionsRoute : NavKey
+
+@Serializable
+data class ViewProfileDetailsRoute(val userId: String? = null) : NavKey

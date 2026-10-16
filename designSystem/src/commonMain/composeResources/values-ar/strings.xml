@@ -380,6 +380,9 @@
     <string name="no_attendance_history_found">لا يوجد سجل حضور مسجل</string>
     <string name="total_attended_sessions">إجمالي مرات الحضور</string>
     <string name="attended_at">تم التسجيل</string>
+    <string name="my_attendance">حضوري</string>
+    <string name="me">أنا</string>
+    <string name="parent_me_format">%1$s (أنا)</string>
 
     <!-- Admin Send Notification Strings -->
     <string name="send_notification">إرسال إشعار</string>
@@ -449,4 +452,13 @@
     <!-- Flavor / Age Restrictions -->
     <string name="error_kids_app_age_restriction">هذا التطبيق مخصص للأطفال دون 13 عاماً فقط. يرجى تحميل تطبيق تي إكليسيا الأساسي.</string>
     <string name="error_full_app_age_restriction">هذا التطبيق مخصص لمن هم في سن 13 عاماً فما فوق. يرجى تحميل تطبيق تي إكليسيا جونيور.</string>
+
+    <!-- View Profile Details -->
+    <string name="view_profile_details">عرض كافة البيانات</string>
+    <string name="profile_details">بيانات الحساب</string>
+    <string name="no_file_uploaded">لم يتم رفع ملف</string>
+    <string name="not_specified">غير محدد</string>
+    <string name="no_partner">لم تتم إضافة شريك</string>
+    <string name="no_children">لم تتم إضافة أبناء</string>
+    <string name="copied">تم النسخ</string>
 </resources>

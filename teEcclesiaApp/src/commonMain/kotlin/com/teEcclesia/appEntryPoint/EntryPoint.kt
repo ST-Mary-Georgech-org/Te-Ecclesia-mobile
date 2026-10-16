@@ -30,6 +30,7 @@ import com.teEcclesia.designsystem.navigation.effector.EffectHandler
 import com.teEcclesia.designsystem.navigation.effector.Effector
 import com.teEcclesia.home.api.HomeRoute
 import com.teEcclesia.identity.api.AttendanceServicesRoute
+import com.teEcclesia.identity.api.MyAttendanceRoute
 import com.teEcclesia.identity.api.ProfileRoute
 import com.teEcclesia.identity.api.RegistrationRequestsRoute
 import com.teEcclesia.identity.domain.service.AuthorizationService
@@ -120,6 +121,7 @@ fun EntryPoint(
             || currentRoute is ProfileRoute
             || currentRoute is RegistrationRequestsRoute
             || currentRoute is AttendanceServicesRoute
+            || currentRoute is MyAttendanceRoute
 
     Box(
         modifier = Modifier.fillMaxSize(),
