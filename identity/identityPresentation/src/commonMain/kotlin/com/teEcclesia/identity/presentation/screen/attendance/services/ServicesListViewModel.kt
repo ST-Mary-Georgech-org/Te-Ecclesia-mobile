@@ -4,6 +4,7 @@ import com.teEcclesia.designsystem.navigation.BaseViewModel
 import com.teEcclesia.designsystem.utils.UiText
 import com.teEcclesia.designsystem.utils.getLocalizedErrorMessage
 import com.teEcclesia.identity.api.AttendanceEventsRoute
+import com.teEcclesia.identity.api.ViewProfileDetailsRoute
 import com.teEcclesia.identity.domain.model.attendance.AttendeeUserPreview
 import com.teEcclesia.identity.domain.model.attendance.ChurchService
 import com.teEcclesia.identity.domain.model.attendance.ResponsibleServant
@@ -631,6 +632,12 @@ class ServicesListViewModel(
                 isResponsible = service.isResponsible
             )
         )
+    }
+
+    override fun onClickServant(servant: ResponsibleServant) {
+        if (servant.id.isNotBlank()) {
+            navigate(ViewProfileDetailsRoute(userId = servant.id))
+        }
     }
 }
 

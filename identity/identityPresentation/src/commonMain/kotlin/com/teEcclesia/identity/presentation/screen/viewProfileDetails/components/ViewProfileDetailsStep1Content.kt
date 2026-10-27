@@ -33,6 +33,7 @@ import com.teEcclesia.designsystem.components.textField.CustomTextField
 import com.teEcclesia.designsystem.modifier.clickableNoRipple
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.teEcclesia.designsystem.theme.theme.Theme
+import com.teEcclesia.identity.domain.model.UserSummary
 import com.teEcclesia.identity.presentation.screen.reviewRequest.components.ReviewSectionCard
 import com.teEcclesia.identity.presentation.screen.viewProfileDetails.ViewProfileDetailsInteractionListener
 import com.teEcclesia.identity.presentation.screen.viewProfileDetails.ViewProfileDetailsUiState
@@ -201,57 +202,59 @@ fun ViewProfileDetailsStep1Content(
                 enabled = false
             )
 
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                Text(
-                    text = stringResource(Res.string.file_identity_card),
-                    style = Theme.typography.bodyMedium,
-                    color = Theme.colorScheme.onSurfaceVariant
-                )
-                if (!state.identityDocumentFileName.isNullOrBlank() || state.identityDocumentBytes != null) {
-                    val displayFileName = getDisplayFileName(
-                        fileTitle = stringResource(Res.string.file_identity_card),
-                        fileName = state.identityDocumentFileName,
-                        fileBytes = state.identityDocumentBytes
+            if (state.isIdentityDocumentUploadEnabled) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text(
+                        text = stringResource(Res.string.file_identity_card),
+                        style = Theme.typography.bodyMedium,
+                        color = Theme.colorScheme.onSurfaceVariant
                     )
-                    Row(
-                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
+                    if (!state.identityDocumentFileName.isNullOrBlank() || state.identityDocumentBytes != null) {
+                        val displayFileName = getDisplayFileName(
+                            fileTitle = stringResource(Res.string.file_identity_card),
+                            fileName = state.identityDocumentFileName,
+                            fileBytes = state.identityDocumentBytes
+                        )
                         Row(
-                            modifier = Modifier
-                                .border(
-                                    width = 1.dp,
-                                    color = Theme.colorScheme.outlineVariant,
-                                    shape = RoundedCornerShape(16.dp)
-                                )
-                                .clickableNoRipple(onClick = listener::onClickIdentityCertificate)
-                                .padding(horizontal = 12.dp, vertical = 8.dp),
+                            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Icon(
-                                painter = painterResource(Res.drawable.ic_document),
-                                contentDescription = null,
-                                tint = Theme.colorScheme.primary,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Text(
-                                text = displayFileName,
-                                style = Theme.typography.bodyMedium,
-                                color = Theme.colorScheme.onSurface
-                            )
+                            Row(
+                                modifier = Modifier
+                                    .border(
+                                        width = 1.dp,
+                                        color = Theme.colorScheme.outlineVariant,
+                                        shape = RoundedCornerShape(16.dp)
+                                    )
+                                    .clickableNoRipple(onClick = listener::onClickIdentityCertificate)
+                                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Icon(
+                                    painter = painterResource(Res.drawable.ic_document),
+                                    contentDescription = null,
+                                    tint = Theme.colorScheme.primary,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                                Text(
+                                    text = displayFileName,
+                                    style = Theme.typography.bodyMedium,
+                                    color = Theme.colorScheme.onSurface
+                                )
+                            }
                         }
+                    } else {
+                        Text(
+                            text = stringResource(Res.string.no_file_uploaded),
+                            style = Theme.typography.bodyMedium,
+                            color = Theme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                        )
                     }
-                } else {
-                    Text(
-                        text = stringResource(Res.string.no_file_uploaded),
-                        style = Theme.typography.bodyMedium,
-                        color = Theme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                    )
                 }
             }
 
@@ -460,6 +463,8 @@ private fun ViewProfileDetailsStep1ContentPreview() = Theme {
         override fun onDismissImageViewer() {}
         override fun onDismissPdfViewer() {}
         override fun onRetryPdfViewer() {}
+        override fun onClickChild(child: UserSummary) {}
+        override fun onClickPartner(partner: UserSummary) {}
     }
     ViewProfileDetailsStep1Content(state = state, listener = listener, onCopyPhoneNumber = { _, _ -> })
 }

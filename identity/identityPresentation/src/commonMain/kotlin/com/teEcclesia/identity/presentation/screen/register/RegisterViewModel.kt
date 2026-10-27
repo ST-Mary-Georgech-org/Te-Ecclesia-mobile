@@ -484,6 +484,7 @@ class RegisterViewModel(
                 lastNameError = lastNameError,
                 displayNameError = displayNameError,
                 nationalIdError = nationalIdError,
+                isNationalIdAgeMismatch = flavorAgeError != null,
                 parentConsentError = parentConsentErr,
                 identityCertificateError = identityCertificateError,
                 isMale = isMale,
@@ -586,6 +587,7 @@ class RegisterViewModel(
                 copy(
                     nationalId = value,
                     nationalIdError = error,
+                    isNationalIdAgeMismatch = flavorAgeError != null,
                     isMale = isMale,
                     isUnder13 = isUnder13,
                     isParentConsentAgreed = newConsentAgreed,

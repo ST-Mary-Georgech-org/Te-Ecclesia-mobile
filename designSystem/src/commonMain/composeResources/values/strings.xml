@@ -461,4 +461,20 @@
     <string name="no_partner">No partner added</string>
     <string name="no_children">No children added</string>
     <string name="copied">Copied!</string>
+
+    <!-- Age Confirmation & Cross-App Links -->
+    <string name="age_confirmation_checkbox_title">I confirm that I am 13 years old or older</string>
+    <string name="error_age_confirmation_required">You must confirm that you are 13 or older to continue</string>
+    <string name="under_13_download_kids_hint">If you are under 13 years old, </string>
+    <string name="over_13_download_adult_hint">If you are 13 years old or older, </string>
+    <string name="download_kids_version">Kids Version</string>
+    <string name="download_main_version">Standard Version</string>
+    <string name="download_kids_version_action">Download Kids Version</string>
+    <string name="download_main_version_action">Download Standard Version</string>
+    <string name="please_download">Please download </string>
+
+    <!-- Permanent Account Deletion -->
+    <string name="permanent_deletion_notice">To completely and permanently delete all your data with no future recovery, please fill out </string>
+    <string name="permanent_deletion_form_link">this form</string>
+    <string name="permanent_deletion_contact_notice">, and you will be contacted to complete the deletion.</string>
 </resources>

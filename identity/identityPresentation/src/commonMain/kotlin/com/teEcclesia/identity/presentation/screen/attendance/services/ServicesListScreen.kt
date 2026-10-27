@@ -278,6 +278,7 @@ private fun ServicesListPreview() = Theme {
             override fun onClickService(service: ChurchService) {}
             override fun onRefresh() {}
             override fun onLoadMore() {}
+            override fun onClickServant(servant: ResponsibleServant) {}
         }
     )
 }

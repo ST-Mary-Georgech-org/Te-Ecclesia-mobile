@@ -126,4 +126,7 @@ interface ReviewAndEditRequestInteractionListener {
     fun onDeaconSchoolPaidAmountChange(amount: String)
     fun onDeaconSchoolStatusSelected(status: DeaconsSchoolStatus)
     fun onToggleDeaconSchoolStatusSheet(visible: Boolean)
+
+    fun onClickChild(child: UserSummary)
+    fun onClickPartner(partner: UserSummary)
 }

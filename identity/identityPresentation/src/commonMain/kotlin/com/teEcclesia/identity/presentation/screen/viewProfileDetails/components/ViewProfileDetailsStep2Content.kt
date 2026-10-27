@@ -31,6 +31,7 @@ import com.teEcclesia.designsystem.components.icon.Icon
 import com.teEcclesia.designsystem.components.text.Text
 import com.teEcclesia.designsystem.components.textField.CustomTextField
 import com.teEcclesia.designsystem.modifier.clickableNoRipple
+import com.teEcclesia.designsystem.modifier.thenIfNotNull
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.teEcclesia.designsystem.theme.theme.Theme
 import com.teEcclesia.designsystem.utils.asString
@@ -129,7 +130,7 @@ fun ViewProfileDetailsStep2Content(
                 ServantDetailsSection(state = state, listener = listener)
             }
             UserRole.PARENT -> {
-                ParentDetailsSection(state = state)
+                ParentDetailsSection(state = state, listener = listener)
             }
             UserRole.KAHEN -> {
                 KahenDetailsSection(state = state, listener = listener)
@@ -293,7 +294,7 @@ private fun ServantDetailsSection(
     }
 
     if (state.isAlsoParent) {
-        ParentDetailsSection(state = state)
+        ParentDetailsSection(state = state, listener = listener)
     }
 }
 
@@ -325,18 +326,24 @@ private fun KahenDetailsSection(
     }
 
     if (state.isAlsoParent) {
-        ParentDetailsSection(state = state)
+        ParentDetailsSection(state = state, listener = listener)
     }
 }
 
 @Composable
-private fun ParentDetailsSection(state: ViewProfileDetailsUiState) {
+private fun ParentDetailsSection(
+    state: ViewProfileDetailsUiState,
+    listener: ViewProfileDetailsInteractionListener
+) {
     ReviewSectionCard(
         title = stringResource(Res.string.partner),
         icon = painterResource(Res.drawable.ic_family)
     ) {
         state.selectedPartner?.let { partner ->
-            UserSummaryItem(user = partner)
+            UserSummaryItem(
+                user = partner,
+                onClick = { listener.onClickPartner(partner) }
+            )
         } ?: Text(
             text = stringResource(Res.string.no_partner),
             style = Theme.typography.bodyMedium,
@@ -350,7 +357,10 @@ private fun ParentDetailsSection(state: ViewProfileDetailsUiState) {
     ) {
         if (state.selectedChildren.isNotEmpty()) {
             state.selectedChildren.forEach { child ->
-                UserSummaryItem(user = child)
+                UserSummaryItem(
+                    user = child,
+                    onClick = { listener.onClickChild(child) }
+                )
             }
         } else {
             Text(
@@ -582,13 +592,19 @@ private fun ParentsContactCard(
 }
 
 @Composable
-private fun UserSummaryItem(user: UserSummary) {
+private fun UserSummaryItem(
+    user: UserSummary,
+    onClick: (() -> Unit)? = null
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
             .background(Theme.colorScheme.surfaceContainerHigh)
             .border(1.dp, Theme.colorScheme.outlineVariant, RoundedCornerShape(16.dp))
+            .thenIfNotNull(onClick) { action ->
+                clickableNoRipple(onClick = action)
+            }
             .padding(12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -653,6 +669,8 @@ private fun ViewProfileDetailsStep2ContentPreview() = Theme {
         override fun onDismissImageViewer() {}
         override fun onDismissPdfViewer() {}
         override fun onRetryPdfViewer() {}
+        override fun onClickChild(child: UserSummary) {}
+        override fun onClickPartner(partner: UserSummary) {}
     }
     ViewProfileDetailsStep2Content(state = state, listener = listener, onCopyPhoneNumber = { _, _ -> })
 }

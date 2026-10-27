@@ -461,4 +461,20 @@
     <string name="no_partner">لم تتم إضافة شريك</string>
     <string name="no_children">لم تتم إضافة أبناء</string>
     <string name="copied">تم النسخ</string>
+
+    <!-- Age Confirmation & Cross-App Links -->
+    <string name="age_confirmation_checkbox_title">أقر بأن عمري 13 عاماً أو أكثر</string>
+    <string name="error_age_confirmation_required">يجب تأكيد السن للمتابعة</string>
+    <string name="under_13_download_kids_hint">لو عمرك أقل من 13 سنة، </string>
+    <string name="over_13_download_adult_hint">لو عمرك 13 سنة أو أكثر، </string>
+    <string name="download_kids_version">نسخة الأطفال</string>
+    <string name="download_main_version">نسخة الكبار</string>
+    <string name="download_kids_version_action">حمل نسخة الأطفال</string>
+    <string name="download_main_version_action">حمل نسخة الكبار</string>
+    <string name="please_download">يرجى تحميل </string>
+
+    <!-- Permanent Account Deletion -->
+    <string name="permanent_deletion_notice">لحذف بياناتك بشكل كامل وتام من التطبيق بدون رجعة في المستقبل، يرجى التسجيل في </string>
+    <string name="permanent_deletion_form_link">هذا النموذج</string>
+    <string name="permanent_deletion_contact_notice">، وسيتم التواصل معك لإكمال الحذف.</string>
 </resources>

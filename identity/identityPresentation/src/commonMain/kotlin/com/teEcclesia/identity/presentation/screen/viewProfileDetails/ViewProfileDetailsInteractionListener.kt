@@ -1,5 +1,7 @@
 package com.teEcclesia.identity.presentation.screen.viewProfileDetails
 
+import com.teEcclesia.identity.domain.model.UserSummary
+
 interface ViewProfileDetailsInteractionListener {
     fun onClickBack()
     fun onNextStep()
@@ -11,4 +13,6 @@ interface ViewProfileDetailsInteractionListener {
     fun onDismissImageViewer()
     fun onDismissPdfViewer()
     fun onRetryPdfViewer()
+    fun onClickChild(child: UserSummary)
+    fun onClickPartner(partner: UserSummary)
 }

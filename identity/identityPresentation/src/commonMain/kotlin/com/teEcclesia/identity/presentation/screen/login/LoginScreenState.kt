@@ -22,6 +22,10 @@ data class LoginScreenState(
     val isOnboarding: Boolean = true,
     val selectedLanguage: AppLanguage = AppLanguage.ENGLISH,
     val isNotificationPermissionGranted: Boolean = true,
+    val isKidsVersion: Boolean = false,
+    val isAgeOver13Confirmed: Boolean = false,
+    val ageConfirmationError: UiText? = null,
+    val isAgeMismatchError: Boolean = false,
 )
 
 

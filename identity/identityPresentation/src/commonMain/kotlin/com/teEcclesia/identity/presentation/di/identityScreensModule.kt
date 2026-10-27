@@ -98,7 +98,8 @@ val identityScreensModule = module {
     viewModel { parameters ->
         ViewProfileDetailsViewModel(
             userId = parameters.getOrNull<String>(),
-            profileRepository = get()
+            profileRepository = get(),
+            appFlavorConfig = get()
         )
     }
     viewModel { parameters ->

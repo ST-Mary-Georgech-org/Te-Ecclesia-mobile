@@ -39,6 +39,7 @@ data class ViewProfileDetailsUiState(
     val apartment: String = "",
     val specialMark: String = "",
 
+    val isIdentityDocumentUploadEnabled: Boolean = false,
     val identityDocumentFileName: String? = null,
     val identityDocumentBytes: SafeByteArray? = null,
 

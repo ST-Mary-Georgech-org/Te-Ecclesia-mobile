@@ -3,8 +3,11 @@ package com.teEcclesia.identity.presentation.screen.viewProfileDetails
 import com.teEcclesia.designsystem.navigation.BaseViewModel
 import com.teEcclesia.designsystem.utils.UiText
 import com.teEcclesia.designsystem.utils.getLocalizedErrorMessage
+import com.teEcclesia.identity.api.ViewProfileDetailsRoute
 import com.teEcclesia.identity.domain.model.ProfileResponse
+import com.teEcclesia.identity.domain.model.UserSummary
 import com.teEcclesia.identity.domain.repository.ProfileRepository
+import com.teEcclesia.shared.domain.config.AppFlavorConfig
 import com.teEcclesia.shared.domain.model.toSafeByteArray
 import com.teEcclesia.shared.domain.utils.removeEgyptCountryCode
 import kotlinx.coroutines.Job
@@ -13,8 +16,14 @@ import teecclesia.designsystem.generated.resources.failed_to_load_request
 
 class ViewProfileDetailsViewModel(
     private val userId: String? = null,
-    private val profileRepository: ProfileRepository
-) : BaseViewModel<ViewProfileDetailsUiState>(ViewProfileDetailsUiState(userId = userId ?: "")),
+    private val profileRepository: ProfileRepository,
+    private val appFlavorConfig: AppFlavorConfig
+) : BaseViewModel<ViewProfileDetailsUiState>(
+    ViewProfileDetailsUiState(
+        userId = userId ?: "",
+        isIdentityDocumentUploadEnabled = appFlavorConfig.isIdentityDocumentUploadEnabled
+    )
+),
     ViewProfileDetailsInteractionListener {
 
     private var downloadPdfJob: Job? = null
@@ -279,5 +288,17 @@ class ViewProfileDetailsViewModel(
 
     override fun onRetryPdfViewer() {
         lastClickedPdfUrl?.let { downloadPdf(it) }
+    }
+
+    override fun onClickChild(child: UserSummary) {
+        if (child.id.isNotBlank()) {
+            navigate(ViewProfileDetailsRoute(userId = child.id))
+        }
+    }
+
+    override fun onClickPartner(partner: UserSummary) {
+        if (partner.id.isNotBlank()) {
+            navigate(ViewProfileDetailsRoute(userId = partner.id))
+        }
     }
 }

@@ -28,6 +28,7 @@ import com.teEcclesia.shared.domain.utils.formatWithEgyptCountryCode
 import kotlinx.coroutines.launch
 import com.teEcclesia.designsystem.components.dialog.ImageViewerDialog
 import com.teEcclesia.designsystem.components.dialog.PdfViewerDialog
+import com.teEcclesia.identity.domain.model.UserSummary
 import com.teEcclesia.designsystem.components.icon.Icon
 import com.teEcclesia.designsystem.components.indicator.LinearProgressIndicator
 import com.teEcclesia.designsystem.components.indicator.PullToRefresh
@@ -206,6 +207,8 @@ private fun ViewProfileDetailsScreenPreview() = Theme {
         override fun onDismissImageViewer() {}
         override fun onDismissPdfViewer() {}
         override fun onRetryPdfViewer() {}
+        override fun onClickChild(child: UserSummary) {}
+        override fun onClickPartner(partner: UserSummary) {}
     }
     ViewProfileDetailsContent(state = state, listener = listener)
 }

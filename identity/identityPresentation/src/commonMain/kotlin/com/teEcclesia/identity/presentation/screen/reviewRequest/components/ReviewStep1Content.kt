@@ -483,6 +483,8 @@ private fun ReviewStep1ContentPreview() = Theme {
         override fun onDeaconSchoolPaidAmountChange(amount: String) {}
         override fun onDeaconSchoolStatusSelected(status: DeaconsSchoolStatus) {}
         override fun onToggleDeaconSchoolStatusSheet(visible: Boolean) {}
+        override fun onClickChild(child: UserSummary) {}
+        override fun onClickPartner(partner: UserSummary) {}
     }
 
     Preview {

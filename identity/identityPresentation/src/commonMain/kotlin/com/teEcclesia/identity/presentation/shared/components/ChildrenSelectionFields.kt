@@ -30,6 +30,7 @@ fun ChildrenSelectionFields(
     onScanQrCode: (() -> Unit)? = null,
     isLoading: Boolean = false,
     errorText: String? = null,
+    onClickChild: ((UserSummary) -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -60,7 +61,8 @@ fun ChildrenSelectionFields(
             selectedChildren.forEach { child ->
                 UserChip(
                     user = child,
-                    onRemove = { onRemoveChild(child) }
+                    onRemove = { onRemoveChild(child) },
+                    onClick = onClickChild?.let { { it(child) } }
                 )
             }
         }

@@ -27,6 +27,7 @@ import teecclesia.designsystem.generated.resources.failed_to_login
 import teecclesia.designsystem.generated.resources.invalid_phone_or_national_id_or_code_or_email
 import teecclesia.designsystem.generated.resources.error_kids_app_age_restriction
 import teecclesia.designsystem.generated.resources.error_full_app_age_restriction
+import teecclesia.designsystem.generated.resources.error_age_confirmation_required
 import com.teEcclesia.shared.domain.config.AppFlavorConfig
 import com.teEcclesia.shared.domain.utils.validation.isValidEgyptianNationalId
 import com.teEcclesia.shared.domain.utils.validation.isUnderAgeFromEgyptianNationalId
@@ -49,6 +50,7 @@ class LoginViewModel(
         val enOrAr = if (deviceLanguage.startsWith(AppLanguage.ARABIC.iso)) AppLanguage.ARABIC else AppLanguage.ENGLISH
         updateState {
             copy(
+                isKidsVersion = appFlavorConfig.isKidsVersion,
                 selectedLanguage = when (language) {
                     AppLanguage.DEFAULT -> enOrAr
                     else -> language
@@ -98,6 +100,7 @@ class LoginViewModel(
                     updateState {
                         copy(
                             usernameError = errorMsg,
+                            isAgeMismatchError = true,
                             password = "",
                             passwordError = null
                         )
@@ -198,7 +201,7 @@ class LoginViewModel(
     }
 
     override fun onUsernameChange(newUsername: String) {
-        updateState { copy(username = newUsername.trim(), usernameError = null) }
+        updateState { copy(username = newUsername.trim(), usernameError = null, isAgeMismatchError = false) }
     }
 
     override fun onPasswordChange(newPassword: String) {
@@ -226,7 +229,15 @@ class LoginViewModel(
         )
     }
 
+    override fun onAgeConfirmationChange(isConfirmed: Boolean) {
+        updateState { copy(isAgeOver13Confirmed = isConfirmed, ageConfirmationError = null) }
+    }
+
     override fun onContinueClicked() {
+        if (!appFlavorConfig.isKidsVersion && !state.value.isAgeOver13Confirmed) {
+            updateState { copy(ageConfirmationError = UiText.StringRes(Res.string.error_age_confirmation_required)) }
+            return
+        }
         updateState { copy(isOnboarding = false) }
     }
 

@@ -34,6 +34,7 @@ data class RegisterScreenState(
     val displayNameError: UiText? = null,
     val nationalId: String = "",
     val nationalIdError: UiText? = null,
+    val isNationalIdAgeMismatch: Boolean = false,
     val isUnder13: Boolean = false,
     val isParentConsentAgreed: Boolean = false,
     val parentConsentError: UiText? = null,

@@ -5,6 +5,7 @@ import com.teEcclesia.designsystem.utils.UiText
 import com.teEcclesia.designsystem.utils.compressImage
 import com.teEcclesia.designsystem.utils.getLocalizedErrorMessage
 import com.teEcclesia.identity.api.AttendanceHistoryRoute
+import com.teEcclesia.identity.api.ViewProfileDetailsRoute
 import com.teEcclesia.identity.domain.model.ApproveUserRequest
 import com.teEcclesia.identity.domain.model.DeaconsSchoolRecordRequest
 import com.teEcclesia.identity.domain.model.DeaconsSchoolStatus
@@ -676,6 +677,18 @@ class ReviewAndEditRequestViewModel(
     override fun onClickViewAttendanceHistory() {
         val name = state.value.fullName
         navigate(AttendanceHistoryRoute(userId = state.value.userId, userName = name))
+    }
+
+    override fun onClickChild(child: UserSummary) {
+        if (child.id.isNotBlank()) {
+            navigate(ViewProfileDetailsRoute(userId = child.id))
+        }
+    }
+
+    override fun onClickPartner(partner: UserSummary) {
+        if (partner.id.isNotBlank()) {
+            navigate(ViewProfileDetailsRoute(userId = partner.id))
+        }
     }
 
 
