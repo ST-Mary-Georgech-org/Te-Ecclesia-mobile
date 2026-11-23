@@ -1,0 +1,414 @@
+package com.teEcclesia.exams.data.repository
+
+import com.teEcclesia.designsystem.utils.compressImage
+import com.teEcclesia.exams.data.dataSource.remote.dto.AdminBankQuestionDetailDto
+import com.teEcclesia.exams.data.dataSource.remote.dto.AdminBankQuestionSummaryDto
+import com.teEcclesia.exams.data.dataSource.remote.dto.AdminExamDetailDto
+import com.teEcclesia.exams.data.dataSource.remote.dto.AdminExamSubmissionsResponseDto
+import com.teEcclesia.exams.data.dataSource.remote.dto.AdminExamSummaryDto
+import com.teEcclesia.exams.data.dataSource.remote.dto.AdminSubmissionDetailDto
+import com.teEcclesia.exams.data.dataSource.remote.dto.BankInventoryItemDto
+import com.teEcclesia.exams.data.dataSource.remote.dto.CreateQuestionTopicRequestDto
+import com.teEcclesia.exams.data.dataSource.remote.dto.CreateTopicLessonRequestDto
+import com.teEcclesia.exams.data.dataSource.remote.dto.DeaconsSchoolLevelExamCountDto
+import com.teEcclesia.exams.data.dataSource.remote.dto.ExamMediaUploadResponseDto
+import com.teEcclesia.exams.data.dataSource.remote.dto.ExamSubmissionResponseDto
+import com.teEcclesia.exams.data.dataSource.remote.dto.QuestionTopicDto
+import com.teEcclesia.exams.data.dataSource.remote.dto.QuestionTopicLessonDto
+import com.teEcclesia.exams.data.dataSource.remote.dto.StudentExamSummaryDto
+import com.teEcclesia.exams.data.dataSource.remote.dto.TakeExamDto
+import com.teEcclesia.exams.data.dataSource.remote.dto.UpdateQuestionTopicRequestDto
+import com.teEcclesia.exams.data.dataSource.remote.dto.UpdateTopicLessonRequestDto
+import com.teEcclesia.exams.data.dataSource.remote.dto.toDomain
+import com.teEcclesia.exams.data.dataSource.remote.dto.toDto
+import com.teEcclesia.exams.domain.model.AdminBankQuestionDetail
+import com.teEcclesia.exams.domain.model.AdminBankQuestionSummary
+import com.teEcclesia.exams.domain.model.AdminExamDetail
+import com.teEcclesia.exams.domain.model.AdminExamSubmissionsPage
+import com.teEcclesia.exams.domain.model.AdminExamSummary
+import com.teEcclesia.exams.domain.model.AdminSubmissionDetail
+import com.teEcclesia.exams.domain.model.AdminSubmissionFilterStatus
+import com.teEcclesia.exams.domain.model.BankInventoryItem
+import com.teEcclesia.exams.domain.model.CreateExamParam
+import com.teEcclesia.exams.domain.model.DeaconsSchoolLevelWithExamCount
+import com.teEcclesia.exams.domain.model.ExamMediaUpload
+import com.teEcclesia.exams.domain.model.ExamSubmissionResult
+import com.teEcclesia.exams.domain.model.GradeSubmissionParam
+import com.teEcclesia.exams.domain.model.QuestionDifficulty
+import com.teEcclesia.exams.domain.model.QuestionTopic
+import com.teEcclesia.exams.domain.model.QuestionTopicLesson
+import com.teEcclesia.exams.domain.model.QuestionType
+import com.teEcclesia.exams.domain.model.SaveBankQuestionParam
+import com.teEcclesia.exams.domain.model.StudentExamSummary
+import com.teEcclesia.exams.domain.model.SubmitExamParam
+import com.teEcclesia.exams.domain.model.TakeExam
+import com.teEcclesia.exams.domain.repository.ExamRepository
+import com.teEcclesia.shared.data.dataSource.remote.dto.BasePagedData
+import com.teEcclesia.shared.data.dataSource.remote.dto.toPagedData
+import com.teEcclesia.shared.data.shared.BaseRepository
+import com.teEcclesia.shared.domain.config.AppFlavorConfig
+import com.teEcclesia.shared.domain.utils.PageQuery
+import com.teEcclesia.shared.domain.utils.PagedData
+import io.ktor.client.HttpClient
+import io.ktor.client.plugins.timeout
+import io.ktor.client.request.delete
+import io.ktor.client.request.forms.MultiPartFormDataContent
+import io.ktor.client.request.forms.formData
+import io.ktor.client.request.get
+import io.ktor.client.request.header
+import io.ktor.client.request.parameter
+import io.ktor.client.request.post
+import io.ktor.client.request.put
+import io.ktor.client.request.setBody
+import io.ktor.http.Headers
+import io.ktor.http.HttpHeaders
+
+class ExamRepositoryImpl(
+    client: HttpClient,
+    private val appFlavorConfig: AppFlavorConfig
+) : BaseRepository(client), ExamRepository {
+
+    override suspend fun getTopics(levelId: Long): List<QuestionTopic> {
+        return tryToExecute<List<QuestionTopicDto>> {
+            get("/api/v1/exams/admin/levels/$levelId/topics")
+        }.map { it.toDomain() }
+    }
+
+    override suspend fun createTopic(levelId: Long, name: String): QuestionTopic {
+        return tryToExecute<QuestionTopicDto> {
+            post("/api/v1/exams/admin/levels/$levelId/topics") {
+                setBody(CreateQuestionTopicRequestDto(name = name))
+            }
+        }.toDomain()
+    }
+
+    override suspend fun updateTopic(
+        levelId: Long,
+        topicId: Long,
+        name: String
+    ): QuestionTopic {
+        return tryToExecute<QuestionTopicDto> {
+            put("/api/v1/exams/admin/levels/$levelId/topics/$topicId") {
+                setBody(UpdateQuestionTopicRequestDto(name = name))
+            }
+        }.toDomain()
+    }
+
+    override suspend fun deleteTopic(levelId: Long, topicId: Long) {
+        tryToExecute<Unit> {
+            delete("/api/v1/exams/admin/levels/$levelId/topics/$topicId")
+        }
+    }
+
+    override suspend fun createTopicLesson(
+        levelId: Long,
+        topicId: Long,
+        lessonNumber: Int,
+        title: String?
+    ): QuestionTopicLesson {
+        return tryToExecute<QuestionTopicLessonDto> {
+            post("/api/v1/exams/admin/levels/$levelId/topics/$topicId/lessons") {
+                setBody(
+                    CreateTopicLessonRequestDto(
+                        lessonNumber = lessonNumber,
+                        title = title?.trim()?.ifEmpty { null }
+                    )
+                )
+            }
+        }.toDomain()
+    }
+
+    override suspend fun updateTopicLesson(
+        levelId: Long,
+        topicId: Long,
+        lessonId: Long,
+        lessonNumber: Int,
+        title: String?
+    ): QuestionTopicLesson {
+        return tryToExecute<QuestionTopicLessonDto> {
+            put("/api/v1/exams/admin/levels/$levelId/topics/$topicId/lessons/$lessonId") {
+                setBody(
+                    UpdateTopicLessonRequestDto(
+                        lessonNumber = lessonNumber,
+                        title = title?.trim()?.ifEmpty { null }
+                    )
+                )
+            }
+        }.toDomain()
+    }
+
+    override suspend fun deleteTopicLesson(levelId: Long, topicId: Long, lessonId: Long) {
+        tryToExecute<Unit> {
+            delete("/api/v1/exams/admin/levels/$levelId/topics/$topicId/lessons/$lessonId")
+        }
+    }
+
+    override suspend fun getBankQuestions(
+        levelId: Long,
+        topicId: Long?,
+        lessonId: Long?,
+        questionType: QuestionType?,
+        difficulty: QuestionDifficulty?,
+        search: String?,
+        pageQuery: PageQuery
+    ): PagedData<AdminBankQuestionSummary> {
+        return tryToExecute<BasePagedData<AdminBankQuestionSummaryDto>> {
+            get("/api/v1/exams/admin/levels/$levelId/bank") {
+                topicId?.let { parameter("topicId", it) }
+                lessonId?.let { parameter("lessonId", it) }
+                questionType?.let { parameter("questionType", it.name) }
+                difficulty?.let { parameter("difficulty", it.name) }
+                search?.trim()?.ifEmpty { null }?.let { parameter("search", it) }
+                parameter("page", pageQuery.page)
+                parameter("size", pageQuery.size)
+            }
+        }.toPagedData { it.toDomain() }
+    }
+
+    override suspend fun getBankInventory(levelId: Long): List<BankInventoryItem> {
+        return tryToExecute<List<BankInventoryItemDto>> {
+            get("/api/v1/exams/admin/levels/$levelId/bank/inventory")
+        }.map { it.toDomain() }
+    }
+
+    override suspend fun getBankQuestionDetail(questionId: Long): AdminBankQuestionDetail {
+        return tryToExecute<AdminBankQuestionDetailDto> {
+            get("/api/v1/exams/admin/bank/$questionId")
+        }.toDomain()
+    }
+
+    override suspend fun createBankQuestion(
+        levelId: Long,
+        param: SaveBankQuestionParam
+    ): AdminBankQuestionDetail {
+        return tryToExecute<AdminBankQuestionDetailDto> {
+            post("/api/v1/exams/admin/levels/$levelId/bank") {
+                setBody(param.toDto())
+            }
+        }.toDomain()
+    }
+
+    override suspend fun updateBankQuestion(
+        questionId: Long,
+        param: SaveBankQuestionParam
+    ): AdminBankQuestionDetail {
+        return tryToExecute<AdminBankQuestionDetailDto> {
+            put("/api/v1/exams/admin/bank/$questionId") {
+                setBody(param.toDto())
+            }
+        }.toDomain()
+    }
+
+    override suspend fun deleteBankQuestion(questionId: Long) {
+        tryToExecute<Unit> {
+            delete("/api/v1/exams/admin/bank/$questionId")
+        }
+    }
+
+    override suspend fun uploadQuestionMedia(
+        bytes: ByteArray,
+        fileName: String,
+        mimeType: String
+    ): ExamMediaUpload {
+        return uploadExamMedia(
+            url = "/api/v1/exams/admin/media",
+            bytes = bytes,
+            fileName = fileName,
+            mimeType = mimeType
+        )
+    }
+
+    override suspend fun getLevelsWithExamCount(
+        pageQuery: PageQuery
+    ): PagedData<DeaconsSchoolLevelWithExamCount> {
+        return tryToExecute<BasePagedData<DeaconsSchoolLevelExamCountDto>> {
+            get("/api/v1/exams/admin/levels") {
+                parameter("page", pageQuery.page)
+                parameter("size", pageQuery.size)
+            }
+        }.toPagedData { it.toDomain() }
+    }
+
+    override suspend fun getAdminExamsByLevel(
+        levelId: Long,
+        pageQuery: PageQuery
+    ): PagedData<AdminExamSummary> {
+        return tryToExecute<BasePagedData<AdminExamSummaryDto>> {
+            get("/api/v1/exams/admin/by-level/$levelId") {
+                parameter("page", pageQuery.page)
+                parameter("size", pageQuery.size)
+            }
+        }.toPagedData { it.toDomain() }
+    }
+
+    override suspend fun getAdminExamDetail(examId: Long): AdminExamDetail {
+        return tryToExecute<AdminExamDetailDto> {
+            get("/api/v1/exams/admin/$examId")
+        }.toDomain()
+    }
+
+    override suspend fun createExam(param: CreateExamParam): AdminExamDetail {
+        return tryToExecute<AdminExamDetailDto> {
+            post("/api/v1/exams/admin") {
+                setBody(param.toDto())
+            }
+        }.toDomain()
+    }
+
+    override suspend fun updateExam(examId: Long, param: CreateExamParam): AdminExamDetail {
+        return tryToExecute<AdminExamDetailDto> {
+            put("/api/v1/exams/admin/$examId") {
+                setBody(param.toDto())
+            }
+        }.toDomain()
+    }
+
+    override suspend fun previewExamAsStudent(examId: Long): TakeExam {
+        return tryToExecute<TakeExamDto> {
+            get("/api/v1/exams/admin/$examId/preview") {
+                header("X-App-Flavor", if (appFlavorConfig.isKidsVersion) FLAVOR_KIDS else FLAVOR_ADULTS)
+            }
+        }.toDomain()
+    }
+
+    override suspend fun getExamSubmissions(
+        examId: Long,
+        status: AdminSubmissionFilterStatus,
+        pageQuery: PageQuery
+    ): AdminExamSubmissionsPage {
+        return tryToExecute<AdminExamSubmissionsResponseDto> {
+            get("/api/v1/exams/admin/$examId/submissions") {
+                parameter("status", status.name)
+                parameter("page", pageQuery.page)
+                parameter("size", pageQuery.size)
+            }
+        }.toDomain()
+    }
+
+    override suspend fun getSubmissionDetail(
+        examId: Long,
+        attemptId: String
+    ): AdminSubmissionDetail {
+        return tryToExecute<AdminSubmissionDetailDto> {
+            get("/api/v1/exams/admin/$examId/submissions/$attemptId")
+        }.toDomain()
+    }
+
+    override suspend fun gradeSubmission(
+        examId: Long,
+        attemptId: String,
+        param: GradeSubmissionParam
+    ): AdminSubmissionDetail {
+        return tryToExecute<AdminSubmissionDetailDto> {
+            put("/api/v1/exams/admin/$examId/submissions/$attemptId/grade") {
+                setBody(param.toDto())
+            }
+        }.toDomain()
+    }
+
+    override suspend fun getMyExams(pageQuery: PageQuery): PagedData<StudentExamSummary> {
+        return tryToExecute<BasePagedData<StudentExamSummaryDto>> {
+            get("/api/v1/exams/my-exams") {
+                parameter("page", pageQuery.page)
+                parameter("size", pageQuery.size)
+            }
+        }.toPagedData { it.toDomain() }
+    }
+
+    override suspend fun getExamDetailsForSolving(examId: Long): TakeExam {
+        return tryToExecute<TakeExamDto> {
+            get("/api/v1/exams/$examId/details") {
+                header("X-App-Flavor", if (appFlavorConfig.isKidsVersion) FLAVOR_KIDS else FLAVOR_ADULTS)
+            }
+        }.toDomain()
+    }
+
+    override suspend fun uploadAnswerMedia(
+        examId: Long,
+        questionId: Long,
+        bytes: ByteArray,
+        fileName: String,
+        mimeType: String
+    ): ExamMediaUpload {
+        return uploadExamMedia(
+            url = "/api/v1/exams/$examId/questions/$questionId/upload",
+            bytes = bytes,
+            fileName = fileName,
+            mimeType = mimeType
+        )
+    }
+
+    override suspend fun submitExam(examId: Long, param: SubmitExamParam): ExamSubmissionResult {
+        return tryToExecute<ExamSubmissionResponseDto> {
+            post("/api/v1/exams/$examId/submit") {
+                setBody(param.toDto())
+            }
+        }.toDomain()
+    }
+
+    override suspend fun downloadFileBytes(url: String): ByteArray {
+        return tryToExecute {
+            get(url) {
+                timeout {
+                    requestTimeoutMillis = MEDIA_TRANSFER_TIMEOUT_MS
+                    socketTimeoutMillis = MEDIA_TRANSFER_TIMEOUT_MS
+                }
+            }
+        }
+    }
+
+    private suspend fun uploadExamMedia(
+        url: String,
+        bytes: ByteArray,
+        fileName: String,
+        mimeType: String
+    ): ExamMediaUpload {
+        val isImage = mimeType.startsWith("image/", ignoreCase = true)
+        val payloadBytes = if (isImage) {
+            compressImage(bytes = bytes)
+        } else {
+            bytes
+        }
+        val effectiveMimeType = if (isImage) MIME_IMAGE_JPEG else mimeType
+        val effectiveFileName = if (isImage) {
+            val baseName = fileName.substringBeforeLast('.').ifEmpty { DEFAULT_IMAGE_NAME }
+            "$baseName.jpg"
+        } else {
+            fileName
+        }
+
+        return tryToExecute<ExamMediaUploadResponseDto> {
+            post(url) {
+                timeout {
+                    requestTimeoutMillis = MEDIA_TRANSFER_TIMEOUT_MS
+                    socketTimeoutMillis = MEDIA_TRANSFER_TIMEOUT_MS
+                }
+                setBody(
+                    MultiPartFormDataContent(
+                        formData {
+                            append(
+                                key = "file",
+                                value = payloadBytes,
+                                headers = Headers.build {
+                                    append(
+                                        HttpHeaders.ContentDisposition,
+                                        "filename=\"$effectiveFileName\""
+                                    )
+                                    append(HttpHeaders.ContentType, effectiveMimeType)
+                                }
+                            )
+                        }
+                    )
+                )
+            }
+        }.toDomain()
+    }
+
+    private companion object {
+        const val FLAVOR_KIDS = "KIDS"
+        const val FLAVOR_ADULTS = "ADULTS"
+        const val MIME_IMAGE_JPEG = "image/jpeg"
+        const val DEFAULT_IMAGE_NAME = "image"
+        const val MEDIA_TRANSFER_TIMEOUT_MS = 120_000L
+    }
+}

@@ -19,6 +19,7 @@ import com.teEcclesia.identity.domain.service.AuthorizationService
 import com.teEcclesia.identity.presentation.shared.model.FamilyScanTarget
 import com.teEcclesia.identity.presentation.screen.register.UploadTarget
 import com.teEcclesia.identity.presentation.screen.register.components.FilePickOption
+import com.teEcclesia.identity.presentation.screen.requests.RegistrationRequestsViewModel.Companion.HANDLED_USER_ID
 import com.teEcclesia.identity.presentation.util.generateScannedFileName
 import com.teEcclesia.identity.presentation.util.toPagedData
 import com.teEcclesia.identity.presentation.util.toUiText
@@ -836,7 +837,7 @@ class ReviewAndEditRequestViewModel(
                 },
                 onSuccess = {
                     updateState { it.copy(isSubmitting = false) }
-                    popBackStack("handledUserId" to userId)
+                    popBackStack(HANDLED_USER_ID to userId)
                 },
                 onError = { throwable ->
                     updateState { it.copy(isSubmitting = false) }
@@ -863,7 +864,7 @@ class ReviewAndEditRequestViewModel(
                         message = UiText.StringRes(Res.string.user_created_successfully),
                         isSuccess = true
                     )
-                    popBackStack("handledUserId" to userId.orEmpty())
+                    popBackStack(HANDLED_USER_ID to userId.orEmpty())
                 },
                 onError = { throwable ->
                     updateState { it.copy(isSubmitting = false) }
@@ -888,7 +889,7 @@ class ReviewAndEditRequestViewModel(
             block = { profileRepository.rejectUser(uid, reason.trim()) },
             onSuccess = {
                 updateState { it.copy(isSubmitting = false) }
-                popBackStack("handledUserId" to uid)
+                popBackStack(HANDLED_USER_ID to uid)
             },
             onError = { throwable ->
                 updateState { it.copy(isSubmitting = false) }

@@ -42,7 +42,7 @@ import com.teEcclesia.designsystem.utils.pagination.PaginationTrigger
 import com.teEcclesia.identity.presentation.screen.areaSuggestion.components.AreaSuggestionsCardShimmer
 import com.teEcclesia.identity.presentation.screen.deaconsLevelsSettings.components.AddEditDeaconsSchoolLevelSheet
 import com.teEcclesia.identity.presentation.screen.deaconsLevelsSettings.components.DeleteDeaconsSchoolLevelConfirmSheet
-import com.teEcclesia.identity.presentation.shared.components.ScreenHeader
+import com.teEcclesia.designsystem.components.header.ScreenHeader
 import com.teEcclesia.lookups.domain.model.LookupResponse
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource

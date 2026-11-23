@@ -36,11 +36,10 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.teEcclesia.designsystem.components.badge.Badge
-import com.teEcclesia.designsystem.components.badge.BadgedBox
+import com.teEcclesia.designsystem.components.badge.NotificationBellButton
 import com.teEcclesia.designsystem.components.button.AppButton
 import com.teEcclesia.designsystem.components.button.AppButtonType
 import com.teEcclesia.designsystem.components.icon.Icon
-import com.teEcclesia.designsystem.components.icon.IconButton
 import com.teEcclesia.designsystem.components.indicator.PullToRefresh
 import com.teEcclesia.designsystem.components.text.Text
 import com.teEcclesia.designsystem.theme.theme.Theme
@@ -53,12 +52,14 @@ import teecclesia.designsystem.generated.resources.academic_year
 import teecclesia.designsystem.generated.resources.add_new_user
 import teecclesia.designsystem.generated.resources.add_new_user_desc
 import teecclesia.designsystem.generated.resources.admin_control
+import teecclesia.designsystem.generated.resources.attendance
 import teecclesia.designsystem.generated.resources.deletion_requests
 import teecclesia.designsystem.generated.resources.edit
 import teecclesia.designsystem.generated.resources.edit_area_suggestions
 import teecclesia.designsystem.generated.resources.ic_arrow_right
 import teecclesia.designsystem.generated.resources.ic_bell
 import teecclesia.designsystem.generated.resources.ic_calendar
+import teecclesia.designsystem.generated.resources.ic_document
 import teecclesia.designsystem.generated.resources.ic_edit
 import teecclesia.designsystem.generated.resources.ic_plus
 import teecclesia.designsystem.generated.resources.ic_school
@@ -158,6 +159,12 @@ private fun AdminControlContent(
                     description = stringResource(Res.string.add_new_user_desc),
                     onClick = listener::onClickAddUser
                 )
+
+                DashboardItemRow(
+                    icon = painterResource(Res.drawable.ic_document),
+                    title = stringResource(Res.string.attendance),
+                    onClick = listener::onClickAttendance
+                )
             }
 
             Spacer(modifier = Modifier.height(20.dp))
@@ -216,27 +223,10 @@ private fun AdminControlHeader(
             )
         }
 
-        IconButton(onClick = onClickNotifications) {
-            BadgedBox(
-                badge = {
-                    if (unreadNotificationsCount > 0) {
-                        Badge {
-                            Text(
-                                text = if (unreadNotificationsCount > 99) "99+" else unreadNotificationsCount.toString(),
-                                style = Theme.typography.labelSmall,
-                                color = Theme.colorScheme.onError
-                            )
-                        }
-                    }
-                }
-            ) {
-                Icon(
-                    painter = painterResource(Res.drawable.ic_bell),
-                    contentDescription = "Notifications",
-                    tint = Theme.colorScheme.onBackground
-                )
-            }
-        }
+        NotificationBellButton(
+            unreadCount = unreadNotificationsCount,
+            onClick = onClickNotifications
+        )
     }
 }
 
@@ -541,6 +531,7 @@ private fun AdminControlContentPreview() = Theme {
             override fun onClickManageDeaconsLevels() {}
             override fun onClickManageDeaconsYears() {}
             override fun onClickEditSuggestions() {}
+            override fun onClickAttendance() {}
             override fun onRefresh() {}
         }
     )

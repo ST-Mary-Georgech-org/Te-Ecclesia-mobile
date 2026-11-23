@@ -41,7 +41,7 @@ import com.teEcclesia.designsystem.utils.pagination.PaginationTrigger
 import com.teEcclesia.identity.presentation.screen.areaSuggestion.components.AddEditAreaSheet
 import com.teEcclesia.identity.presentation.screen.areaSuggestion.components.AreaSuggestionsCardShimmer
 import com.teEcclesia.identity.presentation.screen.areaSuggestion.components.DeleteAreaConfirmSheet
-import com.teEcclesia.identity.presentation.shared.components.ScreenHeader
+import com.teEcclesia.designsystem.components.header.ScreenHeader
 import com.teEcclesia.lookups.domain.model.AreaResponse
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource

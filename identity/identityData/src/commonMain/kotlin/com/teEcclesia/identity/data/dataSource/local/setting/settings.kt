@@ -19,6 +19,10 @@ internal var Settings.appTheme: String
     get() = getString(APP_THEME, AppTheme.SYSTEM.name)
     set(value) = putString(APP_THEME, value)
 
+internal var Settings.appDensityScale: Float
+    get() = getFloat(APP_DENSITY_SCALE, 1f)
+    set(value) = putFloat(APP_DENSITY_SCALE, value)
+
 internal var Settings.userStatus: String
     get() = getString(USER_STATUS, "")
     set(value) = putString(USER_STATUS, value)
@@ -51,12 +55,25 @@ internal var Settings.cachedProfileJson: String
     get() = getString(CACHED_PROFILE_JSON, "")
     set(value) = putString(CACHED_PROFILE_JSON, value)
 
+internal var Settings.isDeaconsSchoolEnrolled: Boolean
+    get() = getBoolean(IS_DEACONS_SCHOOL_ENROLLED, false)
+    set(value) = putBoolean(IS_DEACONS_SCHOOL_ENROLLED, value)
+
+internal var Settings.hasDeaconsSchoolLevel: Boolean
+    get() = getBoolean(HAS_DEACONS_SCHOOL_LEVEL, false)
+    set(value) = putBoolean(HAS_DEACONS_SCHOOL_LEVEL, value)
+
+internal var Settings.hasDeaconsSchoolYear: Boolean
+    get() = getBoolean(HAS_DEACONS_SCHOOL_YEAR, false)
+    set(value) = putBoolean(HAS_DEACONS_SCHOOL_YEAR, value)
+
 
 const val ACCESS_TOKEN = "access_token"
 const val REFRESH_TOKEN = "refresh_token"
 const val USER_STATUS = "user_status"
 const val APP_LANGUAGE = "app_language"
 const val APP_THEME = "app_theme"
+const val APP_DENSITY_SCALE = "app_density_scale"
 const val USER_ROLE = "user_role"
 const val CAN_APPROVE_REQUESTS = "can_approve_requests"
 const val KHADEM_STAGE_ID = "khadem_stage_id"
@@ -64,3 +81,6 @@ const val KHADEM_YEAR_ID = "khadem_year_id"
 const val RESPONSIBLE_STAGE_IDS = "responsible_stage_ids"
 const val RESPONSIBLE_YEAR_IDS = "responsible_year_ids"
 const val CACHED_PROFILE_JSON = "cached_profile_json"
+const val IS_DEACONS_SCHOOL_ENROLLED = "is_deacons_school_enrolled"
+const val HAS_DEACONS_SCHOOL_LEVEL = "has_deacons_school_level"
+const val HAS_DEACONS_SCHOOL_YEAR = "has_deacons_school_year"

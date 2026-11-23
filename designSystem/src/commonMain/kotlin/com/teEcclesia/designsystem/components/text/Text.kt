@@ -1,6 +1,5 @@
 package com.teEcclesia.designsystem.components.text
 
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -13,6 +12,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.material3.Text as M3Text
 
 @Composable
 fun Text(
@@ -34,7 +34,7 @@ fun Text(
     minLines: Int = 1,
     onTextLayout: ((TextLayoutResult) -> Unit)? = null,
 ) {
-    Text(
+    M3Text(
         text = text,
         color = color,
         fontSize = fontSize,

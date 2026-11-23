@@ -64,6 +64,12 @@ class AuthorizationService(private val authenticationRepository: AuthenticationR
         authenticationRepository.saveKhademAuthorizationDetails(stageId, yearId, responsibleStageIds, responsibleYearIds)
     }
 
+    fun saveDeaconsSchoolDetails(isEnrolled: Boolean, hasLevel: Boolean, hasYear: Boolean) {
+        authenticationRepository.saveDeaconsSchoolDetails(isEnrolled, hasLevel, hasYear)
+    }
+
+    fun isDeaconsSchoolEnrolled(): Boolean = authenticationRepository.isDeaconsSchoolEnrolled()
+
     fun canSearchUsers(): Boolean {
         val role = getUserRole()
         if (role == UserRole.ADMIN) return true

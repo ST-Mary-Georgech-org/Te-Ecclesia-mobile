@@ -86,6 +86,11 @@ class ProfileRepositoryImpl(
             responsibleStageIds = if (isKhadem) profile.khademProfile?.responsibleStages?.map { it.id } ?: emptyList() else emptyList(),
             responsibleYearIds = if (isKhadem) profile.khademProfile?.responsibleYears?.map { it.id } ?: emptyList() else emptyList()
         )
+        authorizationService.saveDeaconsSchoolDetails(
+            isEnrolled = profile.deaconsSchoolRecord?.enrolled ?: false,
+            hasLevel = profile.deaconsSchoolLevel != null,
+            hasYear = profile.deaconsSchoolYear != null
+        )
     }
 
     private suspend fun saveUserRole(role: UserRole) {

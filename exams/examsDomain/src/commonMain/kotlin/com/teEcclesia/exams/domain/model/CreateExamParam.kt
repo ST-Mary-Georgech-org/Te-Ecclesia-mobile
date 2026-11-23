@@ -1,0 +1,17 @@
+package com.teEcclesia.exams.domain.model
+
+import kotlinx.datetime.LocalDateTime
+
+data class CreateExamParam(
+    val levelId: Long,
+    val defaultTopicId: Long?,
+    val targetYearIds: List<Long>,
+    val title: String,
+    val description: String?,
+    val totalScore: Double,
+    val shuffleQuestions: Boolean,
+    val startAt: LocalDateTime,
+    val endAt: LocalDateTime,
+    val blueprintRules: List<CreateBlueprintRuleParam>,
+    val pinnedQuestions: List<CreatePinnedQuestionParam>
+)

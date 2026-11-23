@@ -42,6 +42,10 @@ kotlin {
                 implementation(projects.notifications.notificationsDomain)
                 implementation(projects.notifications.notificationsApi)
                 implementation(projects.notifications.notificationsPresentation)
+                implementation(projects.exams.examsData)
+                implementation(projects.exams.examsDomain)
+                implementation(projects.exams.examsApi)
+                implementation(projects.exams.examsPresentation)
                 implementation(libs.kmpnotifier)
                 api(projects.logging)
             }

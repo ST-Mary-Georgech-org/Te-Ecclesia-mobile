@@ -1,0 +1,50 @@
+package com.teEcclesia.exams.presentation.screen.addEditBankQuestion
+
+import com.teEcclesia.exams.domain.model.QuestionDifficulty
+import com.teEcclesia.exams.domain.model.QuestionTopic
+import com.teEcclesia.exams.domain.model.QuestionTopicLesson
+import com.teEcclesia.exams.domain.model.QuestionType
+
+interface AddEditBankQuestionInteractionListener {
+    fun onClickBack()
+    fun onReload()
+    fun onClickSelectQuestionType()
+    fun onSelectQuestionType(type: QuestionType)
+    fun onDismissQuestionTypeSheet()
+    fun onClickSelectTopic()
+    fun onSelectTopic(topic: QuestionTopic?)
+    fun onDismissTopicSheet()
+    fun onClickSelectLesson()
+    fun onSelectLesson(lesson: QuestionTopicLesson?)
+    fun onDismissLessonSheet()
+    fun onSelectDifficulty(difficulty: QuestionDifficulty)
+    fun onQuestionTextChange(text: String)
+    fun onInsertBlank()
+    fun onBasePointsChange(pointsText: String)
+    fun onToggleHintField()
+    fun onHintChange(hint: String)
+    fun onClickAddHelperImage()
+    fun onRemoveHelperImage()
+    fun onClickZoomImage(url: String)
+    fun onDismissZoomImage()
+    fun onAddOption()
+    fun onOptionTextChange(localId: Int, text: String)
+    fun onOptionMatchTextChange(localId: Int, matchText: String)
+    fun onSelectSingleCorrectOption(localId: Int)
+    fun onToggleMultiCorrectOption(localId: Int)
+    fun onMoveOptionUp(localId: Int)
+    fun onMoveOptionDown(localId: Int)
+    fun onDeleteOption(localId: Int)
+    fun onShuffleOptionsChange(shuffle: Boolean)
+    fun onAllowPartialCreditChange(allow: Boolean)
+    fun onCorrectBooleanChange(value: Boolean)
+    fun onIsAutoGradedChange(autoGraded: Boolean)
+    fun onNormalizeArabicChange(normalize: Boolean)
+    fun onCaseSensitiveChange(caseSensitive: Boolean)
+    fun onAddAcceptedAnswer(blankIndex: Int)
+    fun onAcceptedAnswerTextChange(localId: Int, text: String)
+    fun onDeleteAcceptedAnswer(localId: Int)
+    fun onSelectAllowedFileType(option: AllowedFileTypeOption)
+    fun onSelectMaxAudioDuration(seconds: Int)
+    fun onClickSave()
+}

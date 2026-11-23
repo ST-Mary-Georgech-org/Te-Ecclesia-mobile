@@ -21,6 +21,7 @@ val appModule = module {
     single(named(APP_VERSION)) { AppEnvironment.versionName }
     single {
         AppFlavorConfig(
+            isDebug = AppEnvironment.isDebug,
             isKidsVersion = AppEnvironment.isKidsVersion,
             isCameraSupported = AppEnvironment.isCameraSupported,
             isIdentityDocumentUploadEnabled = false

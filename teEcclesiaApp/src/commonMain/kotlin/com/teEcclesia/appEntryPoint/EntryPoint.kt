@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -25,19 +26,15 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.rememberNavBackStack
 import com.teEcclesia.designsystem.components.snackbar.AnimatedSnackBar
+import com.teEcclesia.designsystem.navigation.LocalNavigateBack
 import com.teEcclesia.designsystem.navigation.effector.Effect
 import com.teEcclesia.designsystem.navigation.effector.EffectHandler
 import com.teEcclesia.designsystem.navigation.effector.Effector
-import com.teEcclesia.home.api.HomeRoute
-import com.teEcclesia.identity.api.AdminControlRoute
-import com.teEcclesia.identity.api.AttendanceServicesRoute
-import com.teEcclesia.identity.api.MyAttendanceRoute
-import com.teEcclesia.identity.api.ProfileRoute
-import com.teEcclesia.identity.api.RegistrationRequestsRoute
 import com.teEcclesia.identity.domain.service.AuthorizationService
 import com.teEcclesia.logging.CrashLogger
 import com.teEcclesia.navigation.AppBottomNavigationBar
 import com.teEcclesia.navigation.NavigationRoot
+import com.teEcclesia.navigation.isBottomNavRootRoute
 import com.teEcclesia.navigation.replaceAll
 import com.teEcclesia.shared.domain.push.NotificationPermissionHandler
 import com.teEcclesia.util.buildNavigationSerializerConfig
@@ -118,12 +115,15 @@ fun EntryPoint(
         }
     }
 
-    val showBottomNavigation = currentRoute is HomeRoute
-            || currentRoute is ProfileRoute
-            || currentRoute is AdminControlRoute
-            || currentRoute is RegistrationRequestsRoute
-            || currentRoute is AttendanceServicesRoute
-            || currentRoute is MyAttendanceRoute
+    val permissions by authorizationService.observeNavigationPermissions().collectAsStateWithLifecycle()
+    val showBottomNavigation = backStack.size == 1 && isBottomNavRootRoute(currentRoute, permissions)
+    val navigateBack: (() -> Unit)? = if (backStack.size > 1) {
+        {
+            if (backStack.size > 1) {
+                backStack.removeLastOrNull()
+            }
+        }
+    } else null
 
     Box(
         modifier = Modifier.fillMaxSize(),
@@ -140,7 +140,6 @@ fun EntryPoint(
             data = state.snackBarData
         )
 
-        val permissions by authorizationService.observeNavigationPermissions().collectAsStateWithLifecycle()
         val focusManager = LocalFocusManager.current
         Box(
             modifier = Modifier
@@ -151,7 +150,9 @@ fun EntryPoint(
                     onClick = { focusManager.clearFocus() }
                 )
         ) {
-            NavigationRoot(backStack)
+            CompositionLocalProvider(LocalNavigateBack provides navigateBack) {
+                NavigationRoot(backStack)
+            }
 
             AppBottomNavigationBar(
                 showBottomNavigation = showBottomNavigation,

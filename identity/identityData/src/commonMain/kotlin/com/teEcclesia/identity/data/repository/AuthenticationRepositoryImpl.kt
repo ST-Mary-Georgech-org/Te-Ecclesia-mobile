@@ -3,6 +3,9 @@ package com.teEcclesia.identity.data.repository
 import com.russhwolf.settings.Settings
 import com.teEcclesia.identity.data.dataSource.local.setting.accessToken
 import com.teEcclesia.identity.data.dataSource.local.setting.canApproveRequests
+import com.teEcclesia.identity.data.dataSource.local.setting.hasDeaconsSchoolLevel
+import com.teEcclesia.identity.data.dataSource.local.setting.hasDeaconsSchoolYear
+import com.teEcclesia.identity.data.dataSource.local.setting.isDeaconsSchoolEnrolled
 import com.teEcclesia.identity.data.dataSource.local.setting.khademStageId
 import com.teEcclesia.identity.data.dataSource.local.setting.khademYearId
 import com.teEcclesia.identity.data.dataSource.local.setting.refreshToken
@@ -55,10 +58,12 @@ class AuthenticationRepositoryImpl(
         val role =
             if (roleStr.isBlank()) null else runCatching { UserRole.valueOf(roleStr) }.getOrNull()
         val canApprove = settings.canApproveRequests
+        val hasDeaconExams = settings.isDeaconsSchoolEnrolled && settings.hasDeaconsSchoolLevel && settings.hasDeaconsSchoolYear
         return NavigationPermissions(
             isAdmin = role == UserRole.ADMIN,
             hasRequestsAccess = role == UserRole.ADMIN || (role == UserRole.KHADEM && canApprove),
-            hasAttendanceAccess = role == UserRole.ADMIN || role == UserRole.KHADEM
+            hasAttendanceAccess = role == UserRole.ADMIN || role == UserRole.KHADEM,
+            hasExamsAccess = role == UserRole.ADMIN || hasDeaconExams
         )
     }
 
@@ -222,6 +227,9 @@ class AuthenticationRepositoryImpl(
         settings.khademYearId = -1L
         settings.responsibleStageIds = ""
         settings.responsibleYearIds = ""
+        settings.isDeaconsSchoolEnrolled = false
+        settings.hasDeaconsSchoolLevel = false
+        settings.hasDeaconsSchoolYear = false
         settingsRepository.clearCachedProfile()
         updateRequestsAccess()
     }
@@ -349,6 +357,15 @@ class AuthenticationRepositoryImpl(
     }
 
 
+
+    override fun saveDeaconsSchoolDetails(isEnrolled: Boolean, hasLevel: Boolean, hasYear: Boolean) {
+        settings.isDeaconsSchoolEnrolled = isEnrolled
+        settings.hasDeaconsSchoolLevel = hasLevel
+        settings.hasDeaconsSchoolYear = hasYear
+        updateRequestsAccess()
+    }
+
+    override fun isDeaconsSchoolEnrolled(): Boolean = settings.isDeaconsSchoolEnrolled
 
     override fun observeNavigationPermissions(): StateFlow<NavigationPermissions> = observableNavigationPermissions
 

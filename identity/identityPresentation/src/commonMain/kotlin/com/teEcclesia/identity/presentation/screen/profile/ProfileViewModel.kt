@@ -6,6 +6,7 @@ import com.teEcclesia.designsystem.utils.UiText
 import com.teEcclesia.designsystem.utils.getLocalizedErrorMessage
 import com.teEcclesia.identity.api.AddUserRoute
 import com.teEcclesia.identity.api.LoginRoute
+import com.teEcclesia.identity.api.MyAttendanceRoute
 import com.teEcclesia.identity.api.UsersSearchRoute
 import com.teEcclesia.identity.api.ViewProfileDetailsRoute
 import com.teEcclesia.identity.domain.repository.AuthenticationRepository
@@ -143,6 +144,10 @@ class ProfileViewModel(
 
     fun onClickSearchUsers() {
         navigate(UsersSearchRoute())
+    }
+
+    fun onClickMyAttendance() {
+        navigate(MyAttendanceRoute)
     }
 
     fun onClickLogout() {

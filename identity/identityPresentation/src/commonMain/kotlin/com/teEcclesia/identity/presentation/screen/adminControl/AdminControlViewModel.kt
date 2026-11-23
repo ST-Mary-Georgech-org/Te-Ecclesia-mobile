@@ -4,6 +4,7 @@ import com.teEcclesia.designsystem.navigation.BaseViewModel
 import com.teEcclesia.designsystem.utils.UiText
 import com.teEcclesia.identity.api.AcademicYearSettingsRoute
 import com.teEcclesia.identity.api.AddUserRoute
+import com.teEcclesia.identity.api.AttendanceServicesRoute
 import com.teEcclesia.identity.api.DeaconsSchoolLevelsSettingsRoute
 import com.teEcclesia.identity.api.DeaconsSchoolYearsSettingsRoute
 import com.teEcclesia.identity.api.DeletionRequestsRoute
@@ -117,6 +118,10 @@ class AdminControlViewModel(
 
     override fun onClickEditSuggestions() {
         navigate(EditSuggestionsRoute)
+    }
+
+    override fun onClickAttendance() {
+        navigate(AttendanceServicesRoute)
     }
 
     override fun onRefresh() {

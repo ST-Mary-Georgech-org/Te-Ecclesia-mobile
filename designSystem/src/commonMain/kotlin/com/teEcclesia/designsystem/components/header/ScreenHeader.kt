@@ -1,4 +1,4 @@
-package com.teEcclesia.identity.presentation.shared.components
+package com.teEcclesia.designsystem.components.header
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -7,8 +7,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.teEcclesia.designsystem.components.icon.Icon
 import com.teEcclesia.designsystem.components.icon.IconButton
@@ -23,34 +26,41 @@ import teecclesia.designsystem.generated.resources.ic_plus
 @Composable
 fun ScreenHeader(
     title: String,
-    onClickBack: () -> Unit,
     modifier: Modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+    onClickBack: (() -> Unit)? = null,
     subtitle: String? = null,
     onAddClick: (() -> Unit)? = null,
     trailingContent: (@Composable () -> Unit)? = null,
 ) {
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .then(modifier),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        IconButton(onClick = onClickBack) {
-            Icon(
-                painter = painterResource(Res.drawable.ic_arrow_back),
-                contentDescription = "Back",
-                tint = Theme.colorScheme.onBackground
-            )
+        if (onClickBack != null) {
+            IconButton(onClick = onClickBack) {
+                Icon(
+                    painter = painterResource(Res.drawable.ic_arrow_back),
+                    contentDescription = null,
+                    tint = Theme.colorScheme.onBackground,
+                    modifier = Modifier.graphicsLayer {
+                        scaleX = if (isRtl) -1f else 1f
+                    }
+                )
+            }
         }
 
         Column(
             modifier = Modifier
                 .weight(1f)
-                .padding(horizontal = 8.dp)
+                .padding(horizontal = if (onClickBack != null) 8.dp else 0.dp)
         ) {
             Text(
                 text = title,
-                style = Theme.typography.titleMedium,
+                style = if (subtitle.isNullOrBlank()) Theme.typography.titleLarge else Theme.typography.titleMedium,
                 color = Theme.colorScheme.onBackground,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -70,7 +80,7 @@ fun ScreenHeader(
             IconButton(onClick = onAddClick) {
                 Icon(
                     painter = painterResource(Res.drawable.ic_plus),
-                    contentDescription = "Add",
+                    contentDescription = null,
                     tint = Theme.colorScheme.primary
                 )
             }

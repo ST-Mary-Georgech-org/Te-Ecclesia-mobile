@@ -1,0 +1,94 @@
+package com.teEcclesia.exams.domain.repository
+
+import com.teEcclesia.exams.domain.model.AdminBankQuestionDetail
+import com.teEcclesia.exams.domain.model.AdminBankQuestionSummary
+import com.teEcclesia.exams.domain.model.AdminExamDetail
+import com.teEcclesia.exams.domain.model.AdminExamSubmissionsPage
+import com.teEcclesia.exams.domain.model.AdminExamSummary
+import com.teEcclesia.exams.domain.model.AdminSubmissionDetail
+import com.teEcclesia.exams.domain.model.AdminSubmissionFilterStatus
+import com.teEcclesia.exams.domain.model.BankInventoryItem
+import com.teEcclesia.exams.domain.model.CreateExamParam
+import com.teEcclesia.exams.domain.model.DeaconsSchoolLevelWithExamCount
+import com.teEcclesia.exams.domain.model.ExamMediaUpload
+import com.teEcclesia.exams.domain.model.ExamSubmissionResult
+import com.teEcclesia.exams.domain.model.GradeSubmissionParam
+import com.teEcclesia.exams.domain.model.QuestionDifficulty
+import com.teEcclesia.exams.domain.model.QuestionTopic
+import com.teEcclesia.exams.domain.model.QuestionTopicLesson
+import com.teEcclesia.exams.domain.model.QuestionType
+import com.teEcclesia.exams.domain.model.SaveBankQuestionParam
+import com.teEcclesia.exams.domain.model.StudentExamSummary
+import com.teEcclesia.exams.domain.model.SubmitExamParam
+import com.teEcclesia.exams.domain.model.TakeExam
+import com.teEcclesia.shared.domain.utils.PageQuery
+import com.teEcclesia.shared.domain.utils.PagedData
+
+interface ExamRepository {
+    suspend fun getTopics(levelId: Long): List<QuestionTopic>
+    suspend fun createTopic(levelId: Long, name: String): QuestionTopic
+    suspend fun updateTopic(levelId: Long, topicId: Long, name: String): QuestionTopic
+    suspend fun deleteTopic(levelId: Long, topicId: Long)
+
+    suspend fun createTopicLesson(
+        levelId: Long,
+        topicId: Long,
+        lessonNumber: Int,
+        title: String?
+    ): QuestionTopicLesson
+
+    suspend fun updateTopicLesson(
+        levelId: Long,
+        topicId: Long,
+        lessonId: Long,
+        lessonNumber: Int,
+        title: String?
+    ): QuestionTopicLesson
+
+    suspend fun deleteTopicLesson(levelId: Long, topicId: Long, lessonId: Long)
+
+    suspend fun getBankQuestions(
+        levelId: Long,
+        topicId: Long?,
+        lessonId: Long?,
+        questionType: QuestionType?,
+        difficulty: QuestionDifficulty?,
+        search: String?,
+        pageQuery: PageQuery
+    ): PagedData<AdminBankQuestionSummary>
+
+    suspend fun getBankInventory(levelId: Long): List<BankInventoryItem>
+    suspend fun getBankQuestionDetail(questionId: Long): AdminBankQuestionDetail
+    suspend fun createBankQuestion(levelId: Long, param: SaveBankQuestionParam): AdminBankQuestionDetail
+    suspend fun updateBankQuestion(questionId: Long, param: SaveBankQuestionParam): AdminBankQuestionDetail
+    suspend fun deleteBankQuestion(questionId: Long)
+    suspend fun uploadQuestionMedia(bytes: ByteArray, fileName: String, mimeType: String): ExamMediaUpload
+
+    suspend fun getLevelsWithExamCount(pageQuery: PageQuery): PagedData<DeaconsSchoolLevelWithExamCount>
+    suspend fun getAdminExamsByLevel(levelId: Long, pageQuery: PageQuery): PagedData<AdminExamSummary>
+    suspend fun getAdminExamDetail(examId: Long): AdminExamDetail
+    suspend fun createExam(param: CreateExamParam): AdminExamDetail
+    suspend fun updateExam(examId: Long, param: CreateExamParam): AdminExamDetail
+    suspend fun previewExamAsStudent(examId: Long): TakeExam
+    suspend fun getExamSubmissions(
+        examId: Long,
+        status: AdminSubmissionFilterStatus,
+        pageQuery: PageQuery
+    ): AdminExamSubmissionsPage
+
+    suspend fun getSubmissionDetail(examId: Long, attemptId: String): AdminSubmissionDetail
+    suspend fun gradeSubmission(examId: Long, attemptId: String, param: GradeSubmissionParam): AdminSubmissionDetail
+
+    suspend fun getMyExams(pageQuery: PageQuery): PagedData<StudentExamSummary>
+    suspend fun getExamDetailsForSolving(examId: Long): TakeExam
+    suspend fun uploadAnswerMedia(
+        examId: Long,
+        questionId: Long,
+        bytes: ByteArray,
+        fileName: String,
+        mimeType: String
+    ): ExamMediaUpload
+
+    suspend fun submitExam(examId: Long, param: SubmitExamParam): ExamSubmissionResult
+    suspend fun downloadFileBytes(url: String): ByteArray
+}

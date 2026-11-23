@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -28,8 +27,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.teEcclesia.designsystem.components.header.ScreenHeader
 import com.teEcclesia.designsystem.components.indicator.PullToRefresh
 import com.teEcclesia.designsystem.components.text.Text
+import com.teEcclesia.designsystem.navigation.LocalNavigateBack
 import com.teEcclesia.designsystem.theme.theme.Theme
 import com.teEcclesia.designsystem.utils.pagination.PaginationTrigger
 import com.teEcclesia.identity.domain.model.attendance.UserAttendanceHistory
@@ -82,32 +83,25 @@ private fun MyAttendanceContent(
                 .fillMaxSize()
                 .padding(vertical = 16.dp)
         ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(
-                    text = stringResource(Res.string.my_attendance),
-                    style = Theme.typography.headlineSmall,
-                    color = Theme.colorScheme.onBackground
-                )
-
-                Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = Theme.colorScheme.primaryContainer
-                ) {
-                    Text(
-                        text = "${state.totalItems}",
-                        style = Theme.typography.titleMedium,
-                        color = Theme.colorScheme.onPrimaryContainer,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                    )
+            ScreenHeader(
+                title = stringResource(Res.string.my_attendance),
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                onClickBack = LocalNavigateBack.current,
+                trailingContent = {
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = Theme.colorScheme.primaryContainer
+                    ) {
+                        Text(
+                            text = "${state.totalItems}",
+                            style = Theme.typography.titleMedium,
+                            color = Theme.colorScheme.onPrimaryContainer,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                        )
+                    }
                 }
-            }
+            )
 
             if (state.hasMultipleMembers) {
                 Spacer(modifier = Modifier.height(16.dp))

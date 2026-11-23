@@ -35,13 +35,11 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import coil3.compose.AsyncImage
-import com.teEcclesia.designsystem.components.badge.Badge
-import com.teEcclesia.designsystem.components.badge.BadgedBox
+import com.teEcclesia.designsystem.components.badge.NotificationBellButton
 import com.teEcclesia.designsystem.components.button.AppButton
 import com.teEcclesia.designsystem.components.button.AppButtonType
 import com.teEcclesia.designsystem.components.button.AppSegmentedControl
 import com.teEcclesia.designsystem.components.icon.Icon
-import com.teEcclesia.designsystem.components.icon.IconButton
 import com.teEcclesia.designsystem.components.indicator.PullToRefresh
 import com.teEcclesia.designsystem.components.text.Text
 import com.teEcclesia.designsystem.theme.theme.Theme
@@ -59,9 +57,9 @@ import teecclesia.designsystem.generated.resources.Res
 import teecclesia.designsystem.generated.resources.add_new_user
 import teecclesia.designsystem.generated.resources.delete_account
 import teecclesia.designsystem.generated.resources.enable_notifications
-import teecclesia.designsystem.generated.resources.ic_bell
 import teecclesia.designsystem.generated.resources.ic_profile_image_placeholder
 import teecclesia.designsystem.generated.resources.logout
+import teecclesia.designsystem.generated.resources.my_attendance
 import teecclesia.designsystem.generated.resources.profile
 import teecclesia.designsystem.generated.resources.search_users
 import teecclesia.designsystem.generated.resources.select_language
@@ -92,6 +90,7 @@ fun ProfileScreen(
         onClickEditProfile = viewModel::onClickEditProfile,
         onClickSearchUsers = viewModel::onClickSearchUsers,
         onClickAddUser = viewModel::onClickAddUser,
+        onClickMyAttendance = viewModel::onClickMyAttendance,
         onClickLogout = viewModel::onClickLogout,
         onRefresh = viewModel::onRefresh,
         onClickEnableNotifications = viewModel::openNotificationSettings,
@@ -114,6 +113,7 @@ private fun ProfileContent(
     onClickEditProfile: () -> Unit,
     onClickSearchUsers: () -> Unit,
     onClickAddUser: () -> Unit,
+    onClickMyAttendance: () -> Unit,
     onClickLogout: () -> Unit,
     onRefresh: () -> Unit,
     onClickEnableNotifications: () -> Unit,
@@ -152,27 +152,10 @@ private fun ProfileContent(
                 color = Theme.colorScheme.onBackground
             )
 
-            IconButton(onClick = onClickNotifications) {
-                BadgedBox(
-                    badge = {
-                        if (state.unreadNotificationsCount > 0) {
-                            Badge {
-                                Text(
-                                    text = if (state.unreadNotificationsCount > 99) "99+" else state.unreadNotificationsCount.toString(),
-                                    style = Theme.typography.labelSmall,
-                                    color = Theme.colorScheme.onError
-                                )
-                            }
-                        }
-                    }
-                ) {
-                    Icon(
-                        painter = painterResource(Res.drawable.ic_bell),
-                        contentDescription = "Notifications",
-                        tint = Theme.colorScheme.onBackground
-                    )
-                }
-            }
+            NotificationBellButton(
+                unreadCount = state.unreadNotificationsCount,
+                onClick = onClickNotifications
+            )
         }
 
         Spacer(modifier = Modifier.height(24.dp))
@@ -329,6 +312,16 @@ private fun ProfileContent(
             )
         }
 
+        if (state.userRole == UserRole.ADMIN) {
+            Spacer(modifier = Modifier.height(12.dp))
+            AppButton(
+                type = AppButtonType.Secondary,
+                onClick = onClickMyAttendance,
+                modifier = Modifier.fillMaxWidth(),
+                text = stringResource(Res.string.my_attendance)
+            )
+        }
+
 
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -427,6 +420,7 @@ private fun ProfileContentPreview() = Theme {
         onClickEditProfile = {},
         onClickSearchUsers = {},
         onClickAddUser = {},
+        onClickMyAttendance = {},
         onClickLogout = {},
         onRefresh = {},
         onClickEnableNotifications = {},

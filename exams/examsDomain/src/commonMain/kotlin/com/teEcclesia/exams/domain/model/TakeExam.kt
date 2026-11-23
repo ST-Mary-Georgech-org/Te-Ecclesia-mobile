@@ -1,0 +1,14 @@
+package com.teEcclesia.exams.domain.model
+
+import kotlinx.datetime.LocalDateTime
+
+data class TakeExam(
+    val id: Long,
+    val attemptId: String,
+    val title: String,
+    val description: String?,
+    val totalScore: Double,
+    val startAt: LocalDateTime,
+    val endAt: LocalDateTime,
+    val questions: List<TakeExamQuestion>
+)

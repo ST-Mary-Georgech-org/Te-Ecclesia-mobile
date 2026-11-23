@@ -33,7 +33,7 @@ import com.teEcclesia.identity.domain.model.attendance.ServiceEvent
 import com.teEcclesia.identity.presentation.screen.attendance.events.components.AddEditEventSheet
 import com.teEcclesia.identity.presentation.screen.attendance.events.components.DeleteEventConfirmSheet
 import com.teEcclesia.identity.presentation.screen.attendance.events.components.EventCard
-import com.teEcclesia.identity.presentation.shared.components.ScreenHeader
+import com.teEcclesia.designsystem.components.header.ScreenHeader
 import com.teEcclesia.shared.domain.utils.getNow
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime

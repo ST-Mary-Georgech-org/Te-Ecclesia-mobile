@@ -2,6 +2,14 @@ package com.teEcclesia.util
 
 import androidx.navigation3.runtime.NavKey
 import androidx.savedstate.serialization.SavedStateConfiguration
+import com.teEcclesia.exams.api.AddEditBankQuestionRoute
+import com.teEcclesia.exams.api.AddExamRoute
+import com.teEcclesia.exams.api.AdminExamLevelsRoute
+import com.teEcclesia.exams.api.AdminExamSubmissionsRoute
+import com.teEcclesia.exams.api.AdminGradeSubmissionRoute
+import com.teEcclesia.exams.api.AdminLevelExamsRoute
+import com.teEcclesia.exams.api.MyExamsRoute
+import com.teEcclesia.exams.api.TakeExamRoute
 import com.teEcclesia.home.api.HomeRoute
 import com.teEcclesia.identity.api.LoginRoute
 import com.teEcclesia.identity.api.AdminControlRoute
@@ -68,6 +76,14 @@ fun buildNavigationSerializerConfig(): SavedStateConfiguration = SavedStateConfi
             subclass(DeaconsSchoolLevelsSettingsRoute::class, DeaconsSchoolLevelsSettingsRoute.serializer())
             subclass(DeaconsSchoolYearsSettingsRoute::class, DeaconsSchoolYearsSettingsRoute.serializer())
             subclass(ViewProfileDetailsRoute::class, ViewProfileDetailsRoute.serializer())
+            subclass(AdminExamLevelsRoute::class, AdminExamLevelsRoute.serializer())
+            subclass(AdminLevelExamsRoute::class, AdminLevelExamsRoute.serializer())
+            subclass(AddExamRoute::class, AddExamRoute.serializer())
+            subclass(AddEditBankQuestionRoute::class, AddEditBankQuestionRoute.serializer())
+            subclass(AdminExamSubmissionsRoute::class, AdminExamSubmissionsRoute.serializer())
+            subclass(AdminGradeSubmissionRoute::class, AdminGradeSubmissionRoute.serializer())
+            subclass(MyExamsRoute::class, MyExamsRoute.serializer())
+            subclass(TakeExamRoute::class, TakeExamRoute.serializer())
         }
     }
 }
