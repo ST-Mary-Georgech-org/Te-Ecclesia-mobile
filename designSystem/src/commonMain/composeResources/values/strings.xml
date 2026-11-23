@@ -701,7 +701,7 @@
     <string name="multi_select_hint">You can select more than one answer</string>
     <string name="matching_instruction">Tap an item on the left, then tap its match on the right</string>
     <string name="matching_select_match">Tap matching item...</string>
-    <string name="ordering_instruction">Use arrows to arrange items in the correct order</string>
+    <string name="ordering_instruction">Press briefly and drag to arrange items in the correct order</string>
     <string name="upload_file_button">Choose File</string>
     <string name="replace_file">Replace File</string>
     <string name="captured_photo_label">Captured Photo</string>

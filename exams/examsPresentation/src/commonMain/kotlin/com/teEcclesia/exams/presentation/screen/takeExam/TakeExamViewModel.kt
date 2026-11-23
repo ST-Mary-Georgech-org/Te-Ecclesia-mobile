@@ -192,23 +192,17 @@ class TakeExamViewModel(
         }
     }
 
-    override fun onMoveOrderingItemUp(questionId: Long, index: Int) {
-        moveOrderingItem(questionId, index, -1)
-    }
-
-    override fun onMoveOrderingItemDown(questionId: Long, index: Int) {
-        moveOrderingItem(questionId, index, 1)
-    }
-
-    private fun moveOrderingItem(questionId: Long, index: Int, delta: Int) {
+    override fun onMoveOrderingItem(questionId: Long, fromIndex: Int, toIndex: Int) {
         updateAnswer(questionId) { ans ->
-            val target = index + delta
-            if (index !in ans.orderedOptionIds.indices || target !in ans.orderedOptionIds.indices) {
+            if (fromIndex !in ans.orderedOptionIds.indices ||
+                toIndex !in ans.orderedOptionIds.indices ||
+                fromIndex == toIndex
+            ) {
                 return@updateAnswer ans
             }
             val mutable = ans.orderedOptionIds.toMutableList()
-            val item = mutable.removeAt(index)
-            mutable.add(target, item)
+            val item = mutable.removeAt(fromIndex)
+            mutable.add(toIndex, item)
             ans.copy(orderedOptionIds = mutable)
         }
     }

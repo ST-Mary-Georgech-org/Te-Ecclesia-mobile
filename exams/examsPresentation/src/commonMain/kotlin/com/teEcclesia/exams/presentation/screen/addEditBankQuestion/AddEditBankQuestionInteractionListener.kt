@@ -34,6 +34,7 @@ interface AddEditBankQuestionInteractionListener {
     fun onToggleMultiCorrectOption(localId: Int)
     fun onMoveOptionUp(localId: Int)
     fun onMoveOptionDown(localId: Int)
+    fun onMoveOption(fromIndex: Int, toIndex: Int)
     fun onDeleteOption(localId: Int)
     fun onShuffleOptionsChange(shuffle: Boolean)
     fun onAllowPartialCreditChange(allow: Boolean)

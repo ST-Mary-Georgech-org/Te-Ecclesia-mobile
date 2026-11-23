@@ -701,7 +701,7 @@
     <string name="multi_select_hint">يمكنك اختيار أكثر من إجابة</string>
     <string name="matching_instruction">اضغط على عنصر من القائمة الأولى ثم اضغط على ما يناسبه</string>
     <string name="matching_select_match">اختر المقابل...</string>
-    <string name="ordering_instruction">استخدم الأسهم لترتيب الخطوات بالتسلسل الصحيح</string>
+    <string name="ordering_instruction">اضغط مؤقتاً واسحب لترتيب الخطوات بالتسلسل الصحيح</string>
     <string name="upload_file_button">اختيار ملف</string>
     <string name="replace_file">استبدال الملف</string>
     <string name="captured_photo_label">صورة ملتقطة</string>

@@ -386,6 +386,21 @@ class AddEditBankQuestionViewModel(
         moveOption(localId = localId, delta = 1)
     }
 
+    override fun onMoveOption(fromIndex: Int, toIndex: Int) {
+        updateState { current ->
+            if (fromIndex !in current.options.indices ||
+                toIndex !in current.options.indices ||
+                fromIndex == toIndex
+            ) {
+                return@updateState current
+            }
+            val mutable = current.options.toMutableList()
+            val moved = mutable.removeAt(fromIndex)
+            mutable.add(toIndex, moved)
+            current.copy(options = mutable)
+        }
+    }
+
     private fun moveOption(localId: Int, delta: Int) {
         updateState { current ->
             val index = current.options.indexOfFirst { it.localId == localId }

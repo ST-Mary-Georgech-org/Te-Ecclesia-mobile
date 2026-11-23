@@ -409,8 +409,7 @@ private fun QuestionTypeEditorSection(
             items = state.options,
             allowPartialCredit = state.allowPartialCredit,
             onItemTextChange = listener::onOptionTextChange,
-            onMoveUp = listener::onMoveOptionUp,
-            onMoveDown = listener::onMoveOptionDown,
+            onMoveItem = listener::onMoveOption,
             onDeleteItem = listener::onDeleteOption,
             onAddItem = listener::onAddOption,
             onAllowPartialCreditChange = listener::onAllowPartialCreditChange,
@@ -501,6 +500,7 @@ private fun AddEditBankQuestionScreenPreview() {
                 override fun onToggleMultiCorrectOption(localId: Int) = Unit
                 override fun onMoveOptionUp(localId: Int) = Unit
                 override fun onMoveOptionDown(localId: Int) = Unit
+                override fun onMoveOption(fromIndex: Int, toIndex: Int) = Unit
                 override fun onDeleteOption(localId: Int) = Unit
                 override fun onShuffleOptionsChange(shuffle: Boolean) = Unit
                 override fun onAllowPartialCreditChange(allow: Boolean) = Unit

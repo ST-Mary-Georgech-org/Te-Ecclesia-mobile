@@ -265,11 +265,8 @@ private fun TakeExamContent(
                             onClearMatchingPair = { leftId ->
                                 listener.onClearMatchingPair(question.id, leftId)
                             },
-                            onMoveOrderingUp = { idx ->
-                                listener.onMoveOrderingItemUp(question.id, idx)
-                            },
-                            onMoveOrderingDown = { idx ->
-                                listener.onMoveOrderingItemDown(question.id, idx)
+                            onMoveOrderingItem = { fromIndex, toIndex ->
+                                listener.onMoveOrderingItem(question.id, fromIndex, toIndex)
                             },
                             onTextAnswerChange = { text ->
                                 listener.onTextAnswerChange(question.id, text)
@@ -474,8 +471,7 @@ private fun TakeExamScreenPreview() {
                 override fun onSelectMatchingLeft(questionId: Long, leftOptionId: Long) = Unit
                 override fun onSelectMatchingRight(questionId: Long, rightMatchKey: String) = Unit
                 override fun onClearMatchingPair(questionId: Long, leftOptionId: Long) = Unit
-                override fun onMoveOrderingItemUp(questionId: Long, index: Int) = Unit
-                override fun onMoveOrderingItemDown(questionId: Long, index: Int) = Unit
+                override fun onMoveOrderingItem(questionId: Long, fromIndex: Int, toIndex: Int) = Unit
                 override fun onTextAnswerChange(questionId: Long, text: String) = Unit
                 override fun onBlankAnswerChange(questionId: Long, blankIndex: Int, text: String) = Unit
                 override fun onPickFileForQuestion(question: TakeExamQuestion) = Unit

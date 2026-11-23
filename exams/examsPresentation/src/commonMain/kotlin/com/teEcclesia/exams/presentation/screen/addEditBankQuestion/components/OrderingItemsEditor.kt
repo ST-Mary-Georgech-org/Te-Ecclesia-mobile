@@ -13,10 +13,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.teEcclesia.designsystem.components.icon.Icon
+import com.teEcclesia.designsystem.components.reorder.ReorderableColumn
 import com.teEcclesia.designsystem.components.text.Text
 import com.teEcclesia.designsystem.components.textField.CustomTextField
 import com.teEcclesia.designsystem.modifier.clickableNoRipple
@@ -29,7 +29,7 @@ import teecclesia.designsystem.generated.resources.Res
 import teecclesia.designsystem.generated.resources.add_item
 import teecclesia.designsystem.generated.resources.allow_partial_credit_label
 import teecclesia.designsystem.generated.resources.delete
-import teecclesia.designsystem.generated.resources.ic_chevron_down
+import teecclesia.designsystem.generated.resources.ic_drag_handle
 import teecclesia.designsystem.generated.resources.ic_plus
 import teecclesia.designsystem.generated.resources.ic_trash
 import teecclesia.designsystem.generated.resources.ordering_item_hint
@@ -40,8 +40,7 @@ fun OrderingItemsEditor(
     items: List<BankOptionDraft>,
     allowPartialCredit: Boolean,
     onItemTextChange: (Int, String) -> Unit,
-    onMoveUp: (Int) -> Unit,
-    onMoveDown: (Int) -> Unit,
+    onMoveItem: (fromIndex: Int, toIndex: Int) -> Unit,
     onDeleteItem: (Int) -> Unit,
     onAddItem: () -> Unit,
     onAllowPartialCreditChange: (Boolean) -> Unit,
@@ -57,50 +56,47 @@ fun OrderingItemsEditor(
             color = Theme.colorScheme.onBackground
         )
 
-        items.forEachIndexed { index, item ->
+        ReorderableColumn(
+            items = items,
+            itemKey = { it.localId },
+            onMove = onMoveItem,
+            verticalSpacing = 10.dp
+        ) { index, item, isDragging ->
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(10.dp))
                     .background(Theme.colorScheme.surface)
-                    .border(1.dp, Theme.colorScheme.outlineVariant, RoundedCornerShape(10.dp))
+                    .border(
+                        width = if (isDragging) 1.5.dp else 1.dp,
+                        color = if (isDragging) {
+                            Theme.colorScheme.primary
+                        } else {
+                            Theme.colorScheme.outlineVariant
+                        },
+                        shape = RoundedCornerShape(10.dp)
+                    )
                     .padding(10.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+                Icon(
+                    painter = painterResource(Res.drawable.ic_drag_handle),
+                    contentDescription = null,
+                    tint = if (isDragging) {
+                        Theme.colorScheme.primary
+                    } else {
+                        Theme.colorScheme.onSurfaceVariant
+                    },
+                    modifier = Modifier.size(20.dp)
+                )
+
                 CustomTextField(
                     value = item.text,
                     onValueChange = { onItemTextChange(item.localId, it) },
                     labelText = stringResource(Res.string.ordering_item_hint, index + 1),
                     modifier = Modifier.weight(1f)
                 )
-
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    if (index > 0) {
-                        Icon(
-                            painter = painterResource(Res.drawable.ic_chevron_down),
-                            contentDescription = null,
-                            tint = Theme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier
-                                .size(18.dp)
-                                .graphicsLayer { rotationZ = 180f }
-                                .clickableNoRipple { onMoveUp(item.localId) }
-                        )
-                    }
-                    if (index < items.lastIndex) {
-                        Icon(
-                            painter = painterResource(Res.drawable.ic_chevron_down),
-                            contentDescription = null,
-                            tint = Theme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier
-                                .size(18.dp)
-                                .clickableNoRipple { onMoveDown(item.localId) }
-                        )
-                    }
-                }
 
                 if (items.size > 2) {
                     Icon(
@@ -157,8 +153,7 @@ private fun OrderingItemsEditorPreview() {
             ),
             allowPartialCredit = true,
             onItemTextChange = { _, _ -> },
-            onMoveUp = {},
-            onMoveDown = {},
+            onMoveItem = { _, _ -> },
             onDeleteItem = {},
             onAddItem = {},
             onAllowPartialCreditChange = {}

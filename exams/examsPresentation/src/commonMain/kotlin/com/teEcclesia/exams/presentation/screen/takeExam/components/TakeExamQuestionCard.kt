@@ -53,8 +53,7 @@ fun TakeExamQuestionCard(
     onSelectMatchingLeft: (Long) -> Unit,
     onSelectMatchingRight: (String) -> Unit,
     onClearMatchingPair: (Long) -> Unit,
-    onMoveOrderingUp: (Int) -> Unit,
-    onMoveOrderingDown: (Int) -> Unit,
+    onMoveOrderingItem: (Int, Int) -> Unit,
     onTextAnswerChange: (String) -> Unit,
     onBlankAnswerChange: (Int, String) -> Unit,
     onPickFile: () -> Unit,
@@ -177,8 +176,7 @@ fun TakeExamQuestionCard(
             QuestionType.ORDERING -> OrderingAnswerInput(
                 options = question.options,
                 orderedOptionIds = answerState.orderedOptionIds,
-                onMoveUp = onMoveOrderingUp,
-                onMoveDown = onMoveOrderingDown
+                onMoveItem = onMoveOrderingItem
             )
 
             QuestionType.SHORT_ANSWER -> CustomTextField(
@@ -268,8 +266,7 @@ private fun TakeExamQuestionCardPreview() {
             onSelectMatchingLeft = {},
             onSelectMatchingRight = {},
             onClearMatchingPair = {},
-            onMoveOrderingUp = {},
-            onMoveOrderingDown = {},
+            onMoveOrderingItem = { _, _ -> },
             onTextAnswerChange = {},
             onBlankAnswerChange = { _, _ -> },
             onPickFile = {},
