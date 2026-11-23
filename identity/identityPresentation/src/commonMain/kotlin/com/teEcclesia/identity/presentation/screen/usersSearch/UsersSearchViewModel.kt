@@ -3,6 +3,7 @@ package com.teEcclesia.identity.presentation.screen.usersSearch
 import com.teEcclesia.designsystem.navigation.BaseViewModel
 import com.teEcclesia.designsystem.utils.UiText
 import com.teEcclesia.identity.api.EditUserRoute
+import com.teEcclesia.identity.api.UsersSearchRoute
 import com.teEcclesia.identity.domain.model.ProfileResponse
 import com.teEcclesia.shared.domain.model.UserRole
 import com.teEcclesia.identity.domain.repository.ProfileRepository
@@ -18,10 +19,18 @@ import teecclesia.designsystem.generated.resources.failed_to_load_users
 import com.teEcclesia.identity.domain.service.AuthorizationService
 
 class UsersSearchViewModel(
+    route: UsersSearchRoute,
     private val profileRepository: ProfileRepository,
     private val lookupRepository: LookupRepository,
     private val authorizationService: AuthorizationService
-) : BaseViewModel<UsersSearchUiState>(UsersSearchUiState()), UsersSearchInteractionListener {
+) : BaseViewModel<UsersSearchUiState>(
+    UsersSearchUiState(
+        deaconsSchoolLevelId = route.deaconsSchoolLevelId,
+        deaconsSchoolLevelName = route.deaconsSchoolLevelName,
+        deaconsSchoolYearId = route.deaconsSchoolYearId,
+        deaconsSchoolYearName = route.deaconsSchoolYearName
+    )
+), UsersSearchInteractionListener {
 
     private val usersPaginator = createPaginator(
         loadPage = { page ->
@@ -32,7 +41,9 @@ class UsersSearchViewModel(
                 yearId = s.selectedYear?.id,
                 role = s.selectedRole,
                 page = page,
-                size = 20
+                size = 20,
+                deaconsSchoolLevelId = s.deaconsSchoolLevelId,
+                deaconsSchoolYearId = s.deaconsSchoolYearId
             ).toPagedData()
         },
         onSuccess = { items ->
@@ -235,9 +246,23 @@ class UsersSearchViewModel(
                 selectedRole = null,
                 selectedStage = if (current.isStageFilterLocked) current.selectedStage else null,
                 selectedYear = if (current.isYearFilterLocked) current.selectedYear else null,
-                years = if (current.isStageFilterLocked) current.years else emptyList()
+                years = if (current.isStageFilterLocked) current.years else emptyList(),
+                deaconsSchoolLevelId = null,
+                deaconsSchoolLevelName = null,
+                deaconsSchoolYearId = null,
+                deaconsSchoolYearName = null
             )
         }
+        loadUsers()
+    }
+
+    override fun onClearDeaconsSchoolLevelFilter() {
+        updateState { it.copy(deaconsSchoolLevelId = null, deaconsSchoolLevelName = null) }
+        loadUsers()
+    }
+
+    override fun onClearDeaconsSchoolYearFilter() {
+        updateState { it.copy(deaconsSchoolYearId = null, deaconsSchoolYearName = null) }
         loadUsers()
     }
 

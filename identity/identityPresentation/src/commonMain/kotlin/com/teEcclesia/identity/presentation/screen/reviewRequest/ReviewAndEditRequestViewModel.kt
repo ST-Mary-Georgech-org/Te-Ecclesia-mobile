@@ -164,6 +164,58 @@ class ReviewAndEditRequestViewModel(
         }
     )
 
+    private val deaconsLevelsPaginator = createPaginator(
+        loadPage = { page ->
+            lookupRepository.getDeaconsSchoolLevels(
+                query = state.value.deaconsLevelsSearchQuery,
+                pageQuery = PageQuery(page = page, size = 20)
+            ).toPagedData()
+        },
+        onSuccess = { items ->
+            updateState { current ->
+                current.copy(
+                    deaconsSchoolLevels = current.deaconsSchoolLevels + items.data,
+                    isDeaconsLevelsLoadFailed = false
+                )
+            }
+        },
+        onLoadUpdated = { loading ->
+            updateState { it.copy(isDeaconsLevelsLoading = loading) }
+        },
+        onReset = {
+            updateState { it.copy(deaconsSchoolLevels = emptyList(), isDeaconsLevelsLoadFailed = false) }
+        },
+        onError = { _ ->
+            updateState { it.copy(isDeaconsLevelsLoadFailed = true) }
+        }
+    )
+
+    private val deaconsYearsPaginator = createPaginator(
+        loadPage = { page ->
+            lookupRepository.getDeaconsSchoolYears(
+                query = state.value.deaconsYearsSearchQuery,
+                pageQuery = PageQuery(page = page, size = 20)
+            ).toPagedData()
+        },
+        onSuccess = { items ->
+            updateState { current ->
+                current.copy(
+                    deaconsSchoolYears = current.deaconsSchoolYears + items.data,
+                    isDeaconsYearsLoadFailed = false
+                )
+            }
+        },
+        onLoadUpdated = { loading ->
+            updateState { it.copy(isDeaconsYearsLoading = loading) }
+        },
+        onReset = {
+            updateState { it.copy(deaconsSchoolYears = emptyList(), isDeaconsYearsLoadFailed = false) }
+        },
+        onError = { _ ->
+            updateState { it.copy(isDeaconsYearsLoadFailed = true) }
+        }
+    )
+
     private fun updateDerivedProperties(current: ReviewAndEditRequestUiState): ReviewAndEditRequestUiState {
         val allAvailableYears = current.educationalStages.flatMap { stage ->
             stage.subItems.map { year ->
@@ -376,7 +428,10 @@ class ReviewAndEditRequestViewModel(
                         deaconSchoolPaidAmount = profile.deaconsSchoolRecord?.paidAmount?.let { amt ->
                             if (amt == amt.toLong().toDouble()) amt.toLong().toString() else amt.toString()
                         } ?: "",
-                        deaconSchoolStatus = profile.deaconsSchoolRecord?.status ?: DeaconsSchoolStatus.PENDING
+                        deaconSchoolStatus = profile.deaconsSchoolRecord?.status ?: DeaconsSchoolStatus.PENDING,
+                        selectedDeaconsSchoolLevel = profile.deaconsSchoolLevel,
+                        selectedDeaconsSchoolYear = profile.deaconsSchoolYear,
+                        deaconsYearsCounter = profile.deaconsYearsCounter ?: 0
                     ).let { state -> updateDerivedProperties(state) }
                 }
                 val ordinationUrl = if (isMale != false) profile.ordinationProfile?.certificateImageUrl else null
@@ -751,9 +806,14 @@ class ReviewAndEditRequestViewModel(
                                 status = s.deaconSchoolStatus
                             )
                         } else null,
+                        deaconsSchoolLevelId = if (s.selectedRole == UserRole.MAKHDOOM && s.isAdmin && s.isEnrolledInDeaconSchool) s.selectedDeaconsSchoolLevel?.id else null,
+                        deaconsSchoolYearId = if (s.selectedRole == UserRole.MAKHDOOM && s.isAdmin && s.isEnrolledInDeaconSchool) s.selectedDeaconsSchoolYear?.id else null,
+                        deaconsYearsCounter = if (s.selectedRole == UserRole.MAKHDOOM && s.isAdmin && s.isEnrolledInDeaconSchool) s.deaconsYearsCounter else null,
                         deleteImage = s.imageBytes == null && s.imageUrl.isNullOrBlank(),
                         deleteIdentityDocument = s.identityCertificateBytes == null && s.identityCertificateFileName.isNullOrBlank(),
-                        deleteOrdinationCertificate = if (s.isMale == false) true else (s.ordinationCertificateBytes == null && s.ordinationCertificateFileName.isNullOrBlank())
+                        deleteOrdinationCertificate = if (s.isMale == false) true else (s.ordinationCertificateBytes == null && s.ordinationCertificateFileName.isNullOrBlank()),
+                        deleteDeaconsSchoolLevel = s.selectedRole == UserRole.MAKHDOOM && s.isAdmin && s.selectedDeaconsSchoolLevel == null,
+                        deleteDeaconsSchoolYear = s.selectedRole == UserRole.MAKHDOOM && s.isAdmin && s.selectedDeaconsSchoolYear == null
                     )
                     
                     if (isFromSearch) {
@@ -1692,5 +1752,75 @@ class ReviewAndEditRequestViewModel(
     override fun onToggleDeaconSchoolStatusSheet(visible: Boolean) {
         if (!state.value.isAdmin && visible) return
         updateState { it.copy(isDeaconSchoolStatusSheetVisible = visible) }
+    }
+
+    override fun onSelectDeaconsSchoolLevel(level: LookupResponse) {
+        updateState { it.copy(selectedDeaconsSchoolLevel = level) }
+    }
+
+    override fun onClearDeaconsSchoolLevel() {
+        if (!state.value.isAdmin) return
+        updateState { it.copy(selectedDeaconsSchoolLevel = null) }
+    }
+
+    override fun onToggleDeaconsSchoolLevelSheet(visible: Boolean) {
+        if (!state.value.isAdmin && visible) return
+        updateState { it.copy(isDeaconsLevelSheetVisible = visible) }
+        if (visible && state.value.deaconsSchoolLevels.isEmpty()) {
+            deaconsLevelsPaginator.loadNextItems()
+        }
+    }
+
+    override fun onDeaconsLevelsSearchQueryChanged(query: String) {
+        updateState { it.copy(deaconsLevelsSearchQuery = query) }
+        deaconsLevelsPaginator.reset()
+    }
+
+    override fun onLoadNextDeaconsLevels() {
+        deaconsLevelsPaginator.loadNextItems()
+    }
+
+    override fun onRetryLoadDeaconsLevels() {
+        deaconsLevelsPaginator.reset()
+    }
+
+    override fun onSelectDeaconsSchoolYear(year: LookupResponse) {
+        updateState { it.copy(selectedDeaconsSchoolYear = year) }
+    }
+
+    override fun onClearDeaconsSchoolYear() {
+        if (!state.value.isAdmin) return
+        updateState { it.copy(selectedDeaconsSchoolYear = null) }
+    }
+
+    override fun onToggleDeaconsSchoolYearSheet(visible: Boolean) {
+        if (!state.value.isAdmin && visible) return
+        updateState { it.copy(isDeaconsYearSheetVisible = visible) }
+        if (visible && state.value.deaconsSchoolYears.isEmpty()) {
+            deaconsYearsPaginator.loadNextItems()
+        }
+    }
+
+    override fun onDeaconsYearsSearchQueryChanged(query: String) {
+        updateState { it.copy(deaconsYearsSearchQuery = query) }
+        deaconsYearsPaginator.reset()
+    }
+
+    override fun onLoadNextDeaconsYears() {
+        deaconsYearsPaginator.loadNextItems()
+    }
+
+    override fun onRetryLoadDeaconsYears() {
+        deaconsYearsPaginator.reset()
+    }
+
+    override fun onIncrementDeaconsYearsCounter() {
+        if (!state.value.isAdmin) return
+        updateState { it.copy(deaconsYearsCounter = it.deaconsYearsCounter + 1) }
+    }
+
+    override fun onDecrementDeaconsYearsCounter() {
+        if (!state.value.isAdmin) return
+        updateState { it.copy(deaconsYearsCounter = (it.deaconsYearsCounter - 1).coerceAtLeast(0)) }
     }
 }

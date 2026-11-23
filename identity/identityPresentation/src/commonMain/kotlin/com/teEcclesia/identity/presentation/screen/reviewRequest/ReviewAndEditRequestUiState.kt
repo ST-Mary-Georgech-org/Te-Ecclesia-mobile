@@ -218,6 +218,19 @@ data class ReviewAndEditRequestUiState(
     val deaconSchoolPaidAmount: String = "",
     val deaconSchoolStatus: DeaconsSchoolStatus = DeaconsSchoolStatus.PENDING,
     val isDeaconSchoolStatusSheetVisible: Boolean = false,
+    val selectedDeaconsSchoolLevel: LookupResponse? = null,
+    val selectedDeaconsSchoolYear: LookupResponse? = null,
+    val deaconsYearsCounter: Int = 0,
+    val deaconsSchoolLevels: List<LookupResponse> = emptyList(),
+    val isDeaconsLevelsLoading: Boolean = false,
+    val isDeaconsLevelsLoadFailed: Boolean = false,
+    val isDeaconsLevelSheetVisible: Boolean = false,
+    val deaconsLevelsSearchQuery: String = "",
+    val deaconsSchoolYears: List<LookupResponse> = emptyList(),
+    val isDeaconsYearsLoading: Boolean = false,
+    val isDeaconsYearsLoadFailed: Boolean = false,
+    val isDeaconsYearSheetVisible: Boolean = false,
+    val deaconsYearsSearchQuery: String = "",
     val isAdmin: Boolean = false
 ) {
     val progress: Float

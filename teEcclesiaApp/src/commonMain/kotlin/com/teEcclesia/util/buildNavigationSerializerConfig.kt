@@ -4,6 +4,7 @@ import androidx.navigation3.runtime.NavKey
 import androidx.savedstate.serialization.SavedStateConfiguration
 import com.teEcclesia.home.api.HomeRoute
 import com.teEcclesia.identity.api.LoginRoute
+import com.teEcclesia.identity.api.AdminControlRoute
 import com.teEcclesia.identity.api.ProfileRoute
 import com.teEcclesia.identity.api.RegistrationRequestsRoute
 import com.teEcclesia.identity.api.SignUpRoute
@@ -25,6 +26,10 @@ import com.teEcclesia.identity.api.VerifyEmailResetPasswordRoute
 import com.teEcclesia.identity.api.VerifyPhoneResetPasswordRoute
 import com.teEcclesia.identity.api.DeletionRequestsRoute
 import com.teEcclesia.identity.api.ReviewDeletionRequestRoute
+import com.teEcclesia.identity.api.EditSuggestionsRoute
+import com.teEcclesia.identity.api.DeaconsSchoolLevelsSettingsRoute
+import com.teEcclesia.identity.api.DeaconsSchoolYearsSettingsRoute
+import com.teEcclesia.identity.api.ViewProfileDetailsRoute
 import com.teEcclesia.notifications.api.NotificationsRoute
 import com.teEcclesia.notifications.api.SendNotificationRoute
 import kotlinx.serialization.modules.SerializersModule
@@ -37,6 +42,7 @@ fun buildNavigationSerializerConfig(): SavedStateConfiguration = SavedStateConfi
             subclass(SignUpRoute::class, SignUpRoute.serializer())
             subclass(VerifyPhoneRoute::class, VerifyPhoneRoute.serializer())
             subclass(ProfileRoute::class, ProfileRoute.serializer())
+            subclass(AdminControlRoute::class, AdminControlRoute.serializer())
             subclass(HomeRoute::class, HomeRoute.serializer())
             subclass(NotificationsRoute::class, NotificationsRoute.serializer())
             subclass(SendNotificationRoute::class, SendNotificationRoute.serializer())
@@ -58,7 +64,10 @@ fun buildNavigationSerializerConfig(): SavedStateConfiguration = SavedStateConfi
             subclass(AcademicYearSettingsRoute::class, AcademicYearSettingsRoute.serializer())
             subclass(AttendanceHistoryRoute::class, AttendanceHistoryRoute.serializer())
             subclass(MyAttendanceRoute::class, MyAttendanceRoute.serializer())
+            subclass(EditSuggestionsRoute::class, EditSuggestionsRoute.serializer())
+            subclass(DeaconsSchoolLevelsSettingsRoute::class, DeaconsSchoolLevelsSettingsRoute.serializer())
+            subclass(DeaconsSchoolYearsSettingsRoute::class, DeaconsSchoolYearsSettingsRoute.serializer())
+            subclass(ViewProfileDetailsRoute::class, ViewProfileDetailsRoute.serializer())
         }
     }
 }
-

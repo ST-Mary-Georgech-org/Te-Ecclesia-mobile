@@ -14,4 +14,14 @@ interface LookupRepository {
     suspend fun createArea(area : AreaResponse): LookupResponse
     suspend fun updateArea(area : AreaResponse): LookupResponse
     suspend fun deleteArea(id : Long)
+
+    suspend fun getDeaconsSchoolLevels(query: String? = null, pageQuery: PageQuery): PagedData<LookupResponse>
+    suspend fun createDeaconsSchoolLevel(name: String): LookupResponse
+    suspend fun updateDeaconsSchoolLevel(id: Long, name: String): LookupResponse
+    suspend fun deleteDeaconsSchoolLevel(id: Long)
+
+    suspend fun getDeaconsSchoolYears(query: String? = null, pageQuery: PageQuery): PagedData<LookupResponse>
+    suspend fun createDeaconsSchoolYear(name: String): LookupResponse
+    suspend fun updateDeaconsSchoolYear(id: Long, name: String): LookupResponse
+    suspend fun deleteDeaconsSchoolYear(id: Long)
 }

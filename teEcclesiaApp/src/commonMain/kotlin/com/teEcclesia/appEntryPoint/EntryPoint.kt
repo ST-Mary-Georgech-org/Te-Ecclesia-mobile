@@ -29,6 +29,7 @@ import com.teEcclesia.designsystem.navigation.effector.Effect
 import com.teEcclesia.designsystem.navigation.effector.EffectHandler
 import com.teEcclesia.designsystem.navigation.effector.Effector
 import com.teEcclesia.home.api.HomeRoute
+import com.teEcclesia.identity.api.AdminControlRoute
 import com.teEcclesia.identity.api.AttendanceServicesRoute
 import com.teEcclesia.identity.api.MyAttendanceRoute
 import com.teEcclesia.identity.api.ProfileRoute
@@ -119,6 +120,7 @@ fun EntryPoint(
 
     val showBottomNavigation = currentRoute is HomeRoute
             || currentRoute is ProfileRoute
+            || currentRoute is AdminControlRoute
             || currentRoute is RegistrationRequestsRoute
             || currentRoute is AttendanceServicesRoute
             || currentRoute is MyAttendanceRoute
@@ -138,8 +140,7 @@ fun EntryPoint(
             data = state.snackBarData
         )
 
-        val hasRequestsAccess by authorizationService.observeRequestsAccess().collectAsStateWithLifecycle()
-        val hasAttendanceAccess by authorizationService.observeAttendanceAccess().collectAsStateWithLifecycle()
+        val permissions by authorizationService.observeNavigationPermissions().collectAsStateWithLifecycle()
         val focusManager = LocalFocusManager.current
         Box(
             modifier = Modifier
@@ -155,8 +156,7 @@ fun EntryPoint(
             AppBottomNavigationBar(
                 showBottomNavigation = showBottomNavigation,
                 activeRoute = currentRoute,
-                hasRequestsAccess = hasRequestsAccess,
-                hasAttendanceAccess = hasAttendanceAccess,
+                permissions = permissions,
                 interactionListener = viewModel
             )
         }

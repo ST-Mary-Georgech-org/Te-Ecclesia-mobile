@@ -354,6 +354,33 @@
     <string name="status_pending">قيد الانتظار</string>
     <string name="status_incomplete">غير مكتمل</string>
     <string name="status_completed">مكتمل</string>
+    <string name="manage_deacons_school_levels">إدارة مستويات مدرسة الشمامسة</string>
+    <string name="manage_deacons_school_years">إدارة سنوات مدرسة الشمامسة</string>
+    <string name="deacons_school_level">مستوى مدرسة الشمامسة</string>
+    <string name="deacons_school_year">السنة الدراسية بمدرسة الشمامسة</string>
+    <string name="deacons_years_counter">عدد السنين</string>
+    <string name="search_levels_hint">ابحث عن مستوى...</string>
+    <string name="search_years_hint">ابحث عن سنة دراسية...</string>
+    <string name="add_level">إضافة مستوى</string>
+    <string name="edit_level">تعديل مستوى</string>
+    <string name="delete_level">حذف المستوى</string>
+    <string name="delete_level_confirmation">هل أنت متأكد من رغبتك في حذف هذا المستوى؟</string>
+    <string name="add_year">إضافة سنة</string>
+    <string name="edit_year">تعديل سنة</string>
+    <string name="delete_year">حذف السنة</string>
+    <string name="delete_year_confirmation">هل أنت متأكد من رغبتك في حذف هذه السنة؟</string>
+    <string name="level_name">اسم المستوى</string>
+    <string name="year_name">اسم السنة</string>
+    <string name="no_levels_found">لا توجد مستويات</string>
+    <string name="no_years_found">لا توجد سنوات دراسية</string>
+    <string name="failed_to_load_levels">فشل تحميل المستويات</string>
+    <string name="failed_to_save_level">فشل حفظ المستوى</string>
+    <string name="failed_to_delete_level">فشل حذف المستوى</string>
+    <string name="failed_to_load_school_years">فشل تحميل السنوات الدراسية</string>
+    <string name="failed_to_save_school_year">فشل حفظ السنة الدراسية</string>
+    <string name="failed_to_delete_school_year">فشل حذف السنة الدراسية</string>
+    <string name="select_deacons_school_level">اختر المستوى</string>
+    <string name="select_deacons_school_year">اختر السنة الدراسية</string>
 
     <!-- Attendance Services & Events Strings -->
     <string name="failed_to_load_services">فشل تحميل الخدمات</string>
@@ -477,4 +504,19 @@
     <string name="permanent_deletion_notice">لحذف بياناتك بشكل كامل وتام من التطبيق بدون رجعة في المستقبل، يرجى التسجيل في </string>
     <string name="permanent_deletion_form_link">هذا النموذج</string>
     <string name="permanent_deletion_contact_notice">، وسيتم التواصل معك لإكمال الحذف.</string>
+
+    <!-- Admin Control Strings -->
+    <string name="admin_control">لوحة التحكم</string>
+    <string name="user_management">إدارة المستخدمين</string>
+    <string name="user_management_desc">البحث والفلترة وتسجيل المستخدمين</string>
+    <string name="deacons_school_desc">إدارة المستويات والسنوات الدراسية</string>
+    <string name="system_settings">إعدادات النظام</string>
+    <string name="system_settings_desc">تهيئة الاقتراحات والإعدادات العامة</string>
+    <string name="quick_actions">إجراءات وتنبيهات</string>
+    <string name="search_users_desc">البحث وتعديل بيانات المخدومين والخدام</string>
+    <string name="add_new_user_desc">تسجيل خادم أو مخدوم جديد بالنظام</string>
+    <string name="couldnt_refresh_data">تعذر تحديث البيانات</string>
+    <string name="none">بدون</string>
+    <string name="deacons_level_chip">المستوى: %1$s</string>
+    <string name="deacons_year_chip">السنة: %1$s</string>
 </resources>

@@ -350,6 +350,20 @@ private fun ReviewAndEditRequestScreenPreview() {
         override fun onDeaconSchoolPaidAmountChange(amount: String) {}
         override fun onDeaconSchoolStatusSelected(status: DeaconsSchoolStatus) {}
         override fun onToggleDeaconSchoolStatusSheet(visible: Boolean) {}
+        override fun onSelectDeaconsSchoolLevel(level: LookupResponse) {}
+        override fun onClearDeaconsSchoolLevel() {}
+        override fun onToggleDeaconsSchoolLevelSheet(visible: Boolean) {}
+        override fun onDeaconsLevelsSearchQueryChanged(query: String) {}
+        override fun onLoadNextDeaconsLevels() {}
+        override fun onRetryLoadDeaconsLevels() {}
+        override fun onSelectDeaconsSchoolYear(year: LookupResponse) {}
+        override fun onClearDeaconsSchoolYear() {}
+        override fun onToggleDeaconsSchoolYearSheet(visible: Boolean) {}
+        override fun onDeaconsYearsSearchQueryChanged(query: String) {}
+        override fun onLoadNextDeaconsYears() {}
+        override fun onRetryLoadDeaconsYears() {}
+        override fun onIncrementDeaconsYearsCounter() {}
+        override fun onDecrementDeaconsYearsCounter() {}
         override fun onClickChild(child: UserSummary) {}
         override fun onClickPartner(partner: UserSummary) {}
     }

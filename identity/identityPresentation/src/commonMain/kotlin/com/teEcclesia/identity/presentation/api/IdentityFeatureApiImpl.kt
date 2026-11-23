@@ -14,18 +14,24 @@ import com.teEcclesia.identity.api.ForgotPasswordRoute
 import com.teEcclesia.identity.api.IdentityFeatureApi
 import com.teEcclesia.identity.api.LoginRoute
 import com.teEcclesia.identity.api.PendingApprovalRoute
+import com.teEcclesia.identity.api.AdminControlRoute
 import com.teEcclesia.identity.api.ProfileRoute
+import com.teEcclesia.identity.presentation.screen.adminControl.AdminControlScreen
 import com.teEcclesia.identity.api.RegistrationRequestsRoute
 import com.teEcclesia.identity.api.ReviewAndEditRequestRoute
 import com.teEcclesia.identity.api.EditUserRoute
 import com.teEcclesia.identity.api.SignUpRoute
 import com.teEcclesia.identity.api.UsersSearchRoute
 import com.teEcclesia.identity.api.AcademicYearSettingsRoute
+import com.teEcclesia.identity.api.DeaconsSchoolLevelsSettingsRoute
+import com.teEcclesia.identity.api.DeaconsSchoolYearsSettingsRoute
 import com.teEcclesia.identity.api.EditSuggestionsRoute
 import com.teEcclesia.identity.api.VerifyEmailResetPasswordRoute
 import com.teEcclesia.identity.api.VerifyPhoneResetPasswordRoute
 import com.teEcclesia.identity.presentation.screen.academicYear.AcademicYearSettingsScreen
 import com.teEcclesia.identity.presentation.screen.areaSuggestion.AreaSuggestionsSettingScreen
+import com.teEcclesia.identity.presentation.screen.deaconsLevelsSettings.DeaconsSchoolLevelsSettingsScreen
+import com.teEcclesia.identity.presentation.screen.deaconsYearsSettings.DeaconsSchoolYearsSettingsScreen
 import com.teEcclesia.identity.presentation.screen.attendance.events.EventsListScreen
 import com.teEcclesia.identity.presentation.screen.attendance.history.AttendanceHistoryScreen
 import com.teEcclesia.identity.presentation.screen.attendance.myAttendance.MyAttendanceScreen
@@ -58,13 +64,14 @@ class IdentityFeatureApiImpl : IdentityFeatureApi {
             entry<SignUpRoute> { route -> RegisterScreen(isEditMode = route.isEditMode) }
             entry<PendingApprovalRoute> { PendingApprovalScreen() }
             entry<ProfileRoute> { ProfileScreen() }
+            entry<AdminControlRoute> { AdminControlScreen() }
             entry<RegistrationRequestsRoute> { RegistrationRequestsScreen() }
             entry<DeletionRequestsRoute> { DeletionRequestsScreen() }
             entry<ReviewDeletionRequestRoute> { route -> ReviewDeletionRequestScreen(route = route) }
             entry<ReviewAndEditRequestRoute> { route -> ReviewAndEditRequestScreen(userId = route.userId, isFromSearch = false) }
             entry<EditUserRoute> { route -> ReviewAndEditRequestScreen(userId = route.userId, isFromSearch = true) }
             entry<AddUserRoute> { ReviewAndEditRequestScreen(userId = null, isFromSearch = false) }
-            entry<UsersSearchRoute> { UsersSearchScreen() }
+            entry<UsersSearchRoute> { route -> UsersSearchScreen(route = route) }
             entry<ForgotPasswordRoute> { route -> ForgotPasswordScreen(initialKey = route.key) }
             entry<VerifyPhoneResetPasswordRoute> { route ->
                 VerifyPhoneResetPasswordScreen(
@@ -123,6 +130,12 @@ class IdentityFeatureApiImpl : IdentityFeatureApi {
             }
             entry<ViewProfileDetailsRoute> { route ->
                 ViewProfileDetailsScreen(userId = route.userId)
+            }
+            entry<DeaconsSchoolLevelsSettingsRoute> {
+                DeaconsSchoolLevelsSettingsScreen()
+            }
+            entry<DeaconsSchoolYearsSettingsRoute> {
+                DeaconsSchoolYearsSettingsScreen()
             }
         }
     }

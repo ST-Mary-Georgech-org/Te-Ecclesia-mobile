@@ -41,6 +41,7 @@ import com.teEcclesia.designsystem.utils.pagination.PaginationTrigger
 import com.teEcclesia.identity.presentation.screen.areaSuggestion.components.AddEditAreaSheet
 import com.teEcclesia.identity.presentation.screen.areaSuggestion.components.AreaSuggestionsCardShimmer
 import com.teEcclesia.identity.presentation.screen.areaSuggestion.components.DeleteAreaConfirmSheet
+import com.teEcclesia.identity.presentation.shared.components.ScreenHeader
 import com.teEcclesia.lookups.domain.model.AreaResponse
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -49,10 +50,8 @@ import teecclesia.designsystem.generated.resources.Res
 import teecclesia.designsystem.generated.resources.area
 import teecclesia.designsystem.generated.resources.edit_area_suggestions
 import teecclesia.designsystem.generated.resources.failed_to_load_area_suggestions
-import teecclesia.designsystem.generated.resources.ic_arrow_back
 import teecclesia.designsystem.generated.resources.ic_close
 import teecclesia.designsystem.generated.resources.ic_edit
-import teecclesia.designsystem.generated.resources.ic_plus
 import teecclesia.designsystem.generated.resources.no_area_suggestions_found
 import teecclesia.designsystem.generated.resources.retry
 
@@ -82,46 +81,12 @@ private fun AreaSuggestionsSettingContent(
             .statusBarsPadding()
             .navigationBarsPadding()
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Row{
-                IconButton(onClick = listener::onClickBack) {
-                    Icon(
-                        painter = painterResource(Res.drawable.ic_arrow_back),
-                        contentDescription = "Back",
-                        tint = Theme.colorScheme.onBackground
-                    )
-                }
-
-                Column {
-                    Text(
-                        text = stringResource(Res.string.edit_area_suggestions),
-                        style = Theme.typography.headlineSmall,
-                        color = Theme.colorScheme.onBackground,
-                        modifier = Modifier.padding(start = 8.dp),
-                    )
-                    Text(
-                        text = "${state.totalSize} ${stringResource(Res.string.area)}",
-                        style = Theme.typography.bodySmall,
-                        color = Theme.colorScheme.onBackground,
-                        modifier = Modifier.padding(start = 8.dp),
-                    )
-                }
-            }
-
-            IconButton(
-                onClick = { listener.onClickAddArea() }
-            ) {
-                Icon(
-                    painter = painterResource(Res.drawable.ic_plus),
-                    contentDescription = "Add area",
-                    tint = Theme.colorScheme.primary
-                )
-            }
-        }
+        ScreenHeader(
+            title = stringResource(Res.string.edit_area_suggestions),
+            subtitle = "${state.totalSize} ${stringResource(Res.string.area)}",
+            onClickBack = listener::onClickBack,
+            onAddClick = { listener.onClickAddArea() }
+        )
 
         PullToRefresh(
             isRefreshing = state.isRefreshing,

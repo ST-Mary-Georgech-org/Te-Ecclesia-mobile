@@ -51,6 +51,9 @@ import teecclesia.designsystem.generated.resources.bishop_name
 import teecclesia.designsystem.generated.resources.can_approve_new_requests
 import teecclesia.designsystem.generated.resources.children
 import teecclesia.designsystem.generated.resources.deacons_school_details
+import teecclesia.designsystem.generated.resources.deacons_school_level
+import teecclesia.designsystem.generated.resources.deacons_school_year
+import teecclesia.designsystem.generated.resources.deacons_years_counter
 import teecclesia.designsystem.generated.resources.deacons_school_status
 import teecclesia.designsystem.generated.resources.educational_stage
 import teecclesia.designsystem.generated.resources.educational_year
@@ -211,6 +214,37 @@ private fun StudentDetailsSection(
                     enabled = false
                 )
             }
+
+            if (state.deaconsSchoolLevelName.isNotBlank()) {
+                CustomTextField(
+                    value = state.deaconsSchoolLevelName,
+                    onValueChange = {},
+                    labelText = stringResource(Res.string.deacons_school_level),
+                    modifier = Modifier.fillMaxWidth(),
+                    readOnly = true,
+                    enabled = false
+                )
+            }
+
+            if (state.deaconsSchoolYearName.isNotBlank()) {
+                CustomTextField(
+                    value = state.deaconsSchoolYearName,
+                    onValueChange = {},
+                    labelText = stringResource(Res.string.deacons_school_year),
+                    modifier = Modifier.fillMaxWidth(),
+                    readOnly = true,
+                    enabled = false
+                )
+            }
+
+            CustomTextField(
+                value = state.deaconsYearsCounter?.toString().orEmpty(),
+                onValueChange = {},
+                labelText = stringResource(Res.string.deacons_years_counter),
+                modifier = Modifier.fillMaxWidth(),
+                readOnly = true,
+                enabled = false
+            )
         }
     }
 

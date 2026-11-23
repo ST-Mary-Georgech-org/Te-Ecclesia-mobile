@@ -285,7 +285,9 @@ class ProfileRepositoryImpl(
         page: Int,
         size: Int,
         sortBy: String,
-        sortOrder: String
+        sortOrder: String,
+        deaconsSchoolLevelId: Long?,
+        deaconsSchoolYearId: Long?
     ): PagedData<ProfileResponse> {
         val response = tryToExecute<BasePagedData<ProfileResponseDto>> {
             get("api/v1/users/status/APPROVED") {
@@ -293,6 +295,8 @@ class ProfileRepositoryImpl(
                 if (stageId != null) parameter("stageId", stageId)
                 if (yearId != null) parameter("yearId", yearId)
                 if (role != null) parameter("role", role.name)
+                if (deaconsSchoolLevelId != null) parameter("deaconsSchoolLevelId", deaconsSchoolLevelId)
+                if (deaconsSchoolYearId != null) parameter("deaconsSchoolYearId", deaconsSchoolYearId)
                 parameter("page", page)
                 parameter("size", size)
                 parameter("sort", "$sortBy,$sortOrder")

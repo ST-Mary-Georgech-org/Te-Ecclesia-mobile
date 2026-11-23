@@ -4,7 +4,7 @@ import com.teEcclesia.identity.domain.model.LoginRequest
 import kotlinx.coroutines.flow.StateFlow
 import com.teEcclesia.identity.domain.model.AuthenticationTokens
 
-import com.teEcclesia.identity.domain.model.AuthState
+import com.teEcclesia.identity.domain.model.NavigationPermissions
 import com.teEcclesia.shared.domain.model.UserRole
 import com.teEcclesia.identity.domain.model.UserStatus
 
@@ -33,8 +33,5 @@ interface AuthenticationRepository {
     fun getResponsibleYearIds(): List<Long>
     fun saveKhademAuthorizationDetails(stageId: Long?, yearId: Long?, responsibleStageIds: List<Long>, responsibleYearIds: List<Long>)
     suspend fun updateDeviceToken(deviceToken: String)
-    fun observeTokenChange(): StateFlow<String>
-    fun observeAuthState(): StateFlow<AuthState>
-    fun observeRequestsAccess(): StateFlow<Boolean>
-    fun observeAttendanceAccess(): StateFlow<Boolean>
+    fun observeNavigationPermissions(): StateFlow<NavigationPermissions>
 }

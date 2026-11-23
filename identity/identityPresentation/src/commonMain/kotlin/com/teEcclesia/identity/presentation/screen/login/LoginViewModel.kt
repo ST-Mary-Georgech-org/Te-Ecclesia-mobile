@@ -1,8 +1,10 @@
 package com.teEcclesia.identity.presentation.screen.login
 
+import com.teEcclesia.identity.api.AdminControlRoute
 import com.teEcclesia.identity.api.ForgotPasswordRoute
 import com.teEcclesia.identity.api.ProfileRoute
 import com.teEcclesia.identity.api.SignUpRoute
+import com.teEcclesia.shared.domain.model.UserRole
 import com.teEcclesia.designsystem.components.button.AppButtonState
 import com.teEcclesia.designsystem.navigation.BaseViewModel
 import com.teEcclesia.designsystem.utils.UiText
@@ -108,7 +110,10 @@ class LoginViewModel(
                 } else {
                     when (profile.status) {
                         UserStatus.PENDING_APPROVAL -> resetTo(PendingApprovalRoute, forceNavigate = true)
-                        UserStatus.APPROVED -> resetTo(ProfileRoute, forceNavigate = true)
+                        UserStatus.APPROVED -> resetTo(
+                            if (profile.role == UserRole.ADMIN) AdminControlRoute else ProfileRoute,
+                            forceNavigate = true
+                        )
                         UserStatus.PROFILE_INCOMPLETE,
                         UserStatus.UNVERIFIED -> resetTo(SignUpRoute(), forceNavigate = true)
                         UserStatus.REJECTED,

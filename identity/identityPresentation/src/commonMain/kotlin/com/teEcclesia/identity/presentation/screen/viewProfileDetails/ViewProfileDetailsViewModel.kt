@@ -133,7 +133,10 @@ class ViewProfileDetailsViewModel(
                 isEnrolledInDeaconSchool = profile.deaconsSchoolRecord?.enrolled ?: false,
                 isDeaconSchoolPaid = profile.deaconsSchoolRecord?.paid ?: false,
                 deaconSchoolPaidAmount = profile.deaconsSchoolRecord?.paidAmount?.toString() ?: "",
-                deaconSchoolStatus = profile.deaconsSchoolRecord?.status
+                deaconSchoolStatus = profile.deaconsSchoolRecord?.status,
+                deaconsSchoolLevelName = profile.deaconsSchoolLevel?.name.orEmpty(),
+                deaconsSchoolYearName = profile.deaconsSchoolYear?.name.orEmpty(),
+                deaconsYearsCounter = profile.deaconsYearsCounter
             )
         }
     }

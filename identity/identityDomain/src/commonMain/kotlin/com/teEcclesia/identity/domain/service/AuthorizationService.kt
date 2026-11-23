@@ -3,7 +3,7 @@ package com.teEcclesia.identity.domain.service
 import kotlinx.coroutines.flow.StateFlow
 import com.teEcclesia.identity.domain.repository.AuthenticationRepository
 
-import com.teEcclesia.identity.domain.model.AuthState
+import com.teEcclesia.identity.domain.model.NavigationPermissions
 import com.teEcclesia.shared.domain.model.UserRole
 import com.teEcclesia.identity.domain.model.UserStatus
 
@@ -92,11 +92,7 @@ class AuthorizationService(private val authenticationRepository: AuthenticationR
         return role == UserRole.ADMIN || role == UserRole.KHADEM
     }
 
-    fun observeAccessToken(): StateFlow<String> = authenticationRepository.observeTokenChange()
+    fun isAdmin(): Boolean = getUserRole() == UserRole.ADMIN
 
-    fun observeAuthState(): StateFlow<AuthState> = authenticationRepository.observeAuthState()
-
-    fun observeRequestsAccess(): StateFlow<Boolean> = authenticationRepository.observeRequestsAccess()
-
-    fun observeAttendanceAccess(): StateFlow<Boolean> = authenticationRepository.observeAttendanceAccess()
+    fun observeNavigationPermissions(): StateFlow<NavigationPermissions> = authenticationRepository.observeNavigationPermissions()
 }

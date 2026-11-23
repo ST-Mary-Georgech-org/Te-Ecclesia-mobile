@@ -85,6 +85,9 @@ data class ViewProfileDetailsUiState(
     val isDeaconSchoolPaid: Boolean = false,
     val deaconSchoolPaidAmount: String = "",
     val deaconSchoolStatus: DeaconsSchoolStatus? = null,
+    val deaconsSchoolLevelName: String = "",
+    val deaconsSchoolYearName: String = "",
+    val deaconsYearsCounter: Int? = null,
 
     // Dialogs / Previewers
     val isImageViewerVisible: Boolean = false,

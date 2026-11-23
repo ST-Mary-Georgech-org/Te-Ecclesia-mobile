@@ -1,12 +1,15 @@
 package com.teEcclesia.identity.presentation.di
 
 import com.teEcclesia.identity.presentation.screen.academicYear.AcademicYearSettingsViewModel
+import com.teEcclesia.identity.presentation.screen.deaconsLevelsSettings.DeaconsSchoolLevelsSettingsViewModel
+import com.teEcclesia.identity.presentation.screen.deaconsYearsSettings.DeaconsSchoolYearsSettingsViewModel
 import com.teEcclesia.identity.presentation.screen.attendance.events.EventsListViewModel
 import com.teEcclesia.identity.presentation.screen.attendance.history.AttendanceHistoryViewModel
 import com.teEcclesia.identity.presentation.screen.attendance.myAttendance.MyAttendanceViewModel
 import com.teEcclesia.identity.presentation.screen.attendance.register.AttendanceRegisterViewModel
 import com.teEcclesia.identity.presentation.screen.attendance.services.ServicesListViewModel
 import com.teEcclesia.identity.presentation.screen.login.LoginViewModel
+import com.teEcclesia.identity.presentation.screen.adminControl.AdminControlViewModel
 import com.teEcclesia.identity.presentation.screen.pendingApproval.PendingApprovalViewModel
 import com.teEcclesia.identity.presentation.screen.profile.ProfileViewModel
 import com.teEcclesia.identity.presentation.screen.register.RegisterViewModel
@@ -16,6 +19,7 @@ import com.teEcclesia.identity.presentation.screen.resetPassword.forgotPassword.
 import com.teEcclesia.identity.presentation.screen.resetPassword.verifyEmail.VerifyEmailResetPasswordViewModel
 import com.teEcclesia.identity.presentation.screen.resetPassword.verifyPhone.VerifyPhoneResetPasswordViewModel
 import com.teEcclesia.identity.presentation.screen.reviewRequest.ReviewAndEditRequestViewModel
+import com.teEcclesia.identity.api.UsersSearchRoute
 import com.teEcclesia.identity.presentation.screen.usersSearch.UsersSearchViewModel
 import com.teEcclesia.identity.presentation.screen.areaSuggestion.AreaSuggestionsSettingsViewModel
 import com.teEcclesia.identity.presentation.screen.deletionRequests.DeletionRequestsViewModel
@@ -28,6 +32,8 @@ import org.koin.dsl.module
 val identityScreensModule = module {
     viewModelOf(::AcademicYearSettingsViewModel)
     viewModelOf(::AreaSuggestionsSettingsViewModel)
+    viewModelOf(::DeaconsSchoolLevelsSettingsViewModel)
+    viewModelOf(::DeaconsSchoolYearsSettingsViewModel)
     viewModelOf(::LoginViewModel)
     viewModel { parameters ->
         RegisterViewModel(
@@ -42,6 +48,7 @@ val identityScreensModule = module {
     }
     viewModelOf(::PendingApprovalViewModel)
     viewModelOf(::ProfileViewModel)
+    viewModelOf(::AdminControlViewModel)
     viewModelOf(::RegistrationRequestsViewModel)
     viewModelOf(::DeletionRequestsViewModel)
     viewModel { parameters ->
@@ -50,7 +57,14 @@ val identityScreensModule = module {
             profileRepository = get()
         )
     }
-    viewModelOf(::UsersSearchViewModel)
+    viewModel { parameters ->
+        UsersSearchViewModel(
+            route = parameters.getOrNull() ?: UsersSearchRoute(),
+            profileRepository = get(),
+            lookupRepository = get(),
+            authorizationService = get()
+        )
+    }
     viewModel {
         ServicesListViewModel(
             attendanceRepository = get(),

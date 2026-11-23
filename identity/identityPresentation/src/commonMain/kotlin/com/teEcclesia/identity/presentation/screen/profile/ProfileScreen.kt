@@ -58,7 +58,6 @@ import qrgenerator.qrkitpainter.rememberQrKitPainter
 import teecclesia.designsystem.generated.resources.Res
 import teecclesia.designsystem.generated.resources.add_new_user
 import teecclesia.designsystem.generated.resources.delete_account
-import teecclesia.designsystem.generated.resources.deletion_requests
 import teecclesia.designsystem.generated.resources.enable_notifications
 import teecclesia.designsystem.generated.resources.ic_bell
 import teecclesia.designsystem.generated.resources.ic_profile_image_placeholder
@@ -68,10 +67,6 @@ import teecclesia.designsystem.generated.resources.search_users
 import teecclesia.designsystem.generated.resources.select_language
 import teecclesia.designsystem.generated.resources.select_theme
 import teecclesia.designsystem.generated.resources.join_whatsapp_group
-import teecclesia.designsystem.generated.resources.academic_year
-import teecclesia.designsystem.generated.resources.edit
-import teecclesia.designsystem.generated.resources.edit_area_suggestions
-import teecclesia.designsystem.generated.resources.send_notification
 import teecclesia.designsystem.generated.resources.view_profile_details
 
 @Composable
@@ -100,10 +95,6 @@ fun ProfileScreen(
         onClickLogout = viewModel::onClickLogout,
         onRefresh = viewModel::onRefresh,
         onClickEnableNotifications = viewModel::openNotificationSettings,
-        onClickEditAcademicYear = viewModel::onClickEditAcademicYear,
-        onClickSendNotification = viewModel::onClickSendNotification,
-        onClickEditSuggestions = viewModel::onClickEditSuggestions,
-        onClickDeletionRequests = viewModel::onClickDeletionRequests,
         onClickDeleteAccount = viewModel::onClickDeleteAccount,
         onDeleteAccountReasonChange = viewModel::onDeleteAccountReasonChange,
         onDeleteAccountPasswordChange = viewModel::onDeleteAccountPasswordChange,
@@ -126,10 +117,6 @@ private fun ProfileContent(
     onClickLogout: () -> Unit,
     onRefresh: () -> Unit,
     onClickEnableNotifications: () -> Unit,
-    onClickEditAcademicYear: () -> Unit,
-    onClickSendNotification: () -> Unit,
-    onClickEditSuggestions: () -> Unit,
-    onClickDeletionRequests: () -> Unit,
     onClickDeleteAccount: () -> Unit,
     onDeleteAccountReasonChange: (String) -> Unit,
     onDeleteAccountPasswordChange: (String) -> Unit,
@@ -289,43 +276,7 @@ private fun ProfileContent(
             modifier = Modifier.fillMaxWidth()
         )
 
-        if (state.userRole == UserRole.ADMIN) {
-            Spacer(modifier = Modifier.height(16.dp))
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                color = Theme.colorScheme.surfaceContainerHighest,
-                border = BorderStroke(1.dp, Theme.colorScheme.outlineVariant)
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column {
-                        Text(
-                            text = stringResource(Res.string.academic_year),
-                            style = Theme.typography.labelMedium,
-                            color = Theme.colorScheme.onSurfaceVariant
-                        )
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(
-                            text = state.currentAcademicYear.ifBlank { "—" },
-                            style = Theme.typography.titleMedium,
-                            color = Theme.colorScheme.onBackground
-                        )
-                    }
 
-                    AppButton(
-                        type = AppButtonType.Secondary,
-                        onClick = onClickEditAcademicYear,
-                        text = stringResource(Res.string.edit)
-                    )
-                }
-            }
-        }
 
 
 //        Spacer(modifier = Modifier.height(24.dp))
@@ -378,40 +329,7 @@ private fun ProfileContent(
             )
         }
 
-        if (state.userRole == UserRole.ADMIN) {
-            Spacer(modifier = Modifier.height(12.dp))
-            AppButton(
-                type = AppButtonType.Primary,
-                onClick = onClickSendNotification,
-                modifier = Modifier.fillMaxWidth(),
-                text = stringResource(Res.string.send_notification)
-            )
-        }
 
-        if (state.userRole == UserRole.ADMIN) {
-            Spacer(modifier = Modifier.height(12.dp))
-            AppButton(
-                type = AppButtonType.Primary,
-                onClick = onClickEditSuggestions,
-                modifier = Modifier.fillMaxWidth(),
-                text = stringResource(Res.string.edit_area_suggestions)
-            )
-        }
-
-        if (state.userRole == UserRole.ADMIN) {
-            Spacer(modifier = Modifier.height(12.dp))
-            val deletionRequestsText = if (state.deletionRequestsCount > 0) {
-                "${stringResource(Res.string.deletion_requests)} (${state.deletionRequestsCount})"
-            } else {
-                stringResource(Res.string.deletion_requests)
-            }
-            AppButton(
-                type = AppButtonType.Primary,
-                onClick = onClickDeletionRequests,
-                modifier = Modifier.fillMaxWidth(),
-                text = deletionRequestsText
-            )
-        }
 
         Spacer(modifier = Modifier.height(12.dp))
 
@@ -500,7 +418,6 @@ private fun ProfileContentPreview() = Theme {
             canAddUser = true,
             userRole = UserRole.ADMIN,
             whatsAppLink = "https://chat.whatsapp.com/EXAMPLE",
-            deletionRequestsCount = 2,
             unreadNotificationsCount = 5
         ),
         onClickNotifications = {},
@@ -513,10 +430,6 @@ private fun ProfileContentPreview() = Theme {
         onClickLogout = {},
         onRefresh = {},
         onClickEnableNotifications = {},
-        onClickEditAcademicYear = {},
-        onClickSendNotification = {},
-        onClickEditSuggestions = {},
-        onClickDeletionRequests = {},
         onClickDeleteAccount = {},
         onDeleteAccountReasonChange = {},
         onDeleteAccountPasswordChange = {},
