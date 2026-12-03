@@ -36,13 +36,16 @@ data class AddEditBankQuestionUiState(
     val correctBoolean: Boolean? = true,
     val caseSensitive: Boolean = false,
     val normalizeArabic: Boolean = true,
+    val normalizeCopticDiacritics: Boolean = true,
     val allowedFileType: AllowedFileTypeOption = AllowedFileTypeOption.ANY,
     val maxAudioDurationSeconds: Int = DEFAULT_AUDIO_DURATION_SECONDS,
     val options: List<BankOptionDraft> = defaultInitialOptions(),
     val acceptedAnswers: List<BankAcceptedAnswerDraft> = defaultInitialAcceptedAnswers(),
     val isTypePickerVisible: Boolean = false,
     val isTopicPickerVisible: Boolean = false,
-    val isLessonPickerVisible: Boolean = false
+    val isLessonPickerVisible: Boolean = false,
+    val isCopticKeyboardEnabled: Boolean = false,
+    val activeCopticTarget: BankQuestionCopticTarget? = null
 )
 
 fun defaultInitialOptions(): List<BankOptionDraft> {

@@ -5,6 +5,8 @@ import com.teEcclesia.designsystem.utils.UiText
 import com.teEcclesia.designsystem.utils.compressImage
 import com.teEcclesia.designsystem.utils.getLocalizedErrorMessage
 import com.teEcclesia.exams.domain.model.ExamSubmissionReason
+import com.teEcclesia.designsystem.components.copticKeyboard.appendCopticText
+import com.teEcclesia.designsystem.components.copticKeyboard.backspaceCopticText
 import com.teEcclesia.exams.domain.model.QuestionType
 import com.teEcclesia.exams.domain.model.SubmitAnswerParam
 import com.teEcclesia.exams.domain.model.SubmitBlankAnswerParam
@@ -762,11 +764,88 @@ class TakeExamViewModel(
         )
     }
 
+    override fun onToggleCopticKeyboardMode() {
+        updateState { current ->
+            val enable = !current.isCopticKeyboardEnabled
+            val target = if (enable) {
+                current.activeCopticTarget ?: findFirstWritingTarget(current)
+            } else {
+                current.activeCopticTarget
+            }
+            current.copy(
+                isCopticKeyboardEnabled = enable,
+                activeCopticTarget = target
+            )
+        }
+    }
+
+    override fun onFocusCopticTarget(target: TakeExamCopticTarget) {
+        updateState { it.copy(activeCopticTarget = target) }
+    }
+
+    override fun onCopticCharacterInput(character: String) {
+        applyCopticEdit { text, maxChars -> appendCopticText(text, character, maxChars) }
+    }
+
+    override fun onCopticBackspace() {
+        applyCopticEdit { text, _ -> backspaceCopticText(text) }
+    }
+
+    override fun onDismissCopticKeyboard() {
+        updateState { it.copy(isCopticKeyboardEnabled = false) }
+    }
+
+    private fun findFirstWritingTarget(current: TakeExamUiState): TakeExamCopticTarget? {
+        val questions = current.exam?.questions.orEmpty()
+        for (question in questions) {
+            when (question.questionType) {
+                QuestionType.SHORT_ANSWER, QuestionType.ESSAY -> {
+                    return TakeExamCopticTarget.TextAnswer(question.id)
+                }
+
+                QuestionType.FILL_IN_THE_BLANK -> {
+                    val firstBlank = current.questionBlanks(question).firstOrNull() ?: 1
+                    return TakeExamCopticTarget.BlankAnswer(question.id, firstBlank)
+                }
+
+                else -> Unit
+            }
+        }
+        return null
+    }
+
+    private fun applyCopticEdit(transform: (String, Int) -> String) {
+        val current = state.value
+        when (val target = current.activeCopticTarget) {
+            is TakeExamCopticTarget.TextAnswer -> {
+                val questionType = current.exam?.questions
+                    ?.firstOrNull { it.id == target.questionId }
+                    ?.questionType
+                val maxChars = if (questionType == QuestionType.ESSAY) {
+                    MAX_MULTILINE_CHARS
+                } else {
+                    MAX_SINGLE_LINE_CHARS
+                }
+                val existing = current.answers[target.questionId]?.text.orEmpty()
+                onTextAnswerChange(target.questionId, transform(existing, maxChars))
+            }
+
+            is TakeExamCopticTarget.BlankAnswer -> {
+                val existing = current.answers[target.questionId]?.blankAnswers?.get(target.blankIndex).orEmpty()
+                onBlankAnswerChange(target.questionId, target.blankIndex, transform(existing, MAX_SINGLE_LINE_CHARS))
+            }
+
+            null -> Unit
+        }
+    }
+
     private companion object {
         const val TICKER_INTERVAL_MS = 1000L
         const val MAX_LEAVE_COUNT = 3
         const val WARNING_SNACKBAR_DURATION_MS = 3000L
         const val MAX_SINGLE_INPUT_CHARS = 20
+        const val MAX_SINGLE_LINE_CHARS = 150
+        const val MAX_MULTILINE_CHARS = 1000
         const val FILE_TYPE_IMAGE = "IMAGE"
         const val FILE_TYPE_PDF = "PDF"
         const val MIME_IMAGE_JPEG = "image/jpeg"

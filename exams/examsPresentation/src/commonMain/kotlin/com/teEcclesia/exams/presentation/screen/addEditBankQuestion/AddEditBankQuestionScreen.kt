@@ -1,5 +1,10 @@
 package com.teEcclesia.exams.presentation.screen.addEditBankQuestion
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -8,6 +13,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -19,10 +25,16 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.teEcclesia.designsystem.components.copticKeyboard.CopticKeyboard
+import com.teEcclesia.designsystem.components.copticKeyboard.CopticKeyboardToggleChip
+import com.teEcclesia.designsystem.components.copticKeyboard.DisablePlatformSoftwareKeyboard
 import com.teEcclesia.designsystem.components.button.AppButton
 import com.teEcclesia.designsystem.components.button.AppButtonSize
 import com.teEcclesia.designsystem.components.button.AppButtonState
@@ -52,6 +64,7 @@ import com.teEcclesia.exams.presentation.shared.components.QuestionImagePreview
 import com.teEcclesia.exams.presentation.shared.components.QuestionTypePickerSheet
 import com.teEcclesia.exams.presentation.shared.components.TakeExamShimmer
 import com.teEcclesia.exams.presentation.shared.components.TopicPickerSheet
+import com.teEcclesia.exams.presentation.shared.components.copticFocusTarget
 import com.teEcclesia.exams.presentation.shared.mapper.formatLessonLabel
 import com.teEcclesia.exams.presentation.shared.mapper.toLabelResource
 import org.jetbrains.compose.resources.stringResource
@@ -100,6 +113,15 @@ private fun AddEditBankQuestionContent(
     } else {
         Res.string.edit_bank_question
     }
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
+
+    val focusCopticTarget: (BankQuestionCopticTarget) -> Unit = { target ->
+        if (state.isCopticKeyboardEnabled) {
+            keyboardController?.hide()
+        }
+        listener.onFocusCopticTarget(target)
+    }
 
     Column(
         modifier = Modifier
@@ -107,10 +129,22 @@ private fun AddEditBankQuestionContent(
             .background(Theme.colorScheme.background)
             .statusBarsPadding()
             .navigationBarsPadding()
+            .imePadding()
     ) {
         ScreenHeader(
             title = stringResource(titleRes),
-            onClickBack = listener::onClickBack
+            onClickBack = listener::onClickBack,
+            trailingContent = {
+                CopticKeyboardToggleChip(
+                    isActive = state.isCopticKeyboardEnabled,
+                    onClick = {
+                        if (!state.isCopticKeyboardEnabled) {
+                            keyboardController?.hide()
+                        }
+                        listener.onToggleCopticKeyboardMode()
+                    }
+                )
+            }
         )
 
         when {
@@ -127,11 +161,37 @@ private fun AddEditBankQuestionContent(
             }
 
             else -> {
-                AddEditBankQuestionFormBody(
-                    state = state,
-                    listener = listener,
-                    modifier = Modifier.weight(1f)
-                )
+                DisablePlatformSoftwareKeyboard(disabled = state.isCopticKeyboardEnabled) {
+                    AddEditBankQuestionFormBody(
+                        state = state,
+                        listener = listener,
+                        onFocusCopticTarget = focusCopticTarget,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+
+                AnimatedVisibility(
+                    visible = state.isCopticKeyboardEnabled,
+                    enter = expandVertically() + fadeIn(),
+                    exit = shrinkVertically() + fadeOut()
+                ) {
+                    val supportsNewLine = state.activeCopticTarget is BankQuestionCopticTarget.QuestionText ||
+                        state.activeCopticTarget is BankQuestionCopticTarget.Hint
+
+                    CopticKeyboard(
+                        onCharacterInput = listener::onCopticCharacterInput,
+                        onBackspace = listener::onCopticBackspace,
+                        onSwitchToSystemKeyboard = {
+                            listener.onDismissCopticKeyboard()
+                            keyboardController?.show()
+                        },
+                        onDone = {
+                            listener.onDismissCopticKeyboard()
+                            focusManager.clearFocus()
+                        },
+                        supportsNewLine = supportsNewLine
+                    )
+                }
             }
         }
     }
@@ -177,6 +237,7 @@ private fun AddEditBankQuestionContent(
 private fun AddEditBankQuestionFormBody(
     state: AddEditBankQuestionUiState,
     listener: AddEditBankQuestionInteractionListener,
+    onFocusCopticTarget: (BankQuestionCopticTarget) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -265,6 +326,11 @@ private fun AddEditBankQuestionFormBody(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp)
+                .onFocusChanged { focusState ->
+                    if (focusState.isFocused && state.isCopticKeyboardEnabled) {
+                        listener.onDismissCopticKeyboard()
+                    }
+                }
         )
 
         CustomTextField(
@@ -277,6 +343,11 @@ private fun AddEditBankQuestionFormBody(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp)
+                .copticFocusTarget(
+                    isCopticKeyboardEnabled = state.isCopticKeyboardEnabled,
+                    isActiveTarget = state.activeCopticTarget == BankQuestionCopticTarget.QuestionText,
+                    onFocused = { onFocusCopticTarget(BankQuestionCopticTarget.QuestionText) }
+                )
         )
 
         Row(
@@ -326,10 +397,19 @@ private fun AddEditBankQuestionFormBody(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp)
+                    .copticFocusTarget(
+                        isCopticKeyboardEnabled = state.isCopticKeyboardEnabled,
+                        isActiveTarget = state.activeCopticTarget == BankQuestionCopticTarget.Hint,
+                        onFocused = { onFocusCopticTarget(BankQuestionCopticTarget.Hint) }
+                    )
             )
         }
 
-        QuestionTypeEditorSection(state = state, listener = listener)
+        QuestionTypeEditorSection(
+            state = state,
+            listener = listener,
+            onFocusCopticTarget = onFocusCopticTarget
+        )
 
         AppButton(
             type = AppButtonType.Primary,
@@ -352,7 +432,8 @@ private fun AddEditBankQuestionFormBody(
 @Composable
 private fun QuestionTypeEditorSection(
     state: AddEditBankQuestionUiState,
-    listener: AddEditBankQuestionInteractionListener
+    listener: AddEditBankQuestionInteractionListener,
+    onFocusCopticTarget: (BankQuestionCopticTarget) -> Unit
 ) {
     val paddedModifier = Modifier.padding(horizontal = 16.dp)
     when (state.questionType) {
@@ -361,7 +442,10 @@ private fun QuestionTypeEditorSection(
             isMultiSelect = false,
             shuffleOptions = state.shuffleOptions,
             allowPartialCredit = state.allowPartialCredit,
+            isCopticKeyboardEnabled = state.isCopticKeyboardEnabled,
+            activeCopticTarget = state.activeCopticTarget,
             onOptionTextChange = listener::onOptionTextChange,
+            onFocusOption = { id -> onFocusCopticTarget(BankQuestionCopticTarget.OptionText(id)) },
             onToggleCorrect = listener::onSelectSingleCorrectOption,
             onMoveUp = listener::onMoveOptionUp,
             onMoveDown = listener::onMoveOptionDown,
@@ -377,7 +461,10 @@ private fun QuestionTypeEditorSection(
             isMultiSelect = true,
             shuffleOptions = state.shuffleOptions,
             allowPartialCredit = state.allowPartialCredit,
+            isCopticKeyboardEnabled = state.isCopticKeyboardEnabled,
+            activeCopticTarget = state.activeCopticTarget,
             onOptionTextChange = listener::onOptionTextChange,
+            onFocusOption = { id -> onFocusCopticTarget(BankQuestionCopticTarget.OptionText(id)) },
             onToggleCorrect = listener::onToggleMultiCorrectOption,
             onMoveUp = listener::onMoveOptionUp,
             onMoveDown = listener::onMoveOptionDown,
@@ -397,8 +484,12 @@ private fun QuestionTypeEditorSection(
         QuestionType.MATCHING -> MatchingPairsEditor(
             pairs = state.options,
             allowPartialCredit = state.allowPartialCredit,
+            isCopticKeyboardEnabled = state.isCopticKeyboardEnabled,
+            activeCopticTarget = state.activeCopticTarget,
             onLeftTextChange = listener::onOptionTextChange,
             onRightTextChange = listener::onOptionMatchTextChange,
+            onFocusLeft = { id -> onFocusCopticTarget(BankQuestionCopticTarget.OptionText(id)) },
+            onFocusRight = { id -> onFocusCopticTarget(BankQuestionCopticTarget.OptionMatchText(id)) },
             onDeletePair = listener::onDeleteOption,
             onAddPair = listener::onAddOption,
             onAllowPartialCreditChange = listener::onAllowPartialCreditChange,
@@ -408,7 +499,10 @@ private fun QuestionTypeEditorSection(
         QuestionType.ORDERING -> OrderingItemsEditor(
             items = state.options,
             allowPartialCredit = state.allowPartialCredit,
+            isCopticKeyboardEnabled = state.isCopticKeyboardEnabled,
+            activeCopticTarget = state.activeCopticTarget,
             onItemTextChange = listener::onOptionTextChange,
+            onFocusItem = { id -> onFocusCopticTarget(BankQuestionCopticTarget.OptionText(id)) },
             onMoveItem = listener::onMoveOption,
             onDeleteItem = listener::onDeleteOption,
             onAddItem = listener::onAddOption,
@@ -419,12 +513,17 @@ private fun QuestionTypeEditorSection(
         QuestionType.SHORT_ANSWER -> ShortAnswerEditor(
             isAutoGraded = state.isAutoGraded,
             normalizeArabic = state.normalizeArabic,
+            normalizeCopticDiacritics = state.normalizeCopticDiacritics,
             caseSensitive = state.caseSensitive,
             acceptedAnswers = state.acceptedAnswers,
+            isCopticKeyboardEnabled = state.isCopticKeyboardEnabled,
+            activeCopticTarget = state.activeCopticTarget,
             onIsAutoGradedChange = listener::onIsAutoGradedChange,
             onNormalizeArabicChange = listener::onNormalizeArabicChange,
+            onNormalizeCopticDiacriticsChange = listener::onNormalizeCopticDiacriticsChange,
             onCaseSensitiveChange = listener::onCaseSensitiveChange,
             onAnswerTextChange = listener::onAcceptedAnswerTextChange,
+            onFocusAnswer = { id -> onFocusCopticTarget(BankQuestionCopticTarget.AcceptedAnswer(id)) },
             onAddAnswer = { listener.onAddAcceptedAnswer(blankIndex = 1) },
             onDeleteAnswer = listener::onDeleteAcceptedAnswer,
             modifier = paddedModifier
@@ -435,14 +534,19 @@ private fun QuestionTypeEditorSection(
             isAutoGraded = state.isAutoGraded,
             allowPartialCredit = state.allowPartialCredit,
             normalizeArabic = state.normalizeArabic,
+            normalizeCopticDiacritics = state.normalizeCopticDiacritics,
             caseSensitive = state.caseSensitive,
             acceptedAnswers = state.acceptedAnswers,
+            isCopticKeyboardEnabled = state.isCopticKeyboardEnabled,
+            activeCopticTarget = state.activeCopticTarget,
             onInsertBlank = listener::onInsertBlank,
             onIsAutoGradedChange = listener::onIsAutoGradedChange,
             onAllowPartialCreditChange = listener::onAllowPartialCreditChange,
             onNormalizeArabicChange = listener::onNormalizeArabicChange,
+            onNormalizeCopticDiacriticsChange = listener::onNormalizeCopticDiacriticsChange,
             onCaseSensitiveChange = listener::onCaseSensitiveChange,
             onAnswerTextChange = listener::onAcceptedAnswerTextChange,
+            onFocusAnswer = { id -> onFocusCopticTarget(BankQuestionCopticTarget.AcceptedAnswer(id)) },
             onAddAnswerForBlank = listener::onAddAcceptedAnswer,
             onDeleteAnswer = listener::onDeleteAcceptedAnswer,
             modifier = paddedModifier
@@ -507,12 +611,18 @@ private fun AddEditBankQuestionScreenPreview() {
                 override fun onCorrectBooleanChange(value: Boolean) = Unit
                 override fun onIsAutoGradedChange(autoGraded: Boolean) = Unit
                 override fun onNormalizeArabicChange(normalize: Boolean) = Unit
+                override fun onNormalizeCopticDiacriticsChange(normalize: Boolean) = Unit
                 override fun onCaseSensitiveChange(caseSensitive: Boolean) = Unit
                 override fun onAddAcceptedAnswer(blankIndex: Int) = Unit
                 override fun onAcceptedAnswerTextChange(localId: Int, text: String) = Unit
                 override fun onDeleteAcceptedAnswer(localId: Int) = Unit
                 override fun onSelectAllowedFileType(option: AllowedFileTypeOption) = Unit
                 override fun onSelectMaxAudioDuration(seconds: Int) = Unit
+                override fun onToggleCopticKeyboardMode() = Unit
+                override fun onFocusCopticTarget(target: BankQuestionCopticTarget) = Unit
+                override fun onCopticCharacterInput(character: String) = Unit
+                override fun onCopticBackspace() = Unit
+                override fun onDismissCopticKeyboard() = Unit
                 override fun onClickSave() = Unit
             }
         )

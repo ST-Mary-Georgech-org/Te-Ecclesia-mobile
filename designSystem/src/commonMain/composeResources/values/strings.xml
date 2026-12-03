@@ -820,4 +820,10 @@
     <string name="submission_reason_repeated_backgrounding">Auto-submitted due to leaving the app repeatedly</string>
     <string name="submission_reason_badge_back_exit">Back-exit submit</string>
     <string name="submission_reason_badge_backgrounding">Left-app submit</string>
+    <string name="coptic_keyboard_toggle_label">Coptic Keyboard</string>
+    <string name="coptic_keyboard_space_label">Coptic</string>
+    <string name="coptic_keyboard_spacebar_label">Space</string>
+    <string name="coptic_keyboard_done_label">Done</string>
+    <string name="coptic_keyboard_switch_system_label">System Keyboard</string>
+    <string name="normalize_coptic_diacritics_label">Ignore Coptic diacritics (Jinikim / Overline)</string>
 </resources>

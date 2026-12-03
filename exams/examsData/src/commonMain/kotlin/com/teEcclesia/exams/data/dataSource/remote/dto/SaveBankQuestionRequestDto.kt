@@ -36,6 +36,8 @@ data class SaveBankQuestionRequestDto(
     val caseSensitive: Boolean,
     @SerialName("normalizeArabic")
     val normalizeArabic: Boolean,
+    @SerialName("normalizeCopticDiacritics")
+    val normalizeCopticDiacritics: Boolean,
     @SerialName("allowedFileTypes")
     val allowedFileTypes: String?,
     @SerialName("maxAudioDurationSeconds")
@@ -61,6 +63,7 @@ fun SaveBankQuestionParam.toDto() = SaveBankQuestionRequestDto(
     correctBoolean = correctBoolean,
     caseSensitive = caseSensitive,
     normalizeArabic = normalizeArabic,
+    normalizeCopticDiacritics = normalizeCopticDiacritics,
     allowedFileTypes = allowedFileTypes?.ifEmpty { null },
     maxAudioDurationSeconds = maxAudioDurationSeconds,
     options = options.map { it.toDto() },

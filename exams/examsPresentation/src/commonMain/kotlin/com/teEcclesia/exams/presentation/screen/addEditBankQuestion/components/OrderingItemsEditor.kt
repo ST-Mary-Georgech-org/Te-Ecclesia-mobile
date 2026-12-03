@@ -22,7 +22,9 @@ import com.teEcclesia.designsystem.components.textField.CustomTextField
 import com.teEcclesia.designsystem.modifier.clickableNoRipple
 import com.teEcclesia.designsystem.theme.theme.Theme
 import com.teEcclesia.exams.presentation.screen.addEditBankQuestion.BankOptionDraft
+import com.teEcclesia.exams.presentation.screen.addEditBankQuestion.BankQuestionCopticTarget
 import com.teEcclesia.exams.presentation.shared.components.LabeledToggleRow
+import com.teEcclesia.exams.presentation.shared.components.copticFocusTarget
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import teecclesia.designsystem.generated.resources.Res
@@ -39,7 +41,10 @@ import teecclesia.designsystem.generated.resources.ordering_items_label
 fun OrderingItemsEditor(
     items: List<BankOptionDraft>,
     allowPartialCredit: Boolean,
+    isCopticKeyboardEnabled: Boolean,
+    activeCopticTarget: BankQuestionCopticTarget?,
     onItemTextChange: (Int, String) -> Unit,
+    onFocusItem: (Int) -> Unit,
     onMoveItem: (fromIndex: Int, toIndex: Int) -> Unit,
     onDeleteItem: (Int) -> Unit,
     onAddItem: () -> Unit,
@@ -95,7 +100,13 @@ fun OrderingItemsEditor(
                     value = item.text,
                     onValueChange = { onItemTextChange(item.localId, it) },
                     labelText = stringResource(Res.string.ordering_item_hint, index + 1),
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier
+                        .weight(1f)
+                        .copticFocusTarget(
+                            isCopticKeyboardEnabled = isCopticKeyboardEnabled,
+                            isActiveTarget = activeCopticTarget == BankQuestionCopticTarget.OptionText(item.localId),
+                            onFocused = { onFocusItem(item.localId) }
+                        )
                 )
 
                 if (items.size > 2) {
@@ -152,7 +163,10 @@ private fun OrderingItemsEditorPreview() {
                 BankOptionDraft(localId = 2, text = "تقديم الحمل", matchText = "", isCorrect = false)
             ),
             allowPartialCredit = true,
+            isCopticKeyboardEnabled = false,
+            activeCopticTarget = null,
             onItemTextChange = { _, _ -> },
+            onFocusItem = {},
             onMoveItem = { _, _ -> },
             onDeleteItem = {},
             onAddItem = {},

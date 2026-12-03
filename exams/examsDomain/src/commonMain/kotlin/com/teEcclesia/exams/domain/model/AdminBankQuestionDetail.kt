@@ -21,6 +21,7 @@ data class AdminBankQuestionDetail(
     val correctBoolean: Boolean?,
     val caseSensitive: Boolean,
     val normalizeArabic: Boolean,
+    val normalizeCopticDiacritics: Boolean,
     val allowedFileTypes: String?,
     val maxAudioDurationSeconds: Int?,
     val version: Int,

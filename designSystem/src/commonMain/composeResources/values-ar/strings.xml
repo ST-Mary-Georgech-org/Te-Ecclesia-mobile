@@ -820,4 +820,10 @@
     <string name="submission_reason_repeated_backgrounding">تم التسليم تلقائياً بسبب الخروج المتكرر من التطبيق</string>
     <string name="submission_reason_badge_back_exit">تسليم بالرجوع</string>
     <string name="submission_reason_badge_backgrounding">تسليم للخروج المتكرر</string>
+    <string name="coptic_keyboard_toggle_label">لوحة المفاتيح القبطية</string>
+    <string name="coptic_keyboard_space_label">قبطي</string>
+    <string name="coptic_keyboard_spacebar_label">مسافة</string>
+    <string name="coptic_keyboard_done_label">تم</string>
+    <string name="coptic_keyboard_switch_system_label">لوحة النظام</string>
+    <string name="normalize_coptic_diacritics_label">تجاهل التشكيل القبطي (الجنكم والشرطة)</string>
 </resources>

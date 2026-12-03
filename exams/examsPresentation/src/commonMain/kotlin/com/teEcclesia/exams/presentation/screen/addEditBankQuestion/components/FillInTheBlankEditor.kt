@@ -12,6 +12,7 @@ import com.teEcclesia.designsystem.components.button.AppButtonSize
 import com.teEcclesia.designsystem.components.button.AppButtonType
 import com.teEcclesia.designsystem.theme.theme.Theme
 import com.teEcclesia.exams.presentation.screen.addEditBankQuestion.BankAcceptedAnswerDraft
+import com.teEcclesia.exams.presentation.screen.addEditBankQuestion.BankQuestionCopticTarget
 import com.teEcclesia.exams.presentation.shared.components.LabeledToggleRow
 import org.jetbrains.compose.resources.stringResource
 import teecclesia.designsystem.generated.resources.Res
@@ -26,14 +27,19 @@ fun FillInTheBlankEditor(
     isAutoGraded: Boolean,
     allowPartialCredit: Boolean,
     normalizeArabic: Boolean,
+    normalizeCopticDiacritics: Boolean,
     caseSensitive: Boolean,
     acceptedAnswers: List<BankAcceptedAnswerDraft>,
+    isCopticKeyboardEnabled: Boolean,
+    activeCopticTarget: BankQuestionCopticTarget?,
     onInsertBlank: () -> Unit,
     onIsAutoGradedChange: (Boolean) -> Unit,
     onAllowPartialCreditChange: (Boolean) -> Unit,
     onNormalizeArabicChange: (Boolean) -> Unit,
+    onNormalizeCopticDiacriticsChange: (Boolean) -> Unit,
     onCaseSensitiveChange: (Boolean) -> Unit,
     onAnswerTextChange: (Int, String) -> Unit,
+    onFocusAnswer: (Int) -> Unit,
     onAddAnswerForBlank: (Int) -> Unit,
     onDeleteAnswer: (Int) -> Unit,
     modifier: Modifier = Modifier
@@ -61,7 +67,10 @@ fun FillInTheBlankEditor(
                 AcceptedAnswersListSection(
                     title = stringResource(Res.string.blank_number_label, blankIndex),
                     answers = answersForBlank,
+                    isCopticKeyboardEnabled = isCopticKeyboardEnabled,
+                    activeCopticTarget = activeCopticTarget,
                     onAnswerTextChange = onAnswerTextChange,
+                    onFocusAnswer = onFocusAnswer,
                     onAddAnswer = { onAddAnswerForBlank(blankIndex) },
                     onDeleteAnswer = onDeleteAnswer
                 )
@@ -77,8 +86,10 @@ fun FillInTheBlankEditor(
 
             TextNormalizationSettingsSection(
                 normalizeArabic = normalizeArabic,
+                normalizeCopticDiacritics = normalizeCopticDiacritics,
                 caseSensitive = caseSensitive,
                 onNormalizeArabicChange = onNormalizeArabicChange,
+                onNormalizeCopticDiacriticsChange = onNormalizeCopticDiacriticsChange,
                 onCaseSensitiveChange = onCaseSensitiveChange
             )
         }
@@ -94,17 +105,22 @@ private fun FillInTheBlankEditorPreview() {
             isAutoGraded = true,
             allowPartialCredit = true,
             normalizeArabic = true,
+            normalizeCopticDiacritics = true,
             caseSensitive = false,
             acceptedAnswers = listOf(
                 BankAcceptedAnswerDraft(localId = 1, blankIndex = 1, text = "بطرس"),
                 BankAcceptedAnswerDraft(localId = 2, blankIndex = 2, text = "بولس")
             ),
+            isCopticKeyboardEnabled = false,
+            activeCopticTarget = null,
             onInsertBlank = {},
             onIsAutoGradedChange = {},
             onAllowPartialCreditChange = {},
             onNormalizeArabicChange = {},
+            onNormalizeCopticDiacriticsChange = {},
             onCaseSensitiveChange = {},
             onAnswerTextChange = { _, _ -> },
+            onFocusAnswer = {},
             onAddAnswerForBlank = {},
             onDeleteAnswer = {}
         )

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,6 +31,7 @@ import androidx.compose.foundation.text.selection.TextSelectionColors
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,7 +41,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalTextToolbar
+import com.teEcclesia.designsystem.components.copticKeyboard.CopticKeyboard
+import com.teEcclesia.designsystem.components.copticKeyboard.CopticKeyboardToggleChip
+import com.teEcclesia.designsystem.components.copticKeyboard.DisablePlatformSoftwareKeyboard
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -102,7 +109,13 @@ fun TakeExamScreen(
 
     PlatformExamGuard(
         enabled = state.isGuardActive(),
-        onBackPressed = viewModel::onClickBack,
+        onBackPressed = {
+            if (state.isCopticKeyboardEnabled) {
+                viewModel.onDismissCopticKeyboard()
+            } else {
+                viewModel.onClickBack()
+            }
+        },
         onReturnedFromBackground = viewModel::onReturnedFromBackground,
         onScreenshotDetected = viewModel::onScreenshotDetected
     )
@@ -180,7 +193,15 @@ private fun TakeExamContent(
 ) {
     val scrollState = rememberScrollState()
     val isKeyboardOpen = WindowInsets.ime.getBottom(LocalDensity.current) > 0
-    val showTopChrome = scrollState.value <= TOP_CHROME_COLLAPSE_THRESHOLD_PX && !isKeyboardOpen
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
+    val isAtTop by remember {
+        derivedStateOf { scrollState.value <= TOP_CHROME_COLLAPSE_THRESHOLD_PX }
+    }
+
+    val showTopChrome = isAtTop &&
+        !isKeyboardOpen &&
+        !state.isCopticKeyboardEnabled
 
     Column(
         modifier = Modifier
@@ -248,20 +269,52 @@ private fun TakeExamContent(
                     }
                 }
 
-                ExamCountdownBanner(state = state)
+                val hasWritingQuestions = state.hasWritingQuestions()
+                if (state.remainingSeconds != null || hasWritingQuestions) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        if (state.remainingSeconds != null) {
+                            ExamCountdownBanner(
+                                state = state,
+                                modifier = Modifier.weight(1f)
+                            )
+                        } else {
+                            Spacer(modifier = Modifier.weight(1f))
+                        }
+
+                        if (hasWritingQuestions) {
+                            CopticKeyboardToggleChip(
+                                isActive = state.isCopticKeyboardEnabled,
+                                onClick = {
+                                    if (!state.isCopticKeyboardEnabled) {
+                                        keyboardController?.hide()
+                                    }
+                                    listener.onToggleCopticKeyboardMode()
+                                }
+                            )
+                        }
+                    }
+                }
 
                 ExamProgressBanner(
                     answeredCount = state.answeredCount(),
                     totalCount = visibleQuestions.size
                 )
 
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .verticalScroll(scrollState)
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
+                val isCopticEnabled = state.isCopticKeyboardEnabled
+                DisablePlatformSoftwareKeyboard(disabled = isCopticEnabled) {
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .verticalScroll(scrollState)
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
                     val description = exam.description
                     if (!description.isNullOrBlank()) {
                         Box(
@@ -292,6 +345,8 @@ private fun TakeExamContent(
                             isRecordingThisQuestion = audioState.isRecording &&
                                 recordingQuestionId == question.id,
                             audioState = audioState,
+                            isCopticKeyboardEnabled = isCopticEnabled,
+                            activeCopticTarget = state.activeCopticTarget,
                             onToggleHint = { listener.onToggleHint(question.id) },
                             onClickZoomImage = listener::onClickZoomImage,
                             onSelectSingleOption = { optId ->
@@ -321,6 +376,22 @@ private fun TakeExamContent(
                             onBlankAnswerChange = { blankIndex, text ->
                                 listener.onBlankAnswerChange(question.id, blankIndex, text)
                             },
+                            onFocusTextAnswer = {
+                                if (isCopticEnabled) {
+                                    keyboardController?.hide()
+                                }
+                                listener.onFocusCopticTarget(
+                                    TakeExamCopticTarget.TextAnswer(question.id)
+                                )
+                            },
+                            onFocusBlankAnswer = { blankIndex ->
+                                if (isCopticEnabled) {
+                                    keyboardController?.hide()
+                                }
+                                listener.onFocusCopticTarget(
+                                    TakeExamCopticTarget.BlankAnswer(question.id, blankIndex)
+                                )
+                            },
                             onPickFile = { listener.onPickFileForQuestion(question) },
                             onCapturePhoto = { listener.onCapturePhotoForQuestion(question) },
                             onPreviewFile = { listener.onPreviewUploadedFile(question.id) },
@@ -347,6 +418,36 @@ private fun TakeExamContent(
                                 .padding(top = 8.dp, bottom = 16.dp)
                         )
                     }
+                    }
+                }
+
+                AnimatedVisibility(
+                    visible = state.isCopticKeyboardEnabled,
+                    enter = expandVertically() + fadeIn(),
+                    exit = shrinkVertically() + fadeOut()
+                ) {
+                    val supportsNewLine = when (val target = state.activeCopticTarget) {
+                        is TakeExamCopticTarget.TextAnswer -> {
+                            visibleQuestions.firstOrNull { it.id == target.questionId }?.questionType ==
+                                QuestionType.ESSAY
+                        }
+
+                        is TakeExamCopticTarget.BlankAnswer, null -> false
+                    }
+
+                    CopticKeyboard(
+                        onCharacterInput = listener::onCopticCharacterInput,
+                        onBackspace = listener::onCopticBackspace,
+                        onSwitchToSystemKeyboard = {
+                            listener.onDismissCopticKeyboard()
+                            keyboardController?.show()
+                        },
+                        onDone = {
+                            listener.onDismissCopticKeyboard()
+                            focusManager.clearFocus()
+                        },
+                        supportsNewLine = supportsNewLine
+                    )
                 }
             }
         }
@@ -387,7 +488,10 @@ private fun TakeExamContent(
 }
 
 @Composable
-private fun ExamCountdownBanner(state: TakeExamUiState) {
+private fun ExamCountdownBanner(
+    state: TakeExamUiState,
+    modifier: Modifier = Modifier
+) {
     val remainingSeconds = state.remainingSeconds ?: return
     val isUrgent = state.isTimeUrgent()
     val containerColor = if (isUrgent) {
@@ -416,9 +520,7 @@ private fun ExamCountdownBanner(state: TakeExamUiState) {
     }
 
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 6.dp)
+        modifier = modifier
             .clip(RoundedCornerShape(10.dp))
             .background(containerColor)
             .border(1.dp, borderColor, RoundedCornerShape(10.dp))
@@ -535,6 +637,11 @@ private fun TakeExamScreenPreview() {
                 override fun onMoveOrderingItem(questionId: Long, fromIndex: Int, toIndex: Int) = Unit
                 override fun onTextAnswerChange(questionId: Long, text: String) = Unit
                 override fun onBlankAnswerChange(questionId: Long, blankIndex: Int, text: String) = Unit
+                override fun onToggleCopticKeyboardMode() = Unit
+                override fun onFocusCopticTarget(target: TakeExamCopticTarget) = Unit
+                override fun onCopticCharacterInput(character: String) = Unit
+                override fun onCopticBackspace() = Unit
+                override fun onDismissCopticKeyboard() = Unit
                 override fun onPickFileForQuestion(question: TakeExamQuestion) = Unit
                 override fun onCapturePhotoForQuestion(question: TakeExamQuestion) = Unit
                 override fun onRemoveUploadedFile(questionId: Long) = Unit

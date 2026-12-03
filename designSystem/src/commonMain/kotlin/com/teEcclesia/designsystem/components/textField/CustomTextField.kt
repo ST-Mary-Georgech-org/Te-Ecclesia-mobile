@@ -29,8 +29,10 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
@@ -40,7 +42,9 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
@@ -51,7 +55,10 @@ import com.teEcclesia.designsystem.modifier.clickableNoRipple
 import com.teEcclesia.designsystem.modifier.thenIf
 import com.teEcclesia.designsystem.modifier.thenIfNotNull
 import com.teEcclesia.designsystem.theme.theme.Theme
+import com.teEcclesia.designsystem.utils.CopticVisualTransformation
 import com.teEcclesia.designsystem.utils.Preview
+import com.teEcclesia.designsystem.utils.containsCoptic
+import com.teEcclesia.designsystem.utils.rememberCopticFontFamily
 import teecclesia.designsystem.generated.resources.Res
 import teecclesia.designsystem.generated.resources.ic_close
 import teecclesia.designsystem.generated.resources.ic_eye_closed
@@ -96,6 +103,15 @@ fun CustomTextField(
     val colors = Theme.colorScheme
     val typography = Theme.typography
     val focusManager = LocalFocusManager.current
+    val hasCoptic = containsCoptic(value)
+    val copticFontFamily = if (hasCoptic) rememberCopticFontFamily() else null
+    val effectiveVisualTransformation = remember(visualTransformation, hasCoptic, copticFontFamily) {
+        if (visualTransformation == VisualTransformation.None && copticFontFamily != null) {
+            CopticVisualTransformation(copticFontFamily)
+        } else {
+            visualTransformation
+        }
+    }
 
     val currentKeyboardActions by rememberUpdatedState(keyboardActions)
 
@@ -125,6 +141,19 @@ fun CustomTextField(
     }
 
     val interaction = remember { MutableInteractionSource() }
+    var textFieldValueState by remember {
+        mutableStateOf(TextFieldValue(text = value, selection = TextRange(value.length)))
+    }
+    var pendingTextFieldValue by remember { mutableStateOf<TextFieldValue?>(null) }
+    if (textFieldValueState.text != value) {
+        val matchingPending = pendingTextFieldValue?.takeIf { it.text == value }
+        textFieldValueState = matchingPending ?: TextFieldValue(
+            text = value,
+            selection = TextRange(value.length),
+            composition = null
+        )
+        pendingTextFieldValue = null
+    }
     val showError = !errorText.isNullOrBlank()
 
     val currentDirection = LocalLayoutDirection.current
@@ -150,7 +179,7 @@ fun CustomTextField(
         unfocusedLabelColor = colors.onSurfaceVariant,
         disabledLabelColor = colors.onSurfaceVariant,
         errorLabelColor = colors.error,
-        cursorColor = colors.outline,
+        cursorColor = colors.primary,
         errorCursorColor = colors.error,
         focusedContainerColor = backgroundColor,
         unfocusedContainerColor = backgroundColor,
@@ -245,11 +274,13 @@ fun CustomTextField(
         }
     }) {
         OutlinedTextField(
-            value = value,
-            onValueChange = {
-                val hasEmoji = !allowEmojis && EMOJI_REGEX.containsMatchIn(it)
-                if (it.length <= maxChars && !hasEmoji) {
-                    onValueChange(it)
+            value = textFieldValueState,
+            onValueChange = { newTfv ->
+                val newText = newTfv.text
+                val hasEmoji = !allowEmojis && EMOJI_REGEX.containsMatchIn(newText)
+                if (newText.length <= maxChars && !hasEmoji) {
+                    pendingTextFieldValue = newTfv
+                    onValueChange(newText)
                 }
             },
             enabled = enabled,
@@ -260,7 +291,7 @@ fun CustomTextField(
             interactionSource = interaction,
             keyboardOptions = keyboardOptions,
             keyboardActions = effectiveKeyboardActions,
-            visualTransformation = visualTransformation,
+            visualTransformation = effectiveVisualTransformation,
             isError = showError,
             textStyle = textStyle.copy(
                 color = textColor,

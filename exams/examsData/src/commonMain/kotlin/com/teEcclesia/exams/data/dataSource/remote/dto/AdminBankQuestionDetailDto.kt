@@ -48,6 +48,8 @@ data class AdminBankQuestionDetailDto(
     val caseSensitive: Boolean,
     @SerialName("normalizeArabic")
     val normalizeArabic: Boolean,
+    @SerialName("normalizeCopticDiacritics")
+    val normalizeCopticDiacritics: Boolean = true,
     @SerialName("allowedFileTypes")
     val allowedFileTypes: String?,
     @SerialName("maxAudioDurationSeconds")
@@ -81,6 +83,7 @@ fun AdminBankQuestionDetailDto.toDomain() = AdminBankQuestionDetail(
     correctBoolean = correctBoolean,
     caseSensitive = caseSensitive,
     normalizeArabic = normalizeArabic,
+    normalizeCopticDiacritics = normalizeCopticDiacritics,
     allowedFileTypes = allowedFileTypes?.ifEmpty { null },
     maxAudioDurationSeconds = maxAudioDurationSeconds,
     version = version,

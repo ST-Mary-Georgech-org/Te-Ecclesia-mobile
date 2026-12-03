@@ -3,6 +3,8 @@ package com.teEcclesia.exams.presentation.screen.addEditBankQuestion
 import com.teEcclesia.designsystem.navigation.BaseViewModel
 import com.teEcclesia.designsystem.utils.UiText
 import com.teEcclesia.designsystem.utils.getLocalizedErrorMessage
+import com.teEcclesia.designsystem.components.copticKeyboard.appendCopticText
+import com.teEcclesia.designsystem.components.copticKeyboard.backspaceCopticText
 import com.teEcclesia.exams.domain.model.AdminBankQuestionDetail
 import com.teEcclesia.exams.domain.model.QuestionDifficulty
 import com.teEcclesia.exams.domain.model.QuestionTopic
@@ -143,6 +145,7 @@ class AddEditBankQuestionViewModel(
             correctBoolean = detail.correctBoolean ?: true,
             caseSensitive = detail.caseSensitive,
             normalizeArabic = detail.normalizeArabic,
+            normalizeCopticDiacritics = detail.normalizeCopticDiacritics,
             allowedFileType = AllowedFileTypeOption.fromBackendValue(detail.allowedFileTypes),
             maxAudioDurationSeconds = detail.maxAudioDurationSeconds ?: DEFAULT_AUDIO_SECONDS,
             options = optionDrafts,
@@ -179,7 +182,8 @@ class AddEditBankQuestionViewModel(
                 isAutoGraded = defaultAuto,
                 options = updatedOptions,
                 acceptedAnswers = current.acceptedAnswers.ifEmpty { defaultInitialAcceptedAnswers() },
-                isTypePickerVisible = false
+                isTypePickerVisible = false,
+                activeCopticTarget = BankQuestionCopticTarget.QuestionText
             )
         }
     }
@@ -266,7 +270,12 @@ class AddEditBankQuestionViewModel(
             val nextShow = !current.showHintField
             current.copy(
                 showHintField = nextShow,
-                hint = if (nextShow) current.hint else ""
+                hint = if (nextShow) current.hint else "",
+                activeCopticTarget = if (!nextShow && current.activeCopticTarget == BankQuestionCopticTarget.Hint) {
+                    BankQuestionCopticTarget.QuestionText
+                } else {
+                    current.activeCopticTarget
+                }
             )
         }
     }
@@ -428,7 +437,12 @@ class AddEditBankQuestionViewModel(
             } else {
                 remaining
             }
-            current.copy(options = fixed)
+            val clearedTarget = when (val target = current.activeCopticTarget) {
+                is BankQuestionCopticTarget.OptionText -> if (target.localId == localId) null else target
+                is BankQuestionCopticTarget.OptionMatchText -> if (target.localId == localId) null else target
+                else -> target
+            }
+            current.copy(options = fixed, activeCopticTarget = clearedTarget)
         }
     }
 
@@ -450,6 +464,10 @@ class AddEditBankQuestionViewModel(
 
     override fun onNormalizeArabicChange(normalize: Boolean) {
         updateState { it.copy(normalizeArabic = normalize) }
+    }
+
+    override fun onNormalizeCopticDiacriticsChange(normalize: Boolean) {
+        updateState { it.copy(normalizeCopticDiacritics = normalize) }
     }
 
     override fun onCaseSensitiveChange(caseSensitive: Boolean) {
@@ -484,8 +502,14 @@ class AddEditBankQuestionViewModel(
                 ?: return@updateState current
             val countForBlank = current.acceptedAnswers.count { it.blankIndex == target.blankIndex }
             if (countForBlank <= 1) return@updateState current
+            val clearedTarget = if (current.activeCopticTarget == BankQuestionCopticTarget.AcceptedAnswer(localId)) {
+                null
+            } else {
+                current.activeCopticTarget
+            }
             current.copy(
-                acceptedAnswers = current.acceptedAnswers.filterNot { it.localId == localId }
+                acceptedAnswers = current.acceptedAnswers.filterNot { it.localId == localId },
+                activeCopticTarget = clearedTarget
             )
         }
     }
@@ -496,6 +520,76 @@ class AddEditBankQuestionViewModel(
 
     override fun onSelectMaxAudioDuration(seconds: Int) {
         updateState { it.copy(maxAudioDurationSeconds = seconds) }
+    }
+
+    override fun onToggleCopticKeyboardMode() {
+        updateState { current ->
+            val enable = !current.isCopticKeyboardEnabled
+            val target = if (enable) {
+                current.activeCopticTarget ?: BankQuestionCopticTarget.QuestionText
+            } else {
+                current.activeCopticTarget
+            }
+            current.copy(
+                isCopticKeyboardEnabled = enable,
+                activeCopticTarget = target
+            )
+        }
+    }
+
+    override fun onFocusCopticTarget(target: BankQuestionCopticTarget) {
+        updateState { it.copy(activeCopticTarget = target) }
+    }
+
+    override fun onCopticCharacterInput(character: String) {
+        applyCopticEdit { text, maxChars -> appendCopticText(text, character, maxChars) }
+    }
+
+    override fun onCopticBackspace() {
+        applyCopticEdit { text, _ -> backspaceCopticText(text) }
+    }
+
+    override fun onDismissCopticKeyboard() {
+        updateState { it.copy(isCopticKeyboardEnabled = false) }
+    }
+
+    private fun applyCopticEdit(transform: (String, Int) -> String) {
+        val current = state.value
+        when (val target = current.activeCopticTarget) {
+            BankQuestionCopticTarget.QuestionText -> {
+                onQuestionTextChange(transform(current.questionText, MAX_MULTILINE_CHARS))
+            }
+
+            BankQuestionCopticTarget.Hint -> {
+                onHintChange(transform(current.hint, MAX_MULTILINE_CHARS))
+            }
+
+            is BankQuestionCopticTarget.AcceptedAnswer -> {
+                val existing = current.acceptedAnswers
+                    .firstOrNull { it.localId == target.localId }
+                    ?.text
+                    .orEmpty()
+                onAcceptedAnswerTextChange(target.localId, transform(existing, MAX_SINGLE_LINE_CHARS))
+            }
+
+            is BankQuestionCopticTarget.OptionText -> {
+                val existing = current.options
+                    .firstOrNull { it.localId == target.localId }
+                    ?.text
+                    .orEmpty()
+                onOptionTextChange(target.localId, transform(existing, MAX_SINGLE_LINE_CHARS))
+            }
+
+            is BankQuestionCopticTarget.OptionMatchText -> {
+                val existing = current.options
+                    .firstOrNull { it.localId == target.localId }
+                    ?.matchText
+                    .orEmpty()
+                onOptionMatchTextChange(target.localId, transform(existing, MAX_SINGLE_LINE_CHARS))
+            }
+
+            null -> Unit
+        }
     }
 
     override fun onClickSave() {
@@ -628,6 +722,7 @@ class AddEditBankQuestionViewModel(
             },
             caseSensitive = current.caseSensitive,
             normalizeArabic = current.normalizeArabic,
+            normalizeCopticDiacritics = current.normalizeCopticDiacritics,
             allowedFileTypes = if (current.questionType == QuestionType.FILE_UPLOAD) {
                 current.allowedFileType.backendValue
             } else {
@@ -646,5 +741,7 @@ class AddEditBankQuestionViewModel(
     private companion object {
         const val INITIAL_LOCAL_ID = 100
         const val DEFAULT_AUDIO_SECONDS = 120
+        const val MAX_SINGLE_LINE_CHARS = 150
+        const val MAX_MULTILINE_CHARS = 1000
     }
 }

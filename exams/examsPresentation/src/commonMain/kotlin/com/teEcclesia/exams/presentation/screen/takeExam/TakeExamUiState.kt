@@ -34,8 +34,18 @@ data class TakeExamUiState(
     val isPdfError: Boolean = false,
     val activePdfUrl: String? = null,
     val isCameraSupported: Boolean = false,
-    val isKidsVersion: Boolean = false
+    val isKidsVersion: Boolean = false,
+    val isCopticKeyboardEnabled: Boolean = false,
+    val activeCopticTarget: TakeExamCopticTarget? = null
 )
+
+fun TakeExamUiState.hasWritingQuestions(): Boolean {
+    return exam?.questions.orEmpty().any { question ->
+        question.questionType == QuestionType.SHORT_ANSWER ||
+            question.questionType == QuestionType.FILL_IN_THE_BLANK ||
+            question.questionType == QuestionType.ESSAY
+    }
+}
 
 fun TakeExamUiState.questionBlanks(question: TakeExamQuestion): List<Int> {
     val parsed = extractBlankIndices(question.questionText)

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -24,7 +25,9 @@ import com.teEcclesia.designsystem.components.textField.CustomTextField
 import com.teEcclesia.designsystem.modifier.clickableNoRipple
 import com.teEcclesia.designsystem.theme.theme.Theme
 import com.teEcclesia.exams.presentation.screen.addEditBankQuestion.BankOptionDraft
+import com.teEcclesia.exams.presentation.screen.addEditBankQuestion.BankQuestionCopticTarget
 import com.teEcclesia.exams.presentation.shared.components.LabeledToggleRow
+import com.teEcclesia.exams.presentation.shared.components.copticFocusTarget
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import teecclesia.designsystem.generated.resources.Res
@@ -44,7 +47,10 @@ fun McqOptionsEditor(
     isMultiSelect: Boolean,
     shuffleOptions: Boolean,
     allowPartialCredit: Boolean,
+    isCopticKeyboardEnabled: Boolean,
+    activeCopticTarget: BankQuestionCopticTarget?,
     onOptionTextChange: (Int, String) -> Unit,
+    onFocusOption: (Int) -> Unit,
     onToggleCorrect: (Int) -> Unit,
     onMoveUp: (Int) -> Unit,
     onMoveDown: (Int) -> Unit,
@@ -65,7 +71,8 @@ fun McqOptionsEditor(
         )
 
         options.forEachIndexed { index, option ->
-            Column(
+            key(option.localId) {
+                Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(10.dp))
@@ -103,7 +110,13 @@ fun McqOptionsEditor(
                         value = option.text,
                         onValueChange = { onOptionTextChange(option.localId, it) },
                         labelText = stringResource(Res.string.option_hint, index + 1),
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier
+                            .weight(1f)
+                            .copticFocusTarget(
+                                isCopticKeyboardEnabled = isCopticKeyboardEnabled,
+                                isActiveTarget = activeCopticTarget == BankQuestionCopticTarget.OptionText(option.localId),
+                                onFocused = { onFocusOption(option.localId) }
+                            )
                     )
                 }
 
@@ -147,6 +160,7 @@ fun McqOptionsEditor(
                         )
                     }
                 }
+            }
             }
         }
 
@@ -201,7 +215,10 @@ private fun McqOptionsEditorPreview() {
             isMultiSelect = false,
             shuffleOptions = true,
             allowPartialCredit = false,
+            isCopticKeyboardEnabled = false,
+            activeCopticTarget = null,
             onOptionTextChange = { _, _ -> },
+            onFocusOption = {},
             onToggleCorrect = {},
             onMoveUp = {},
             onMoveDown = {},

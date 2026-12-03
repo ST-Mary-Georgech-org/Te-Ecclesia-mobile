@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import com.teEcclesia.exams.presentation.shared.components.copticFocusTarget
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.teEcclesia.designsystem.components.button.TextButton
@@ -23,6 +24,7 @@ import com.teEcclesia.exams.domain.model.QuestionType
 import com.teEcclesia.exams.domain.model.TakeExamQuestion
 import com.teEcclesia.exams.presentation.audio.ExamAudioState
 import com.teEcclesia.exams.presentation.screen.takeExam.StudentQuestionAnswerState
+import com.teEcclesia.exams.presentation.screen.takeExam.TakeExamCopticTarget
 import com.teEcclesia.exams.presentation.shared.components.ExamTagBadge
 import com.teEcclesia.exams.presentation.shared.components.QuestionImagePreview
 import com.teEcclesia.exams.presentation.shared.mapper.formatScore
@@ -45,6 +47,8 @@ fun TakeExamQuestionCard(
     isKidsVersion: Boolean,
     isRecordingThisQuestion: Boolean,
     audioState: ExamAudioState,
+    isCopticKeyboardEnabled: Boolean,
+    activeCopticTarget: TakeExamCopticTarget?,
     onToggleHint: () -> Unit,
     onClickZoomImage: (String) -> Unit,
     onSelectSingleOption: (Long) -> Unit,
@@ -56,6 +60,8 @@ fun TakeExamQuestionCard(
     onMoveOrderingItem: (Int, Int) -> Unit,
     onTextAnswerChange: (String) -> Unit,
     onBlankAnswerChange: (Int, String) -> Unit,
+    onFocusTextAnswer: () -> Unit,
+    onFocusBlankAnswer: (Int) -> Unit,
     onPickFile: () -> Unit,
     onCapturePhoto: () -> Unit,
     onPreviewFile: () -> Unit,
@@ -183,14 +189,24 @@ fun TakeExamQuestionCard(
                 value = answerState.text,
                 onValueChange = onTextAnswerChange,
                 labelText = stringResource(Res.string.answer_hint),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .copticFocusTarget(
+                        isCopticKeyboardEnabled = isCopticKeyboardEnabled,
+                        isActiveTarget = activeCopticTarget == TakeExamCopticTarget.TextAnswer(question.id),
+                        onFocused = onFocusTextAnswer
+                    )
             )
 
             QuestionType.FILL_IN_THE_BLANK -> FillBlankAnswerInput(
+                questionId = question.id,
                 questionText = question.questionText,
                 blankIndices = blankIndices,
                 blankAnswers = answerState.blankAnswers,
-                onBlankAnswerChange = onBlankAnswerChange
+                isCopticKeyboardEnabled = isCopticKeyboardEnabled,
+                activeCopticTarget = activeCopticTarget,
+                onBlankAnswerChange = onBlankAnswerChange,
+                onFocusBlank = onFocusBlankAnswer
             )
 
             QuestionType.ESSAY -> CustomTextField(
@@ -200,7 +216,13 @@ fun TakeExamQuestionCard(
                 singleLine = false,
                 minLines = 3,
                 maxLines = 8,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .copticFocusTarget(
+                        isCopticKeyboardEnabled = isCopticKeyboardEnabled,
+                        isActiveTarget = activeCopticTarget == TakeExamCopticTarget.TextAnswer(question.id),
+                        onFocused = onFocusTextAnswer
+                    )
             )
 
             QuestionType.FILE_UPLOAD -> FileUploadAnswerInput(
@@ -258,6 +280,8 @@ private fun TakeExamQuestionCardPreview() {
             isKidsVersion = false,
             isRecordingThisQuestion = false,
             audioState = ExamAudioState(),
+            isCopticKeyboardEnabled = false,
+            activeCopticTarget = null,
             onToggleHint = {},
             onClickZoomImage = {},
             onSelectSingleOption = {},
@@ -269,6 +293,8 @@ private fun TakeExamQuestionCardPreview() {
             onMoveOrderingItem = { _, _ -> },
             onTextAnswerChange = {},
             onBlankAnswerChange = { _, _ -> },
+            onFocusTextAnswer = {},
+            onFocusBlankAnswer = {},
             onPickFile = {},
             onCapturePhoto = {},
             onPreviewFile = {},
