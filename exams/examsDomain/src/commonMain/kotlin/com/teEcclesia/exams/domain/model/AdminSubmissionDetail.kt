@@ -18,5 +18,9 @@ data class AdminSubmissionDetail(
     val maxPossibleScore: Double,
     val gradedByName: String?,
     val gradedAt: LocalDateTime?,
+    val isArchived: Boolean,
+    val archivedAt: LocalDateTime?,
+    val archivedByName: String?,
+    val submissionReason: ExamSubmissionReason,
     val answers: List<AdminSubmissionAnswerDetail>
 )

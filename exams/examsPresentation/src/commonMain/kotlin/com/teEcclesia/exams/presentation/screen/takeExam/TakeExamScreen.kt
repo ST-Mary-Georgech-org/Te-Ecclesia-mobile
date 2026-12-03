@@ -23,8 +23,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.contextmenu.modifier.filterTextContextMenuComponents
+import androidx.compose.foundation.text.selection.DisableSelection
+import androidx.compose.foundation.text.selection.LocalTextSelectionColors
+import androidx.compose.foundation.text.selection.TextSelectionColors
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -32,7 +37,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalTextToolbar
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -54,6 +61,9 @@ import com.teEcclesia.exams.presentation.audio.ExamAudioState
 import com.teEcclesia.exams.presentation.audio.rememberExamAudioController
 import com.teEcclesia.exams.presentation.screen.takeExam.components.ConfirmSubmissionDialog
 import com.teEcclesia.exams.presentation.screen.takeExam.components.TakeExamQuestionCard
+import com.teEcclesia.exams.presentation.security.NoOpTextToolbar
+import com.teEcclesia.exams.presentation.security.PlatformExamGuard
+import com.teEcclesia.exams.presentation.shared.components.ExamConfirmDialog
 import com.teEcclesia.exams.presentation.shared.components.ExamsErrorState
 import com.teEcclesia.exams.presentation.shared.components.TakeExamShimmer
 import kotlinx.datetime.LocalDateTime
@@ -62,6 +72,9 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import teecclesia.designsystem.generated.resources.Res
+import teecclesia.designsystem.generated.resources.confirm_exit_exam_action
+import teecclesia.designsystem.generated.resources.confirm_exit_exam_message
+import teecclesia.designsystem.generated.resources.confirm_exit_exam_title
 import teecclesia.designsystem.generated.resources.exam_progress
 import teecclesia.designsystem.generated.resources.exam_time_expired
 import teecclesia.designsystem.generated.resources.failed_to_load_exams
@@ -87,38 +100,72 @@ fun TakeExamScreen(
     val audioState by audioController.state.collectAsStateWithLifecycle()
     var recordingQuestionId by remember { mutableStateOf<Long?>(null) }
 
-    TakeExamContent(
-        state = state,
-        audioState = audioState,
-        recordingQuestionId = recordingQuestionId,
-        onStartAudioRecording = { question ->
-            recordingQuestionId = question.id
-            audioController.startRecording(
-                maxDurationSeconds = question.maxAudioDurationSeconds,
-                onCompleted = { recording ->
-                    recordingQuestionId = null
-                    viewModel.onAudioRecorded(question.id, recording)
-                },
-                onError = { error ->
-                    recordingQuestionId = null
-                    viewModel.onAudioError(error)
-                }
-            )
-        },
-        onStopAudioRecording = audioController::stopRecording,
-        onToggleAudioPlayback = { question ->
-            val key = "take_audio_${question.id}"
-            val ans = state.answers[question.id]
-            val localBytes = ans?.localAudioBytes?.bytes
-            val remoteUrl = ans?.uploadedFileUrl
-            if (localBytes != null) {
-                audioController.togglePlayBytes(key, localBytes, viewModel::onAudioError)
-            } else if (!remoteUrl.isNullOrBlank()) {
-                audioController.togglePlayUrl(key, remoteUrl, viewModel::onAudioError)
-            }
-        },
-        listener = viewModel
+    PlatformExamGuard(
+        enabled = state.isGuardActive(),
+        onBackPressed = viewModel::onClickBack,
+        onReturnedFromBackground = viewModel::onReturnedFromBackground,
+        onScreenshotDetected = viewModel::onScreenshotDetected
     )
+
+    val content: @Composable () -> Unit = {
+        TakeExamContent(
+            state = state,
+            audioState = audioState,
+            recordingQuestionId = recordingQuestionId,
+            onStartAudioRecording = { question ->
+                recordingQuestionId = question.id
+                audioController.startRecording(
+                    maxDurationSeconds = question.maxAudioDurationSeconds,
+                    onCompleted = { recording ->
+                        recordingQuestionId = null
+                        viewModel.onAudioRecorded(question.id, recording)
+                    },
+                    onError = { error ->
+                        recordingQuestionId = null
+                        viewModel.onAudioError(error)
+                    }
+                )
+            },
+            onStopAudioRecording = audioController::stopRecording,
+            onToggleAudioPlayback = { question ->
+                val key = "take_audio_${question.id}"
+                val ans = state.answers[question.id]
+                val localBytes = ans?.localAudioBytes?.bytes
+                val remoteUrl = ans?.uploadedFileUrl
+                if (localBytes != null) {
+                    audioController.togglePlayBytes(key, localBytes, viewModel::onAudioError)
+                } else if (!remoteUrl.isNullOrBlank()) {
+                    audioController.togglePlayUrl(key, remoteUrl, viewModel::onAudioError)
+                }
+            },
+            listener = viewModel
+        )
+    }
+
+    if (!state.isPreview) {
+        val invisibleSelectionColors = remember {
+            TextSelectionColors(
+                handleColor = Color.Transparent,
+                backgroundColor = Color.Transparent
+            )
+        }
+        DisableSelection {
+            CompositionLocalProvider(
+                LocalTextToolbar provides NoOpTextToolbar,
+                LocalTextSelectionColors provides invisibleSelectionColors
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .filterTextContextMenuComponents { false }
+                ) {
+                    content()
+                }
+            }
+        }
+    } else {
+        content()
+    }
 }
 
 @Composable
@@ -311,6 +358,16 @@ private fun TakeExamContent(
             onConfirm = listener::onConfirmSubmit,
             onDismiss = listener::onDismissConfirmDialog
         )
+
+        ExamConfirmDialog(
+            isVisible = state.showExitConfirmDialog,
+            title = stringResource(Res.string.confirm_exit_exam_title),
+            message = stringResource(Res.string.confirm_exit_exam_message),
+            confirmText = stringResource(Res.string.confirm_exit_exam_action),
+            onConfirm = listener::onConfirmExitExam,
+            onDismiss = listener::onDismissExitConfirmDialog,
+            isDestructive = true
+        )
     }
 
     ImageViewerDialog(
@@ -461,6 +518,10 @@ private fun TakeExamScreenPreview() {
                 override fun onClickSubmit() = Unit
                 override fun onConfirmSubmit() = Unit
                 override fun onDismissConfirmDialog() = Unit
+                override fun onConfirmExitExam() = Unit
+                override fun onDismissExitConfirmDialog() = Unit
+                override fun onReturnedFromBackground() = Unit
+                override fun onScreenshotDetected() = Unit
                 override fun onReload() = Unit
                 override fun onToggleHint(questionId: Long) = Unit
                 override fun onClickZoomImage(url: String) = Unit

@@ -4,6 +4,7 @@ import com.teEcclesia.designsystem.navigation.BaseViewModel
 import com.teEcclesia.designsystem.utils.UiText
 import com.teEcclesia.designsystem.utils.compressImage
 import com.teEcclesia.designsystem.utils.getLocalizedErrorMessage
+import com.teEcclesia.exams.domain.model.ExamSubmissionReason
 import com.teEcclesia.exams.domain.model.QuestionType
 import com.teEcclesia.exams.domain.model.SubmitAnswerParam
 import com.teEcclesia.exams.domain.model.SubmitBlankAnswerParam
@@ -33,6 +34,11 @@ import org.jetbrains.compose.resources.getString
 import teecclesia.designsystem.generated.resources.Res
 import teecclesia.designsystem.generated.resources.audio_recording_failed
 import teecclesia.designsystem.generated.resources.captured_photo_label
+import teecclesia.designsystem.generated.resources.exam_auto_submitted_due_to_leaving
+import teecclesia.designsystem.generated.resources.exam_leave_warning_message
+import teecclesia.designsystem.generated.resources.exam_leave_warning_title
+import teecclesia.designsystem.generated.resources.exam_screenshot_warning_message
+import teecclesia.designsystem.generated.resources.exam_screenshot_warning_title
 import teecclesia.designsystem.generated.resources.exam_submitted_successfully
 import teecclesia.designsystem.generated.resources.failed_to_load_exams
 import teecclesia.designsystem.generated.resources.failed_to_load_file
@@ -118,7 +124,61 @@ class TakeExamViewModel(
     }
 
     override fun onClickBack() {
-        popBackStack()
+        if (!state.value.isGuardActive()) {
+            popBackStack()
+        } else {
+            updateState { it.copy(showExitConfirmDialog = true) }
+        }
+    }
+
+    override fun onDismissExitConfirmDialog() {
+        updateState { it.copy(showExitConfirmDialog = false) }
+    }
+
+    override fun onConfirmExitExam() {
+        updateState { it.copy(showExitConfirmDialog = false) }
+        submitExam(reason = ExamSubmissionReason.USER_BACK_EXIT)
+    }
+
+    override fun onReturnedFromBackground() {
+        val current = state.value
+        if (current.isPickingMedia || !current.isGuardActive()) return
+
+        val nextLeaveCount = current.leaveCount + 1
+        updateState { it.copy(leaveCount = nextLeaveCount) }
+
+        if (nextLeaveCount < MAX_LEAVE_COUNT) {
+            launch {
+                val warningMessage = getString(
+                    Res.string.exam_leave_warning_message,
+                    nextLeaveCount,
+                    MAX_LEAVE_COUNT
+                )
+                showSnackBar(
+                    title = UiText.StringRes(Res.string.exam_leave_warning_title),
+                    message = UiText.DynamicString(warningMessage),
+                    isSuccess = false,
+                    duration = WARNING_SNACKBAR_DURATION_MS
+                )
+            }
+        } else {
+            showSnackBar(
+                title = UiText.StringRes(Res.string.exam_auto_submitted_due_to_leaving),
+                isSuccess = false,
+                duration = WARNING_SNACKBAR_DURATION_MS
+            )
+            submitExam(reason = ExamSubmissionReason.REPEATED_BACKGROUNDING)
+        }
+    }
+
+    override fun onScreenshotDetected() {
+        if (!state.value.isGuardActive()) return
+        showSnackBar(
+            title = UiText.StringRes(Res.string.exam_screenshot_warning_title),
+            message = UiText.StringRes(Res.string.exam_screenshot_warning_message),
+            isSuccess = false,
+            duration = WARNING_SNACKBAR_DURATION_MS
+        )
     }
 
     override fun onReload() {
@@ -208,15 +268,47 @@ class TakeExamViewModel(
     }
 
     override fun onTextAnswerChange(questionId: Long, text: String) {
-        updateAnswer(questionId) { it.copy(text = text) }
+        updateAnswer(questionId) { ans ->
+            if (!state.value.isPreview && isLikelyPaste(ans.text, text)) {
+                ans
+            } else {
+                ans.copy(text = text)
+            }
+        }
     }
 
     override fun onBlankAnswerChange(questionId: Long, blankIndex: Int, text: String) {
         updateAnswer(questionId) { ans ->
-            val updated = ans.blankAnswers.toMutableMap()
-            updated[blankIndex] = text
-            ans.copy(blankAnswers = updated)
+            val previous = ans.blankAnswers[blankIndex].orEmpty()
+            if (!state.value.isPreview && isLikelyPaste(previous, text)) {
+                ans
+            } else {
+                val updated = ans.blankAnswers.toMutableMap()
+                updated[blankIndex] = text
+                ans.copy(blankAnswers = updated)
+            }
         }
+    }
+
+    private fun isLikelyPaste(previous: String, updated: String): Boolean {
+        if (updated.length <= previous.length + 1) return false
+        var prefix = 0
+        val minLen = minOf(previous.length, updated.length)
+        while (prefix < minLen && previous[prefix] == updated[prefix]) {
+            prefix++
+        }
+        var suffix = 0
+        while (
+            suffix < (minLen - prefix) &&
+            previous[previous.length - 1 - suffix] == updated[updated.length - 1 - suffix]
+        ) {
+            suffix++
+        }
+        val inserted = updated.substring(prefix, updated.length - suffix)
+        if (inserted.length <= 1) return false
+        return inserted.contains('\n') ||
+            inserted.trim().contains(' ') ||
+            inserted.length > MAX_SINGLE_INPUT_CHARS
     }
 
     override fun onPickFileForQuestion(question: TakeExamQuestion) {
@@ -229,12 +321,17 @@ class TakeExamViewModel(
             else -> FileKitType.File(extensions = listOf("pdf", "png", "jpg", "jpeg", "webp"))
         }
 
+        updateState { it.copy(isPickingMedia = true) }
         launch(
             block = {
-                val file = FileKit.openFilePicker(
-                    type = pickerType,
-                    mode = FileKitMode.Single
-                ) ?: return@launch
+                val file = try {
+                    FileKit.openFilePicker(
+                        type = pickerType,
+                        mode = FileKitMode.Single
+                    )
+                } finally {
+                    updateState { it.copy(isPickingMedia = false) }
+                } ?: return@launch
                 val bytes = file.readBytes()
                 uploadQuestionFile(
                     questionId = question.id,
@@ -244,6 +341,7 @@ class TakeExamViewModel(
                 )
             },
             onException = { throwable ->
+                updateState { it.copy(isPickingMedia = false) }
                 updateAnswer(question.id) { it.copy(isUploading = false) }
                 showSnackBar(
                     title = UiText.StringRes(Res.string.failed_to_upload_media),
@@ -259,10 +357,14 @@ class TakeExamViewModel(
         val currentAns = state.value.answers[question.id]
         if (currentAns?.isUploading == true) return
 
+        updateState { it.copy(isPickingMedia = true) }
         launch(
             block = {
-                val file = FileKit.openCameraPicker(type = FileKitCameraType.Photo)
-                    ?: return@launch
+                val file = try {
+                    FileKit.openCameraPicker(type = FileKitCameraType.Photo)
+                } finally {
+                    updateState { it.copy(isPickingMedia = false) }
+                } ?: return@launch
                 val bytes = file.readBytes()
                 val cleanName = "${getString(Res.string.captured_photo_label)}.jpg"
                 uploadQuestionFile(
@@ -273,6 +375,7 @@ class TakeExamViewModel(
                 )
             },
             onException = { throwable ->
+                updateState { it.copy(isPickingMedia = false) }
                 updateAnswer(question.id) { it.copy(isUploading = false) }
                 showSnackBar(
                     title = UiText.StringRes(Res.string.failed_to_upload_media),
@@ -534,8 +637,19 @@ class TakeExamViewModel(
     }
 
     override fun onConfirmSubmit() {
-        if (state.value.isPreview) return
-        updateState { it.copy(showConfirmDialog = false, isSubmitting = true) }
+        submitExam(reason = ExamSubmissionReason.NORMAL)
+    }
+
+    private fun submitExam(reason: ExamSubmissionReason) {
+        val current = state.value
+        if (current.isPreview || current.isSubmitting) return
+        updateState {
+            it.copy(
+                showConfirmDialog = false,
+                showExitConfirmDialog = false,
+                isSubmitting = true
+            )
+        }
         val currentAnswers = state.value.answers
         val orderedQuestions = state.value.exam?.questions.orEmpty()
 
@@ -548,7 +662,13 @@ class TakeExamViewModel(
 
         launch(
             block = {
-                examRepository.submitExam(examId, SubmitExamParam(answers = answerParams))
+                examRepository.submitExam(
+                    examId,
+                    SubmitExamParam(
+                        answers = answerParams,
+                        submissionReason = reason
+                    )
+                )
                 snackBarManager.showSnackBar(
                     title = UiText.StringRes(Res.string.exam_submitted_successfully),
                     isSuccess = true
@@ -631,7 +751,10 @@ class TakeExamViewModel(
             fileName = ans.uploadedFileName,
             fileMimeType = ans.uploadedFileMimeType,
             fileSizeBytes = ans.uploadedFileSizeBytes,
-            audioDurationSeconds = if (question.questionType == QuestionType.AUDIO_RECORDING) {
+            audioDurationSeconds = if (
+                question.questionType == QuestionType.AUDIO_RECORDING &&
+                !ans.uploadedFileRelativePath.isNullOrBlank()
+            ) {
                 ans.audioDurationSeconds
             } else {
                 null
@@ -641,6 +764,9 @@ class TakeExamViewModel(
 
     private companion object {
         const val TICKER_INTERVAL_MS = 1000L
+        const val MAX_LEAVE_COUNT = 3
+        const val WARNING_SNACKBAR_DURATION_MS = 3000L
+        const val MAX_SINGLE_INPUT_CHARS = 20
         const val FILE_TYPE_IMAGE = "IMAGE"
         const val FILE_TYPE_PDF = "PDF"
         const val MIME_IMAGE_JPEG = "image/jpeg"

@@ -22,10 +22,12 @@ import com.teEcclesia.designsystem.theme.theme.Theme
 import com.teEcclesia.designsystem.util.extentions.format
 import com.teEcclesia.exams.domain.model.AdminSubmissionSummary
 import com.teEcclesia.exams.domain.model.AppFlavor
+import com.teEcclesia.exams.domain.model.ExamSubmissionReason
 import com.teEcclesia.exams.domain.model.SubmissionGradingStatus
 import com.teEcclesia.exams.presentation.shared.components.ExamTagBadge
 import com.teEcclesia.exams.presentation.shared.mapper.formatScore
 import com.teEcclesia.exams.presentation.shared.mapper.toBadgeColor
+import com.teEcclesia.exams.presentation.shared.mapper.toBadgeLabelResource
 import com.teEcclesia.exams.presentation.shared.mapper.toLabelResource
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -116,6 +118,14 @@ fun SubmissionSummaryCard(
                     color = Theme.colorScheme.secondary
                 )
             }
+
+            val reasonBadge = submission.submissionReason.toBadgeLabelResource()
+            if (reasonBadge != null) {
+                ExamTagBadge(
+                    text = stringResource(reasonBadge),
+                    color = submission.submissionReason.toBadgeColor(Theme.colorScheme)
+                )
+            }
         }
     }
 }
@@ -137,7 +147,8 @@ private fun SubmissionSummaryCardPreview() {
                 totalScore = null,
                 maxPossibleScore = 20.0,
                 pendingManualQuestionsCount = 2,
-                appFlavor = AppFlavor.ADULTS
+                appFlavor = AppFlavor.ADULTS,
+                submissionReason = ExamSubmissionReason.NORMAL
             ),
             onClick = {}
         )

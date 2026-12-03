@@ -20,6 +20,8 @@ data class AdminExamSubmissionsResponseDto(
     val pendingReviewCount: Long,
     @SerialName("gradedCount")
     val gradedCount: Long,
+    @SerialName("archivedCount")
+    val archivedCount: Long,
     @SerialName("submissions")
     val submissions: BasePagedData<AdminSubmissionSummaryDto>
 )
@@ -31,5 +33,6 @@ fun AdminExamSubmissionsResponseDto.toDomain() = AdminExamSubmissionsPage(
     totalSubmissions = totalSubmissions,
     pendingReviewCount = pendingReviewCount,
     gradedCount = gradedCount,
+    archivedCount = archivedCount,
     submissions = submissions.toPagedData { it.toDomain() }
 )

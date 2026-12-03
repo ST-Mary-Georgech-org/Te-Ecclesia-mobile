@@ -14,5 +14,6 @@ data class AdminSubmissionSummary(
     val totalScore: Double?,
     val maxPossibleScore: Double,
     val pendingManualQuestionsCount: Int,
-    val appFlavor: AppFlavor
+    val appFlavor: AppFlavor,
+    val submissionReason: ExamSubmissionReason
 )

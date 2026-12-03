@@ -38,7 +38,8 @@ class AdminExamSubmissionsViewModel(
                     totalScore = response.totalScore,
                     totalSubmissions = response.totalSubmissions,
                     pendingReviewCount = response.pendingReviewCount,
-                    gradedCount = response.gradedCount
+                    gradedCount = response.gradedCount,
+                    archivedCount = response.archivedCount
                 )
             }
             response.submissions.toPagedData()

@@ -23,6 +23,9 @@ data class TakeExamUiState(
     val isError: Boolean = false,
     val isSubmitting: Boolean = false,
     val showConfirmDialog: Boolean = false,
+    val showExitConfirmDialog: Boolean = false,
+    val leaveCount: Int = 0,
+    val isPickingMedia: Boolean = false,
     val zoomImageUrl: String? = null,
     val zoomLocalImageBytes: SafeByteArray? = null,
     val isPdfViewerVisible: Boolean = false,
@@ -83,6 +86,10 @@ fun TakeExamUiState.isQuestionAnswered(question: TakeExamQuestion): Boolean {
 
 fun TakeExamUiState.answeredCount(): Int {
     return exam?.questions.orEmpty().count { isQuestionAnswered(it) }
+}
+
+fun TakeExamUiState.isGuardActive(): Boolean {
+    return !isPreview && !isLoading && exam != null && !isSubmitting
 }
 
 fun TakeExamUiState.isSubmitEnabled(): Boolean {

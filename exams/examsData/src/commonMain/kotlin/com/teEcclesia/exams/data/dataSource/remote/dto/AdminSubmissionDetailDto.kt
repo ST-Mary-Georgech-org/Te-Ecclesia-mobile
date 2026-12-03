@@ -2,6 +2,7 @@ package com.teEcclesia.exams.data.dataSource.remote.dto
 
 import com.teEcclesia.exams.domain.model.AdminSubmissionDetail
 import com.teEcclesia.exams.domain.model.AppFlavor
+import com.teEcclesia.exams.domain.model.ExamSubmissionReason
 import com.teEcclesia.exams.domain.model.SubmissionGradingStatus
 import com.teEcclesia.shared.domain.utils.toLocalDateTimeOrDefault
 import kotlinx.serialization.SerialName
@@ -39,6 +40,14 @@ data class AdminSubmissionDetailDto(
     val gradedByName: String?,
     @SerialName("gradedAt")
     val gradedAt: String?,
+    @SerialName("isArchived")
+    val isArchived: Boolean,
+    @SerialName("archivedAt")
+    val archivedAt: String?,
+    @SerialName("archivedByName")
+    val archivedByName: String?,
+    @SerialName("submissionReason")
+    val submissionReason: ExamSubmissionReason,
     @SerialName("answers")
     val answers: List<AdminSubmissionAnswerDetailDto>
 )
@@ -59,5 +68,9 @@ fun AdminSubmissionDetailDto.toDomain() = AdminSubmissionDetail(
     maxPossibleScore = maxPossibleScore,
     gradedByName = gradedByName?.ifEmpty { null },
     gradedAt = gradedAt?.ifEmpty { null }?.toLocalDateTimeOrDefault(),
+    isArchived = isArchived,
+    archivedAt = archivedAt?.ifEmpty { null }?.toLocalDateTimeOrDefault(),
+    archivedByName = archivedByName?.ifEmpty { null },
+    submissionReason = submissionReason,
     answers = answers.map { it.toDomain() }
 )

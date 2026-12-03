@@ -1,5 +1,6 @@
 package com.teEcclesia.exams.presentation.screen.adminGradeSubmission
 
+import com.teEcclesia.exams.domain.model.AdminGradingLog
 import com.teEcclesia.exams.domain.model.AdminSubmissionAnswerDetail
 import com.teEcclesia.exams.domain.model.AdminSubmissionDetail
 import com.teEcclesia.exams.domain.model.AnswerGradingStatus
@@ -15,6 +16,16 @@ data class AdminGradeSubmissionUiState(
     val isLoading: Boolean = true,
     val isError: Boolean = false,
     val isSaving: Boolean = false,
+    val showArchiveConfirmDialog: Boolean = false,
+    val isArchiving: Boolean = false,
+    val showEditMaxScoreDialog: Boolean = false,
+    val editMaxScoreText: String = "",
+    val isUpdatingMaxScore: Boolean = false,
+    val isGradingHistoryVisible: Boolean = false,
+    val gradingHistory: List<AdminGradingLog> = emptyList(),
+    val isLoadingHistory: Boolean = false,
+    val isLoadingMoreHistory: Boolean = false,
+    val isHistoryError: Boolean = false,
     val zoomImageUrl: String? = null,
     val isPdfViewerVisible: Boolean = false,
     val pdfBytes: SafeByteArray? = null,
@@ -64,7 +75,7 @@ fun AdminGradeSubmissionUiState.isScoreOutOfRange(answer: AdminSubmissionAnswerD
 
 fun AdminGradeSubmissionUiState.isSaveEnabled(): Boolean {
     val currentDetail = detail ?: return false
-    if (isLoading || isSaving) return false
+    if (currentDetail.isArchived || isLoading || isSaving || isArchiving || isUpdatingMaxScore) return false
     val editableAnswers = currentDetail.answers.filter { answer ->
         gradeDrafts[answer.answerId]?.isEditingOverride == true
     }
@@ -75,4 +86,16 @@ fun AdminGradeSubmissionUiState.isSaveEnabled(): Boolean {
         val score = gradeDrafts[answer.answerId]?.earnedPointsText?.toDoubleOrNull()
         score != null && score in 0.0..answer.maxPoints
     }
+}
+
+fun AdminGradeSubmissionUiState.isEditMaxScoreInvalid(): Boolean {
+    if (editMaxScoreText.isBlank()) return false
+    val value = editMaxScoreText.toDoubleOrNull() ?: return true
+    return value < 0.01
+}
+
+fun AdminGradeSubmissionUiState.isEditMaxScoreConfirmEnabled(): Boolean {
+    if (isUpdatingMaxScore) return false
+    val value = editMaxScoreText.toDoubleOrNull() ?: return false
+    return value >= 0.01
 }

@@ -9,5 +9,6 @@ data class AdminExamSubmissionsPage(
     val totalSubmissions: Long,
     val pendingReviewCount: Long,
     val gradedCount: Long,
+    val archivedCount: Long,
     val submissions: PagedData<AdminSubmissionSummary>
 )

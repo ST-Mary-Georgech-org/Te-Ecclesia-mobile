@@ -5,6 +5,7 @@ import com.teEcclesia.exams.domain.model.AdminBankQuestionSummary
 import com.teEcclesia.exams.domain.model.AdminExamDetail
 import com.teEcclesia.exams.domain.model.AdminExamSubmissionsPage
 import com.teEcclesia.exams.domain.model.AdminExamSummary
+import com.teEcclesia.exams.domain.model.AdminGradingLog
 import com.teEcclesia.exams.domain.model.AdminSubmissionDetail
 import com.teEcclesia.exams.domain.model.AdminSubmissionFilterStatus
 import com.teEcclesia.exams.domain.model.BankInventoryItem
@@ -78,6 +79,19 @@ interface ExamRepository {
 
     suspend fun getSubmissionDetail(examId: Long, attemptId: String): AdminSubmissionDetail
     suspend fun gradeSubmission(examId: Long, attemptId: String, param: GradeSubmissionParam): AdminSubmissionDetail
+    suspend fun archiveSubmission(examId: Long, attemptId: String): AdminSubmissionDetail
+    suspend fun unarchiveSubmission(examId: Long, attemptId: String): AdminSubmissionDetail
+    suspend fun updateAttemptMaxScore(
+        examId: Long,
+        attemptId: String,
+        maxPossibleScore: Double
+    ): AdminSubmissionDetail
+
+    suspend fun getSubmissionGradingHistory(
+        examId: Long,
+        attemptId: String,
+        pageQuery: PageQuery
+    ): PagedData<AdminGradingLog>
 
     suspend fun getMyExams(pageQuery: PageQuery): PagedData<StudentExamSummary>
     suspend fun getExamDetailsForSolving(examId: Long): TakeExam

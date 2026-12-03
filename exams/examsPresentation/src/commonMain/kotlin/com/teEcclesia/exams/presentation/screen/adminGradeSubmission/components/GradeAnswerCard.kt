@@ -65,6 +65,7 @@ fun GradeAnswerCard(
     answer: AdminSubmissionAnswerDetail,
     draft: AnswerGradeDraft,
     isOutOfRange: Boolean,
+    isArchived: Boolean,
     audioState: ExamAudioState,
     onEnableOverride: () -> Unit,
     onEarnedPointsChange: (String) -> Unit,
@@ -151,22 +152,24 @@ fun GradeAnswerCard(
             onToggleAudioUrl = onToggleAudioUrl
         )
 
-        if (!draft.isEditingOverride) {
-            AppButton(
-                type = AppButtonType.Secondary,
-                size = AppButtonSize.Small,
-                text = stringResource(Res.string.override_grade),
-                onClick = onEnableOverride
-            )
-        } else {
-            GradeScoringSection(
-                maxPoints = answer.maxPoints,
-                draft = draft,
-                isOutOfRange = isOutOfRange,
-                onEarnedPointsChange = onEarnedPointsChange,
-                onQuickScore = onQuickScore,
-                onFeedbackChange = onFeedbackChange
-            )
+        if (!isArchived) {
+            if (!draft.isEditingOverride) {
+                AppButton(
+                    type = AppButtonType.Secondary,
+                    size = AppButtonSize.Small,
+                    text = stringResource(Res.string.override_grade),
+                    onClick = onEnableOverride
+                )
+            } else {
+                GradeScoringSection(
+                    maxPoints = answer.maxPoints,
+                    draft = draft,
+                    isOutOfRange = isOutOfRange,
+                    onEarnedPointsChange = onEarnedPointsChange,
+                    onQuickScore = onQuickScore,
+                    onFeedbackChange = onFeedbackChange
+                )
+            }
         }
     }
 }
@@ -505,6 +508,7 @@ private fun GradeAnswerCardPreview() {
                 isEditingOverride = true
             ),
             isOutOfRange = false,
+            isArchived = false,
             audioState = ExamAudioState(),
             onEnableOverride = {},
             onEarnedPointsChange = {},

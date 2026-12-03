@@ -2,6 +2,7 @@ package com.teEcclesia.exams.data.dataSource.remote.dto
 
 import com.teEcclesia.exams.domain.model.AdminSubmissionSummary
 import com.teEcclesia.exams.domain.model.AppFlavor
+import com.teEcclesia.exams.domain.model.ExamSubmissionReason
 import com.teEcclesia.exams.domain.model.SubmissionGradingStatus
 import com.teEcclesia.shared.domain.utils.toLocalDateTimeOrDefault
 import kotlinx.serialization.SerialName
@@ -32,7 +33,9 @@ data class AdminSubmissionSummaryDto(
     @SerialName("pendingManualQuestionsCount")
     val pendingManualQuestionsCount: Int,
     @SerialName("appFlavor")
-    val appFlavor: AppFlavor
+    val appFlavor: AppFlavor,
+    @SerialName("submissionReason")
+    val submissionReason: ExamSubmissionReason
 )
 
 fun AdminSubmissionSummaryDto.toDomain() = AdminSubmissionSummary(
@@ -47,5 +50,6 @@ fun AdminSubmissionSummaryDto.toDomain() = AdminSubmissionSummary(
     totalScore = totalScore,
     maxPossibleScore = maxPossibleScore,
     pendingManualQuestionsCount = pendingManualQuestionsCount,
-    appFlavor = appFlavor
+    appFlavor = appFlavor,
+    submissionReason = submissionReason
 )

@@ -5,6 +5,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import com.teEcclesia.exams.domain.model.AdminSubmissionFilterStatus
 import com.teEcclesia.exams.domain.model.AnswerGradingStatus
+import com.teEcclesia.exams.domain.model.ExamSubmissionReason
+import com.teEcclesia.exams.domain.model.GradingActionType
 import com.teEcclesia.exams.domain.model.QuestionDifficulty
 import com.teEcclesia.exams.domain.model.QuestionType
 import com.teEcclesia.exams.domain.model.SubmissionGradingStatus
@@ -20,6 +22,11 @@ import teecclesia.designsystem.generated.resources.difficulty_medium
 import teecclesia.designsystem.generated.resources.filter_all
 import teecclesia.designsystem.generated.resources.filter_graded
 import teecclesia.designsystem.generated.resources.filter_pending_review
+import teecclesia.designsystem.generated.resources.grading_action_archived
+import teecclesia.designsystem.generated.resources.grading_action_auto_graded
+import teecclesia.designsystem.generated.resources.grading_action_manual_grade
+import teecclesia.designsystem.generated.resources.grading_action_max_score_rescaled
+import teecclesia.designsystem.generated.resources.grading_action_unarchived
 import teecclesia.designsystem.generated.resources.lesson_number_only
 import teecclesia.designsystem.generated.resources.lesson_number_with_title
 import teecclesia.designsystem.generated.resources.qtype_audio_recording
@@ -46,6 +53,11 @@ import teecclesia.designsystem.generated.resources.status_auto_graded
 import teecclesia.designsystem.generated.resources.status_fully_graded
 import teecclesia.designsystem.generated.resources.status_manually_graded
 import teecclesia.designsystem.generated.resources.status_pending_manual_review
+import teecclesia.designsystem.generated.resources.submission_filter_archived
+import teecclesia.designsystem.generated.resources.submission_reason_badge_back_exit
+import teecclesia.designsystem.generated.resources.submission_reason_badge_backgrounding
+import teecclesia.designsystem.generated.resources.submission_reason_repeated_backgrounding
+import teecclesia.designsystem.generated.resources.submission_reason_user_back_exit
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -197,6 +209,51 @@ fun AdminSubmissionFilterStatus.toLabelResource(): StringResource {
         AdminSubmissionFilterStatus.ALL -> Res.string.filter_all
         AdminSubmissionFilterStatus.PENDING_MANUAL_REVIEW -> Res.string.filter_pending_review
         AdminSubmissionFilterStatus.GRADED -> Res.string.filter_graded
+        AdminSubmissionFilterStatus.ARCHIVED -> Res.string.submission_filter_archived
+    }
+}
+
+fun GradingActionType.toLabelResource(): StringResource {
+    return when (this) {
+        GradingActionType.AUTO_GRADED -> Res.string.grading_action_auto_graded
+        GradingActionType.MANUAL_GRADE -> Res.string.grading_action_manual_grade
+        GradingActionType.MAX_SCORE_RESCALED -> Res.string.grading_action_max_score_rescaled
+        GradingActionType.ARCHIVED -> Res.string.grading_action_archived
+        GradingActionType.UNARCHIVED -> Res.string.grading_action_unarchived
+    }
+}
+
+fun GradingActionType.toBadgeColor(colorScheme: ColorScheme): Color {
+    return when (this) {
+        GradingActionType.AUTO_GRADED -> colorScheme.primary
+        GradingActionType.MANUAL_GRADE -> colorScheme.secondary
+        GradingActionType.MAX_SCORE_RESCALED -> colorScheme.tertiary
+        GradingActionType.ARCHIVED -> colorScheme.error
+        GradingActionType.UNARCHIVED -> colorScheme.primary
+    }
+}
+
+fun ExamSubmissionReason.toBadgeLabelResource(): StringResource? {
+    return when (this) {
+        ExamSubmissionReason.NORMAL -> null
+        ExamSubmissionReason.USER_BACK_EXIT -> Res.string.submission_reason_badge_back_exit
+        ExamSubmissionReason.REPEATED_BACKGROUNDING -> Res.string.submission_reason_badge_backgrounding
+    }
+}
+
+fun ExamSubmissionReason.toBannerMessageResource(): StringResource? {
+    return when (this) {
+        ExamSubmissionReason.NORMAL -> null
+        ExamSubmissionReason.USER_BACK_EXIT -> Res.string.submission_reason_user_back_exit
+        ExamSubmissionReason.REPEATED_BACKGROUNDING -> Res.string.submission_reason_repeated_backgrounding
+    }
+}
+
+fun ExamSubmissionReason.toBadgeColor(colorScheme: ColorScheme): Color {
+    return when (this) {
+        ExamSubmissionReason.NORMAL -> colorScheme.primary
+        ExamSubmissionReason.USER_BACK_EXIT -> colorScheme.tertiary
+        ExamSubmissionReason.REPEATED_BACKGROUNDING -> colorScheme.error
     }
 }
 

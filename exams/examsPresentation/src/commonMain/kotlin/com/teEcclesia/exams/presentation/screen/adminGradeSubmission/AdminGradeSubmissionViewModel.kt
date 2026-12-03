@@ -10,13 +10,22 @@ import com.teEcclesia.exams.domain.model.GradeSubmissionParam
 import com.teEcclesia.exams.domain.repository.ExamRepository
 import com.teEcclesia.exams.presentation.screen.adminExamSubmissions.AdminExamSubmissionsViewModel.Companion.SUBMISSION_GRADED
 import com.teEcclesia.exams.presentation.shared.mapper.formatScore
+import com.teEcclesia.exams.presentation.util.toPagedData
 import com.teEcclesia.shared.domain.model.toSafeByteArray
+import com.teEcclesia.shared.domain.utils.PageQuery
 import kotlinx.coroutines.Job
 import teecclesia.designsystem.generated.resources.Res
+import teecclesia.designsystem.generated.resources.failed_to_archive_submission
 import teecclesia.designsystem.generated.resources.failed_to_load_file
+import teecclesia.designsystem.generated.resources.failed_to_load_grading_history
 import teecclesia.designsystem.generated.resources.failed_to_load_submissions
 import teecclesia.designsystem.generated.resources.failed_to_save_grading
+import teecclesia.designsystem.generated.resources.failed_to_unarchive_submission
+import teecclesia.designsystem.generated.resources.failed_to_update_max_score
 import teecclesia.designsystem.generated.resources.grading_saved_successfully
+import teecclesia.designsystem.generated.resources.max_score_updated_successfully
+import teecclesia.designsystem.generated.resources.submission_archived_successfully
+import teecclesia.designsystem.generated.resources.submission_unarchived_successfully
 
 class AdminGradeSubmissionViewModel(
     private val examId: Long,
@@ -33,6 +42,59 @@ class AdminGradeSubmissionViewModel(
     AdminGradeSubmissionInteractionListener {
 
     private var downloadPdfJob: Job? = null
+    private var hasChanges: Boolean = false
+
+    private val historyPaginator = createPaginator(
+        initialKey = 0,
+        loadPage = { page ->
+            examRepository.getSubmissionGradingHistory(
+                examId = examId,
+                attemptId = attemptId,
+                pageQuery = PageQuery(page = page, size = HISTORY_PAGE_SIZE)
+            ).toPagedData()
+        },
+        onSuccess = { pagedData ->
+            updateState { current ->
+                current.copy(
+                    gradingHistory = current.gradingHistory + pagedData.data,
+                    isLoadingHistory = false,
+                    isLoadingMoreHistory = false,
+                    isHistoryError = false
+                )
+            }
+        },
+        onLoadUpdated = { loading ->
+            updateState { current ->
+                if (current.gradingHistory.isEmpty()) {
+                    current.copy(isLoadingHistory = loading)
+                } else {
+                    current.copy(isLoadingMoreHistory = loading)
+                }
+            }
+        },
+        onError = { throwable ->
+            updateState {
+                it.copy(
+                    isLoadingHistory = false,
+                    isLoadingMoreHistory = false,
+                    isHistoryError = true
+                )
+            }
+            showSnackBar(
+                title = UiText.StringRes(Res.string.failed_to_load_grading_history),
+                message = getLocalizedErrorMessage(throwable),
+                isSuccess = false
+            )
+        },
+        onReset = {
+            updateState {
+                it.copy(
+                    gradingHistory = emptyList(),
+                    isHistoryError = false
+                )
+            }
+        }
+    )
 
     init {
         loadDetail()
@@ -61,8 +123,10 @@ class AdminGradeSubmissionViewModel(
         detail: AdminSubmissionDetail
     ): AdminGradeSubmissionUiState {
         val drafts = detail.answers.associate { answer ->
-            val isManualOrPending = !answer.isAutoGraded ||
-                answer.gradingStatus == AnswerGradingStatus.PENDING_MANUAL_REVIEW
+            val isManualOrPending = !detail.isArchived && (
+                !answer.isAutoGraded ||
+                    answer.gradingStatus == AnswerGradingStatus.PENDING_MANUAL_REVIEW
+                )
             answer.answerId to AnswerGradeDraft(
                 earnedPointsText = answer.earnedPoints?.formatScore().orEmpty(),
                 feedback = answer.graderFeedback.orEmpty(),
@@ -78,7 +142,11 @@ class AdminGradeSubmissionViewModel(
     }
 
     override fun onClickBack() {
-        popBackStack()
+        if (hasChanges) {
+            popBackStack(SUBMISSION_GRADED to true)
+        } else {
+            popBackStack()
+        }
     }
 
     override fun onReload() {
@@ -90,6 +158,7 @@ class AdminGradeSubmissionViewModel(
     }
 
     override fun onEnableOverride(answerId: Long) {
+        if (state.value.detail?.isArchived == true) return
         updateDraft(answerId) { it.copy(isEditingOverride = true) }
     }
 
@@ -101,6 +170,7 @@ class AdminGradeSubmissionViewModel(
     }
 
     override fun onQuickScore(answerId: Long, points: Double) {
+        if (state.value.detail?.isArchived == true) return
         updateDraft(answerId) {
             it.copy(
                 earnedPointsText = points.formatScore(),
@@ -210,7 +280,7 @@ class AdminGradeSubmissionViewModel(
     override fun onClickSaveGrading() {
         val current = state.value
         val detail = current.detail ?: return
-        if (!current.isSaveEnabled()) return
+        if (detail.isArchived || !current.isSaveEnabled()) return
 
         val grades = detail.answers.mapNotNull { answer ->
             val draft = current.gradeDrafts[answer.answerId] ?: return@mapNotNull null
@@ -250,7 +320,138 @@ class AdminGradeSubmissionViewModel(
         )
     }
 
+    override fun onClickArchiveToggle() {
+        if (state.value.detail == null || state.value.isArchiving) return
+        updateState { it.copy(showArchiveConfirmDialog = true) }
+    }
+
+    override fun onDismissArchiveConfirmDialog() {
+        updateState { it.copy(showArchiveConfirmDialog = false) }
+    }
+
+    override fun onConfirmArchiveToggle() {
+        val detail = state.value.detail ?: return
+        val willArchive = !detail.isArchived
+        updateState { it.copy(showArchiveConfirmDialog = false, isArchiving = true) }
+        launch(
+            block = {
+                val updated = if (willArchive) {
+                    examRepository.archiveSubmission(examId, attemptId)
+                } else {
+                    examRepository.unarchiveSubmission(examId, attemptId)
+                }
+                hasChanges = true
+                updateState { applyLoadedDetail(it.copy(isArchiving = false), updated) }
+                showSnackBar(
+                    title = UiText.StringRes(
+                        if (willArchive) {
+                            Res.string.submission_archived_successfully
+                        } else {
+                            Res.string.submission_unarchived_successfully
+                        }
+                    ),
+                    isSuccess = true
+                )
+            },
+            onException = { throwable ->
+                updateState { it.copy(isArchiving = false) }
+                showSnackBar(
+                    title = UiText.StringRes(
+                        if (willArchive) {
+                            Res.string.failed_to_archive_submission
+                        } else {
+                            Res.string.failed_to_unarchive_submission
+                        }
+                    ),
+                    message = getLocalizedErrorMessage(throwable),
+                    isSuccess = false
+                )
+            }
+        )
+    }
+
+    override fun onClickEditMaxScore() {
+        val detail = state.value.detail ?: return
+        if (detail.isArchived) return
+        updateState {
+            it.copy(
+                showEditMaxScoreDialog = true,
+                editMaxScoreText = detail.maxPossibleScore.formatScore()
+            )
+        }
+    }
+
+    override fun onEditMaxScoreTextChange(text: String) {
+        val filtered = text.filter { it.isDigit() || it == '.' }
+        if (filtered.count { it == '.' } <= 1) {
+            updateState { it.copy(editMaxScoreText = filtered) }
+        }
+    }
+
+    override fun onDismissEditMaxScoreDialog() {
+        if (state.value.isUpdatingMaxScore) return
+        updateState { it.copy(showEditMaxScoreDialog = false) }
+    }
+
+    override fun onConfirmEditMaxScore() {
+        val current = state.value
+        val detail = current.detail ?: return
+        if (detail.isArchived || !current.isEditMaxScoreConfirmEnabled()) return
+        val newMaxScore = current.editMaxScoreText.toDoubleOrNull()?.takeIf { it >= 0.01 } ?: return
+
+        updateState { it.copy(isUpdatingMaxScore = true) }
+        launch(
+            block = {
+                val updated = examRepository.updateAttemptMaxScore(
+                    examId = examId,
+                    attemptId = attemptId,
+                    maxPossibleScore = newMaxScore
+                )
+                hasChanges = true
+                updateState {
+                    applyLoadedDetail(
+                        it.copy(
+                            isUpdatingMaxScore = false,
+                            showEditMaxScoreDialog = false
+                        ),
+                        updated
+                    )
+                }
+                showSnackBar(
+                    title = UiText.StringRes(Res.string.max_score_updated_successfully),
+                    isSuccess = true
+                )
+            },
+            onException = { throwable ->
+                updateState { it.copy(isUpdatingMaxScore = false) }
+                showSnackBar(
+                    title = UiText.StringRes(Res.string.failed_to_update_max_score),
+                    message = getLocalizedErrorMessage(throwable),
+                    isSuccess = false
+                )
+            }
+        )
+    }
+
+    override fun onClickGradingHistory() {
+        updateState { it.copy(isGradingHistoryVisible = true) }
+        historyPaginator.reset()
+    }
+
+    override fun onDismissGradingHistory() {
+        updateState { it.copy(isGradingHistoryVisible = false) }
+    }
+
+    override fun onRetryGradingHistory() {
+        historyPaginator.reset()
+    }
+
+    override fun onLoadMoreGradingHistory() {
+        historyPaginator.loadNextItems()
+    }
+
     private companion object {
         val IMAGE_EXTENSIONS = setOf("jpg", "jpeg", "png", "webp", "gif")
+        const val HISTORY_PAGE_SIZE = 20
     }
 }

@@ -11,6 +11,7 @@ data class AdminExamSubmissionsUiState(
     val totalSubmissions: Long = 0L,
     val pendingReviewCount: Long = 0L,
     val gradedCount: Long = 0L,
+    val archivedCount: Long = 0L,
     val submissions: List<AdminSubmissionSummary> = emptyList(),
     val isLoading: Boolean = true,
     val isRefreshing: Boolean = false,

@@ -6,6 +6,7 @@ import com.teEcclesia.exams.data.dataSource.remote.dto.AdminBankQuestionSummaryD
 import com.teEcclesia.exams.data.dataSource.remote.dto.AdminExamDetailDto
 import com.teEcclesia.exams.data.dataSource.remote.dto.AdminExamSubmissionsResponseDto
 import com.teEcclesia.exams.data.dataSource.remote.dto.AdminExamSummaryDto
+import com.teEcclesia.exams.data.dataSource.remote.dto.AdminGradingLogDto
 import com.teEcclesia.exams.data.dataSource.remote.dto.AdminSubmissionDetailDto
 import com.teEcclesia.exams.data.dataSource.remote.dto.BankInventoryItemDto
 import com.teEcclesia.exams.data.dataSource.remote.dto.CreateQuestionTopicRequestDto
@@ -17,6 +18,7 @@ import com.teEcclesia.exams.data.dataSource.remote.dto.QuestionTopicDto
 import com.teEcclesia.exams.data.dataSource.remote.dto.QuestionTopicLessonDto
 import com.teEcclesia.exams.data.dataSource.remote.dto.StudentExamSummaryDto
 import com.teEcclesia.exams.data.dataSource.remote.dto.TakeExamDto
+import com.teEcclesia.exams.data.dataSource.remote.dto.UpdateAttemptMaxScoreRequestDto
 import com.teEcclesia.exams.data.dataSource.remote.dto.UpdateQuestionTopicRequestDto
 import com.teEcclesia.exams.data.dataSource.remote.dto.UpdateTopicLessonRequestDto
 import com.teEcclesia.exams.data.dataSource.remote.dto.toDomain
@@ -26,6 +28,7 @@ import com.teEcclesia.exams.domain.model.AdminBankQuestionSummary
 import com.teEcclesia.exams.domain.model.AdminExamDetail
 import com.teEcclesia.exams.domain.model.AdminExamSubmissionsPage
 import com.teEcclesia.exams.domain.model.AdminExamSummary
+import com.teEcclesia.exams.domain.model.AdminGradingLog
 import com.teEcclesia.exams.domain.model.AdminSubmissionDetail
 import com.teEcclesia.exams.domain.model.AdminSubmissionFilterStatus
 import com.teEcclesia.exams.domain.model.BankInventoryItem
@@ -304,6 +307,49 @@ class ExamRepositoryImpl(
                 setBody(param.toDto())
             }
         }.toDomain()
+    }
+
+    override suspend fun archiveSubmission(
+        examId: Long,
+        attemptId: String
+    ): AdminSubmissionDetail {
+        return tryToExecute<AdminSubmissionDetailDto> {
+            post("/api/v1/exams/admin/$examId/submissions/$attemptId/archive")
+        }.toDomain()
+    }
+
+    override suspend fun unarchiveSubmission(
+        examId: Long,
+        attemptId: String
+    ): AdminSubmissionDetail {
+        return tryToExecute<AdminSubmissionDetailDto> {
+            post("/api/v1/exams/admin/$examId/submissions/$attemptId/unarchive")
+        }.toDomain()
+    }
+
+    override suspend fun updateAttemptMaxScore(
+        examId: Long,
+        attemptId: String,
+        maxPossibleScore: Double
+    ): AdminSubmissionDetail {
+        return tryToExecute<AdminSubmissionDetailDto> {
+            put("/api/v1/exams/admin/$examId/submissions/$attemptId/max-score") {
+                setBody(UpdateAttemptMaxScoreRequestDto(maxPossibleScore = maxPossibleScore))
+            }
+        }.toDomain()
+    }
+
+    override suspend fun getSubmissionGradingHistory(
+        examId: Long,
+        attemptId: String,
+        pageQuery: PageQuery
+    ): PagedData<AdminGradingLog> {
+        return tryToExecute<BasePagedData<AdminGradingLogDto>> {
+            get("/api/v1/exams/admin/$examId/submissions/$attemptId/grading-history") {
+                parameter("page", pageQuery.page)
+                parameter("size", pageQuery.size)
+            }
+        }.toPagedData { it.toDomain() }
     }
 
     override suspend fun getMyExams(pageQuery: PageQuery): PagedData<StudentExamSummary> {
