@@ -12,6 +12,9 @@ interface SettingsRepository {
     suspend fun applyAppTheme(appTheme: AppTheme)
     fun observeAppTheme(): StateFlow<AppTheme>
     fun getCurrentTheme(): AppTheme
+    suspend fun applyDensityScale(densityScale: Float)
+    fun observeDensityScale(): StateFlow<Float>
+    fun getCurrentDensityScale(): Float
     fun observeCachedProfile(): StateFlow<CachedProfile?>
     fun getCachedProfile(): CachedProfile?
     fun saveCachedProfile(profile: CachedProfile)

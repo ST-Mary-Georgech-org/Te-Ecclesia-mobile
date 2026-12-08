@@ -27,16 +27,27 @@ import androidx.navigation3.runtime.NavKey
 import com.teEcclesia.appEntryPoint.MainEntryInteractionListener
 import com.teEcclesia.designsystem.components.bottomNavigation.BottomNavigationBar
 import com.teEcclesia.designsystem.theme.theme.Theme
+import com.teEcclesia.exams.api.AdminExamLevelsRoute
+import com.teEcclesia.exams.api.MyExamsRoute
+import com.teEcclesia.identity.api.AdminControlRoute
 import com.teEcclesia.identity.api.AttendanceServicesRoute
+import com.teEcclesia.identity.api.MyAttendanceRoute
 import com.teEcclesia.identity.api.ProfileRoute
 import com.teEcclesia.identity.api.RegistrationRequestsRoute
+import com.teEcclesia.identity.domain.model.NavigationPermissions
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import teecclesia.designsystem.generated.resources.Res
+import teecclesia.designsystem.generated.resources.admin
 import teecclesia.designsystem.generated.resources.attendance
+import teecclesia.designsystem.generated.resources.exams
+import teecclesia.designsystem.generated.resources.ic_calendar
 import teecclesia.designsystem.generated.resources.ic_document
 import teecclesia.designsystem.generated.resources.ic_folder
 import teecclesia.designsystem.generated.resources.ic_profile
+import teecclesia.designsystem.generated.resources.ic_school
+import teecclesia.designsystem.generated.resources.ic_user_settings
+import teecclesia.designsystem.generated.resources.my_attendance
 import teecclesia.designsystem.generated.resources.profile
 import teecclesia.designsystem.generated.resources.requests
 
@@ -44,8 +55,7 @@ import teecclesia.designsystem.generated.resources.requests
 fun BoxScope.AppBottomNavigationBar(
     showBottomNavigation: Boolean,
     activeRoute: NavKey?,
-    hasRequestsAccess: Boolean,
-    hasAttendanceAccess: Boolean,
+    permissions: NavigationPermissions,
     interactionListener: MainEntryInteractionListener
 ) {
     val animationSpec = tween<Float>(easing = EaseOut)
@@ -53,7 +63,7 @@ fun BoxScope.AppBottomNavigationBar(
 
     var lastSelectedIndex by rememberSaveable { mutableIntStateOf(0) }
 
-    val targetIndex = getSelectedNavigationIndex(activeRoute, hasRequestsAccess, hasAttendanceAccess)
+    val targetIndex = getSelectedNavigationIndex(activeRoute, permissions)
 
     val selectedIndex = if (targetIndex != -1) targetIndex else lastSelectedIndex
 
@@ -70,7 +80,7 @@ fun BoxScope.AppBottomNavigationBar(
         modifier = Modifier.align(Alignment.BottomCenter)
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
-            key(hasRequestsAccess, hasAttendanceAccess) {
+            key(permissions) {
                 BottomNavigationBar(
                     selectedItemIndex = selectedIndex,
                 ) {
@@ -83,7 +93,18 @@ fun BoxScope.AppBottomNavigationBar(
 //                        }
 //                    )
 
-                    if (hasAttendanceAccess) {
+                    if (permissions.isAdmin) {
+                        bottomNavigationItem(
+                            selectedIcon = painterResource(Res.drawable.ic_user_settings),
+                            notSelectedIcon = painterResource(Res.drawable.ic_user_settings),
+                            title = stringResource(Res.string.admin),
+                            entry = {
+                                interactionListener.resetToRoute(AdminControlRoute)
+                            }
+                        )
+                    }
+
+                    if (permissions.hasAttendanceAccess && !permissions.isAdmin) {
                         bottomNavigationItem(
                             selectedIcon = painterResource(Res.drawable.ic_document),
                             notSelectedIcon = painterResource(Res.drawable.ic_document),
@@ -94,13 +115,36 @@ fun BoxScope.AppBottomNavigationBar(
                         )
                     }
 
-                    if (hasRequestsAccess) {
+                    if (permissions.hasRequestsAccess) {
                         bottomNavigationItem(
                             selectedIcon = painterResource(Res.drawable.ic_folder),
                             notSelectedIcon = painterResource(Res.drawable.ic_folder),
                             title = stringResource(Res.string.requests),
                             entry = {
                                 interactionListener.resetToRoute(RegistrationRequestsRoute)
+                            }
+                        )
+                    }
+
+                    if (permissions.hasExamsAccess) {
+                        val targetRoute = if (permissions.isAdmin) AdminExamLevelsRoute else MyExamsRoute
+                        bottomNavigationItem(
+                            selectedIcon = painterResource(Res.drawable.ic_school),
+                            notSelectedIcon = painterResource(Res.drawable.ic_school),
+                            title = stringResource(Res.string.exams),
+                            entry = {
+                                interactionListener.resetToRoute(targetRoute)
+                            }
+                        )
+                    }
+
+                    if (!permissions.isAdmin) {
+                        bottomNavigationItem(
+                            selectedIcon = painterResource(Res.drawable.ic_calendar),
+                            notSelectedIcon = painterResource(Res.drawable.ic_calendar),
+                            title = stringResource(Res.string.my_attendance),
+                            entry = {
+                                interactionListener.resetToRoute(MyAttendanceRoute)
                             }
                         )
                     }
@@ -125,16 +169,31 @@ fun BoxScope.AppBottomNavigationBar(
     }
 }
 
-private fun getSelectedNavigationIndex(
+fun isBottomNavRootRoute(
     route: NavKey?,
-    hasRequestsAccess: Boolean,
-    hasAttendanceAccess: Boolean
-): Int {
+    permissions: NavigationPermissions
+): Boolean {
+    return getSelectedNavigationIndex(route, permissions) != -1
+}
+
+private fun getBottomNavRoutes(permissions: NavigationPermissions): List<NavKey> {
     val items = mutableListOf<NavKey>()
 //    items.add(HomeRoute)
-    if (hasAttendanceAccess) items.add(AttendanceServicesRoute)
-    if (hasRequestsAccess) items.add(RegistrationRequestsRoute)
+    if (permissions.isAdmin) items.add(AdminControlRoute)
+    if (permissions.hasAttendanceAccess && !permissions.isAdmin) items.add(AttendanceServicesRoute)
+    if (permissions.hasRequestsAccess) items.add(RegistrationRequestsRoute)
+    if (permissions.hasExamsAccess) {
+        if (permissions.isAdmin) items.add(AdminExamLevelsRoute) else items.add(MyExamsRoute)
+    }
+    if (!permissions.isAdmin) items.add(MyAttendanceRoute)
     items.add(ProfileRoute)
+    return items
+}
 
+private fun getSelectedNavigationIndex(
+    route: NavKey?,
+    permissions: NavigationPermissions
+): Int {
+    val items = getBottomNavRoutes(permissions)
     return items.indexOfFirst { it::class == route?.let { r -> r::class } }
 }

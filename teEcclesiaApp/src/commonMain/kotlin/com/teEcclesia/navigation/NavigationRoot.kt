@@ -16,6 +16,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.scene.DialogSceneStrategy
 import androidx.navigation3.ui.NavDisplay
 import com.teEcclesia.designsystem.theme.theme.Theme
+import com.teEcclesia.exams.api.ExamsFeatureApi
 import com.teEcclesia.home.api.HomeFeatureApi
 import com.teEcclesia.identity.api.IdentityFeatureApi
 import com.teEcclesia.notifications.api.NotificationsFeatureApi
@@ -27,6 +28,7 @@ fun NavigationRoot(
     identityFeatureApi: IdentityFeatureApi = koinInject(),
     homeFeatureApi: HomeFeatureApi = koinInject(),
     notificationsFeatureApi: NotificationsFeatureApi = koinInject(),
+    examsFeatureApi: ExamsFeatureApi = koinInject(),
 ) {
     NavDisplay(
         modifier = Modifier
@@ -53,7 +55,7 @@ fun NavigationRoot(
             fadeIn() togetherWith fadeOut()
         },
         entryProvider = remember {
-            identityFeatureApi() + homeFeatureApi() + notificationsFeatureApi()
+            identityFeatureApi() + homeFeatureApi() + notificationsFeatureApi() + examsFeatureApi()
         },
     )
 }

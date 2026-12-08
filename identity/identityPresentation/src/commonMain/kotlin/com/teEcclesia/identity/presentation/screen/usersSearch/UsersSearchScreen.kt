@@ -57,15 +57,19 @@ import com.teEcclesia.designsystem.modifier.clickableNoRipple
 import com.teEcclesia.designsystem.theme.theme.Theme
 import com.teEcclesia.designsystem.utils.pagination.PaginationTrigger
 import com.teEcclesia.identity.domain.model.ProfileResponse
+import com.teEcclesia.identity.api.UsersSearchRoute
 import com.teEcclesia.identity.presentation.screen.requests.toText
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 import teecclesia.designsystem.generated.resources.Res
 import teecclesia.designsystem.generated.resources.all_roles
 import teecclesia.designsystem.generated.resources.all_stages
 import teecclesia.designsystem.generated.resources.all_years
 import teecclesia.designsystem.generated.resources.close
+import teecclesia.designsystem.generated.resources.deacons_level_chip
+import teecclesia.designsystem.generated.resources.deacons_year_chip
 import teecclesia.designsystem.generated.resources.educational_stage
 import teecclesia.designsystem.generated.resources.educational_years
 import teecclesia.designsystem.generated.resources.filter_users
@@ -83,7 +87,8 @@ import teecclesia.designsystem.generated.resources.search_users_hint
 
 @Composable
 fun UsersSearchScreen(
-    viewModel: UsersSearchViewModel = koinViewModel()
+    route: UsersSearchRoute = UsersSearchRoute(),
+    viewModel: UsersSearchViewModel = koinViewModel { parametersOf(route) }
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -242,6 +247,18 @@ private fun ActiveFilterChipsRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
+        state.deaconsSchoolLevelName?.let { levelName ->
+            ActiveChip(
+                text = stringResource(Res.string.deacons_level_chip, levelName),
+                onClear = { listener.onClearDeaconsSchoolLevelFilter() }
+            )
+        }
+        state.deaconsSchoolYearName?.let { yearName ->
+            ActiveChip(
+                text = stringResource(Res.string.deacons_year_chip, yearName),
+                onClear = { listener.onClearDeaconsSchoolYearFilter() }
+            )
+        }
         state.selectedRole?.let { role ->
             ActiveChip(
                 text = stringResource(role.toText()),

@@ -35,13 +35,11 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import coil3.compose.AsyncImage
-import com.teEcclesia.designsystem.components.badge.Badge
-import com.teEcclesia.designsystem.components.badge.BadgedBox
+import com.teEcclesia.designsystem.components.badge.NotificationBellButton
 import com.teEcclesia.designsystem.components.button.AppButton
 import com.teEcclesia.designsystem.components.button.AppButtonType
 import com.teEcclesia.designsystem.components.button.AppSegmentedControl
 import com.teEcclesia.designsystem.components.icon.Icon
-import com.teEcclesia.designsystem.components.icon.IconButton
 import com.teEcclesia.designsystem.components.indicator.PullToRefresh
 import com.teEcclesia.designsystem.components.text.Text
 import com.teEcclesia.designsystem.theme.theme.Theme
@@ -58,20 +56,16 @@ import qrgenerator.qrkitpainter.rememberQrKitPainter
 import teecclesia.designsystem.generated.resources.Res
 import teecclesia.designsystem.generated.resources.add_new_user
 import teecclesia.designsystem.generated.resources.delete_account
-import teecclesia.designsystem.generated.resources.deletion_requests
 import teecclesia.designsystem.generated.resources.enable_notifications
-import teecclesia.designsystem.generated.resources.ic_bell
 import teecclesia.designsystem.generated.resources.ic_profile_image_placeholder
 import teecclesia.designsystem.generated.resources.logout
+import teecclesia.designsystem.generated.resources.my_attendance
 import teecclesia.designsystem.generated.resources.profile
 import teecclesia.designsystem.generated.resources.search_users
 import teecclesia.designsystem.generated.resources.select_language
 import teecclesia.designsystem.generated.resources.select_theme
 import teecclesia.designsystem.generated.resources.join_whatsapp_group
-import teecclesia.designsystem.generated.resources.academic_year
-import teecclesia.designsystem.generated.resources.edit
-import teecclesia.designsystem.generated.resources.edit_area_suggestions
-import teecclesia.designsystem.generated.resources.send_notification
+import teecclesia.designsystem.generated.resources.view_profile_details
 
 @Composable
 fun ProfileScreen(
@@ -90,18 +84,16 @@ fun ProfileScreen(
     ProfileContent(
         state = state,
         onClickNotifications = viewModel::onClickNotifications,
+        onClickViewProfileDetails = viewModel::onClickViewProfileDetails,
         onLanguageSelected = viewModel::onLanguageSelected,
         onThemeSelected = viewModel::onThemeSelected,
         onClickEditProfile = viewModel::onClickEditProfile,
         onClickSearchUsers = viewModel::onClickSearchUsers,
         onClickAddUser = viewModel::onClickAddUser,
+        onClickMyAttendance = viewModel::onClickMyAttendance,
         onClickLogout = viewModel::onClickLogout,
         onRefresh = viewModel::onRefresh,
         onClickEnableNotifications = viewModel::openNotificationSettings,
-        onClickEditAcademicYear = viewModel::onClickEditAcademicYear,
-        onClickSendNotification = viewModel::onClickSendNotification,
-        onClickEditSuggestions = viewModel::onClickEditSuggestions,
-        onClickDeletionRequests = viewModel::onClickDeletionRequests,
         onClickDeleteAccount = viewModel::onClickDeleteAccount,
         onDeleteAccountReasonChange = viewModel::onDeleteAccountReasonChange,
         onDeleteAccountPasswordChange = viewModel::onDeleteAccountPasswordChange,
@@ -115,18 +107,16 @@ fun ProfileScreen(
 private fun ProfileContent(
     state: ProfileScreenState,
     onClickNotifications: () -> Unit,
+    onClickViewProfileDetails: () -> Unit,
     onLanguageSelected: (language: AppLanguage) -> Unit,
     onThemeSelected: (theme: AppTheme) -> Unit,
     onClickEditProfile: () -> Unit,
     onClickSearchUsers: () -> Unit,
     onClickAddUser: () -> Unit,
+    onClickMyAttendance: () -> Unit,
     onClickLogout: () -> Unit,
     onRefresh: () -> Unit,
     onClickEnableNotifications: () -> Unit,
-    onClickEditAcademicYear: () -> Unit,
-    onClickSendNotification: () -> Unit,
-    onClickEditSuggestions: () -> Unit,
-    onClickDeletionRequests: () -> Unit,
     onClickDeleteAccount: () -> Unit,
     onDeleteAccountReasonChange: (String) -> Unit,
     onDeleteAccountPasswordChange: (String) -> Unit,
@@ -162,27 +152,10 @@ private fun ProfileContent(
                 color = Theme.colorScheme.onBackground
             )
 
-            IconButton(onClick = onClickNotifications) {
-                BadgedBox(
-                    badge = {
-                        if (state.unreadNotificationsCount > 0) {
-                            Badge {
-                                Text(
-                                    text = if (state.unreadNotificationsCount > 99) "99+" else state.unreadNotificationsCount.toString(),
-                                    style = Theme.typography.labelSmall,
-                                    color = Theme.colorScheme.onError
-                                )
-                            }
-                        }
-                    }
-                ) {
-                    Icon(
-                        painter = painterResource(Res.drawable.ic_bell),
-                        contentDescription = "Notifications",
-                        tint = Theme.colorScheme.onBackground
-                    )
-                }
-            }
+            NotificationBellButton(
+                unreadCount = state.unreadNotificationsCount,
+                onClick = onClickNotifications
+            )
         }
 
         Spacer(modifier = Modifier.height(24.dp))
@@ -245,6 +218,15 @@ private fun ProfileContent(
             modifier = Modifier.fillMaxWidth()
         )
 
+        Spacer(modifier = Modifier.height(16.dp))
+
+        AppButton(
+            type = AppButtonType.Secondary,
+            onClick = onClickViewProfileDetails,
+            modifier = Modifier.fillMaxWidth(),
+            text = stringResource(Res.string.view_profile_details)
+        )
+
         Spacer(modifier = Modifier.height(24.dp))
 
         Text(
@@ -277,43 +259,7 @@ private fun ProfileContent(
             modifier = Modifier.fillMaxWidth()
         )
 
-        if (state.userRole == UserRole.ADMIN) {
-            Spacer(modifier = Modifier.height(16.dp))
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                color = Theme.colorScheme.surfaceContainerHighest,
-                border = BorderStroke(1.dp, Theme.colorScheme.outlineVariant)
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column {
-                        Text(
-                            text = stringResource(Res.string.academic_year),
-                            style = Theme.typography.labelMedium,
-                            color = Theme.colorScheme.onSurfaceVariant
-                        )
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(
-                            text = state.currentAcademicYear.ifBlank { "—" },
-                            style = Theme.typography.titleMedium,
-                            color = Theme.colorScheme.onBackground
-                        )
-                    }
 
-                    AppButton(
-                        type = AppButtonType.Secondary,
-                        onClick = onClickEditAcademicYear,
-                        text = stringResource(Res.string.edit)
-                    )
-                }
-            }
-        }
 
 
 //        Spacer(modifier = Modifier.height(24.dp))
@@ -369,37 +315,14 @@ private fun ProfileContent(
         if (state.userRole == UserRole.ADMIN) {
             Spacer(modifier = Modifier.height(12.dp))
             AppButton(
-                type = AppButtonType.Primary,
-                onClick = onClickSendNotification,
+                type = AppButtonType.Secondary,
+                onClick = onClickMyAttendance,
                 modifier = Modifier.fillMaxWidth(),
-                text = stringResource(Res.string.send_notification)
+                text = stringResource(Res.string.my_attendance)
             )
         }
 
-        if (state.userRole == UserRole.ADMIN) {
-            Spacer(modifier = Modifier.height(12.dp))
-            AppButton(
-                type = AppButtonType.Primary,
-                onClick = onClickEditSuggestions,
-                modifier = Modifier.fillMaxWidth(),
-                text = stringResource(Res.string.edit_area_suggestions)
-            )
-        }
 
-        if (state.userRole == UserRole.ADMIN) {
-            Spacer(modifier = Modifier.height(12.dp))
-            val deletionRequestsText = if (state.deletionRequestsCount > 0) {
-                "${stringResource(Res.string.deletion_requests)} (${state.deletionRequestsCount})"
-            } else {
-                stringResource(Res.string.deletion_requests)
-            }
-            AppButton(
-                type = AppButtonType.Primary,
-                onClick = onClickDeletionRequests,
-                modifier = Modifier.fillMaxWidth(),
-                text = deletionRequestsText
-            )
-        }
 
         Spacer(modifier = Modifier.height(12.dp))
 
@@ -488,22 +411,19 @@ private fun ProfileContentPreview() = Theme {
             canAddUser = true,
             userRole = UserRole.ADMIN,
             whatsAppLink = "https://chat.whatsapp.com/EXAMPLE",
-            deletionRequestsCount = 2,
             unreadNotificationsCount = 5
         ),
         onClickNotifications = {},
+        onClickViewProfileDetails = {},
         onLanguageSelected = {},
         onThemeSelected = {},
         onClickEditProfile = {},
         onClickSearchUsers = {},
         onClickAddUser = {},
+        onClickMyAttendance = {},
         onClickLogout = {},
         onRefresh = {},
         onClickEnableNotifications = {},
-        onClickEditAcademicYear = {},
-        onClickSendNotification = {},
-        onClickEditSuggestions = {},
-        onClickDeletionRequests = {},
         onClickDeleteAccount = {},
         onDeleteAccountReasonChange = {},
         onDeleteAccountPasswordChange = {},

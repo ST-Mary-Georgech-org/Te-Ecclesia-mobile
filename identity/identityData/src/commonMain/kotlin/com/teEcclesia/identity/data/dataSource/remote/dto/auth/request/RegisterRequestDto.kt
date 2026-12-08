@@ -68,6 +68,8 @@ data class RegisterRequestDto(
     val khademProfile: KhademProfileRequestDto? = null,
     @SerialName("kahenProfile")
     val kahenProfile: KahenProfileRequestDto? = null,
+    @SerialName("deaconsSchoolRecord")
+    val deaconsSchoolRecord: DeaconsSchoolRecordRequestDto? = null,
     @SerialName("deviceToken")
     val deviceToken: String? = null
 )
@@ -103,5 +105,6 @@ fun RegisterRequest.toDto(deviceToken: String? = null) = RegisterRequestDto(
     parentProfile = parentProfile?.toDto(),
     khademProfile = khademProfile?.toDto(),
     kahenProfile = kahenProfile?.toDto(),
+    deaconsSchoolRecord = deaconsSchoolRecord?.toDto(),
     deviceToken = deviceToken
 )

@@ -34,24 +34,9 @@ android {
 
         val baseUrl = localProperties.getProperty("BASE_URL", "")
         buildConfigField("String", "BASE_URL", "\"${baseUrl}\"")
+        buildConfigField("Boolean", "IS_KIDS_VERSION", "false")
+        buildConfigField("Boolean", "IS_CAMERA_ENABLED", "true")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-    }
-
-    flavorDimensions += listOf("ageGroup")
-
-    productFlavors {
-        create("full") {
-            dimension = "ageGroup"
-            applicationId = "com.teEcclesia"
-            buildConfigField("Boolean", "IS_KIDS_VERSION", "false")
-            buildConfigField("Boolean", "IS_CAMERA_ENABLED", "true")
-        }
-        create("kids") {
-            dimension = "ageGroup"
-            applicationId = "com.teEcclesia.kids"
-            buildConfigField("Boolean", "IS_KIDS_VERSION", "true")
-            buildConfigField("Boolean", "IS_CAMERA_ENABLED", "false")
-        }
     }
 
     signingConfigs {
@@ -118,26 +103,7 @@ kotlin {
 }
 
 dependencies {
-    implementation(projects.teEcclesiaApp)
-    implementation(projects.designSystem)
-    implementation(projects.identity.identityDomain)
-    implementation(libs.androidx.activity.compose)
-    implementation(libs.androidx.core.splashscreen)
-    implementation(libs.compose.ui.tooling.preview)
-    debugImplementation(libs.compose.ui.tooling)
-
-    // Compose UI Testing
-    androidTestImplementation("androidx.compose.ui:ui-test-junit4:1.6.0")
-    debugImplementation("androidx.compose.ui:ui-test-manifest:1.6.0")
-
-    implementation(libs.filekit.compose)
-
-    implementation(libs.koin.android)
-    implementation(libs.koin.core)
-    implementation(libs.mmkv)
-    implementation(libs.kmpnotifier)
-    implementation(libs.firebase.analytics)
-    implementation(libs.firebase.crashlytics)
+    implementation(projects.androidShared)
 }
 
 fun Project.loadProperty(

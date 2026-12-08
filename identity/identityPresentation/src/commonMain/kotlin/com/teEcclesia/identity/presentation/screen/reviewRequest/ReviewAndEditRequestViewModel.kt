@@ -5,6 +5,7 @@ import com.teEcclesia.designsystem.utils.UiText
 import com.teEcclesia.designsystem.utils.compressImage
 import com.teEcclesia.designsystem.utils.getLocalizedErrorMessage
 import com.teEcclesia.identity.api.AttendanceHistoryRoute
+import com.teEcclesia.identity.api.ViewProfileDetailsRoute
 import com.teEcclesia.identity.domain.model.ApproveUserRequest
 import com.teEcclesia.identity.domain.model.DeaconsSchoolRecordRequest
 import com.teEcclesia.identity.domain.model.DeaconsSchoolStatus
@@ -18,6 +19,7 @@ import com.teEcclesia.identity.domain.service.AuthorizationService
 import com.teEcclesia.identity.presentation.shared.model.FamilyScanTarget
 import com.teEcclesia.identity.presentation.screen.register.UploadTarget
 import com.teEcclesia.identity.presentation.screen.register.components.FilePickOption
+import com.teEcclesia.identity.presentation.screen.requests.RegistrationRequestsViewModel.Companion.HANDLED_USER_ID
 import com.teEcclesia.identity.presentation.util.generateScannedFileName
 import com.teEcclesia.identity.presentation.util.toPagedData
 import com.teEcclesia.identity.presentation.util.toUiText
@@ -71,6 +73,7 @@ import kotlinx.coroutines.Job
 import teecclesia.designsystem.generated.resources.invalid_phone_format
 import teecclesia.designsystem.generated.resources.invalid_year_format
 import teecclesia.designsystem.generated.resources.user_created_successfully
+import com.teEcclesia.shared.domain.utils.removeEgyptCountryCode
 
 class ReviewAndEditRequestViewModel(
     private val userId: String? = null,
@@ -159,6 +162,58 @@ class ReviewAndEditRequestViewModel(
         },
         onError = { _ ->
             updateState { it.copy(isRankLoadFailed = true) }
+        }
+    )
+
+    private val deaconsLevelsPaginator = createPaginator(
+        loadPage = { page ->
+            lookupRepository.getDeaconsSchoolLevels(
+                query = state.value.deaconsLevelsSearchQuery,
+                pageQuery = PageQuery(page = page, size = 20)
+            ).toPagedData()
+        },
+        onSuccess = { items ->
+            updateState { current ->
+                current.copy(
+                    deaconsSchoolLevels = current.deaconsSchoolLevels + items.data,
+                    isDeaconsLevelsLoadFailed = false
+                )
+            }
+        },
+        onLoadUpdated = { loading ->
+            updateState { it.copy(isDeaconsLevelsLoading = loading) }
+        },
+        onReset = {
+            updateState { it.copy(deaconsSchoolLevels = emptyList(), isDeaconsLevelsLoadFailed = false) }
+        },
+        onError = { _ ->
+            updateState { it.copy(isDeaconsLevelsLoadFailed = true) }
+        }
+    )
+
+    private val deaconsYearsPaginator = createPaginator(
+        loadPage = { page ->
+            lookupRepository.getDeaconsSchoolYears(
+                query = state.value.deaconsYearsSearchQuery,
+                pageQuery = PageQuery(page = page, size = 20)
+            ).toPagedData()
+        },
+        onSuccess = { items ->
+            updateState { current ->
+                current.copy(
+                    deaconsSchoolYears = current.deaconsSchoolYears + items.data,
+                    isDeaconsYearsLoadFailed = false
+                )
+            }
+        },
+        onLoadUpdated = { loading ->
+            updateState { it.copy(isDeaconsYearsLoading = loading) }
+        },
+        onReset = {
+            updateState { it.copy(deaconsSchoolYears = emptyList(), isDeaconsYearsLoadFailed = false) }
+        },
+        onError = { _ ->
+            updateState { it.copy(isDeaconsYearsLoadFailed = true) }
         }
     )
 
@@ -284,15 +339,15 @@ class ReviewAndEditRequestViewModel(
         tryToCall(
             block = { profileRepository.getUserProfile(uid) },
             onSuccess = { profile ->
-                val preloadedFatherPhone = profile.makhdoomProfile?.fatherPhone?.let { if (it.startsWith("+201")) it.removePrefix("+2") else it } ?: ""
-                val preloadedFatherWhatsapp = profile.makhdoomProfile?.fatherWhatsapp?.let { if (it.startsWith("+201")) it.removePrefix("+2") else it } ?: ""
+                val preloadedFatherPhone = profile.makhdoomProfile?.fatherPhone?.removeEgyptCountryCode() ?: ""
+                val preloadedFatherWhatsapp = profile.makhdoomProfile?.fatherWhatsapp?.removeEgyptCountryCode() ?: ""
                 val isFatherSame = preloadedFatherWhatsapp.isBlank() || preloadedFatherWhatsapp == preloadedFatherPhone
 
-                val preloadedMotherPhone = profile.makhdoomProfile?.motherPhone?.let { if (it.startsWith("+201")) it.removePrefix("+2") else it } ?: ""
-                val preloadedMotherWhatsapp = profile.makhdoomProfile?.motherWhatsapp?.let { if (it.startsWith("+201")) it.removePrefix("+2") else it } ?: ""
+                val preloadedMotherPhone = profile.makhdoomProfile?.motherPhone?.removeEgyptCountryCode() ?: ""
+                val preloadedMotherWhatsapp = profile.makhdoomProfile?.motherWhatsapp?.removeEgyptCountryCode() ?: ""
                 val isMotherSame = preloadedMotherWhatsapp.isBlank() || preloadedMotherWhatsapp == preloadedMotherPhone
-                val cleanedExternalPriestPhone = if (profile.externalConfessionPhone.startsWith("+201")) profile.externalConfessionPhone.removePrefix("+2") else profile.externalConfessionPhone
-                val cleanedPhone = if (profile.phone.startsWith("+201")) profile.phone.removePrefix("+2") else profile.phone
+                val cleanedExternalPriestPhone = profile.externalConfessionPhone.removeEgyptCountryCode()
+                val cleanedPhone = profile.phone.removeEgyptCountryCode()
                 val isMale = if (profile.gender == Gender.FEMALE) false else isMaleFromEgyptianNationalId(profile.nationalId) ?: (profile.gender == Gender.MALE)
 
                 updateState {
@@ -374,7 +429,10 @@ class ReviewAndEditRequestViewModel(
                         deaconSchoolPaidAmount = profile.deaconsSchoolRecord?.paidAmount?.let { amt ->
                             if (amt == amt.toLong().toDouble()) amt.toLong().toString() else amt.toString()
                         } ?: "",
-                        deaconSchoolStatus = profile.deaconsSchoolRecord?.status ?: DeaconsSchoolStatus.PENDING
+                        deaconSchoolStatus = profile.deaconsSchoolRecord?.status ?: DeaconsSchoolStatus.PENDING,
+                        selectedDeaconsSchoolLevel = profile.deaconsSchoolLevel,
+                        selectedDeaconsSchoolYear = profile.deaconsSchoolYear,
+                        deaconsYearsCounter = profile.deaconsYearsCounter ?: 0
                     ).let { state -> updateDerivedProperties(state) }
                 }
                 val ordinationUrl = if (isMale != false) profile.ordinationProfile?.certificateImageUrl else null
@@ -677,6 +735,18 @@ class ReviewAndEditRequestViewModel(
         navigate(AttendanceHistoryRoute(userId = state.value.userId, userName = name))
     }
 
+    override fun onClickChild(child: UserSummary) {
+        if (child.id.isNotBlank()) {
+            navigate(ViewProfileDetailsRoute(userId = child.id))
+        }
+    }
+
+    override fun onClickPartner(partner: UserSummary) {
+        if (partner.id.isNotBlank()) {
+            navigate(ViewProfileDetailsRoute(userId = partner.id))
+        }
+    }
+
 
     override fun onNextStep() {
         if (state.value.currentStep == 1 && !validateStep1()) return
@@ -709,6 +779,7 @@ class ReviewAndEditRequestViewModel(
     }
     
     override fun onApproveRequest() {
+        if (state.value.isSubmitting) return
         val isStep1Valid = validateStep1()
         val isStep2Valid = validateStep2()
         if (!isStep1Valid || !isStep2Valid) {
@@ -737,9 +808,14 @@ class ReviewAndEditRequestViewModel(
                                 status = s.deaconSchoolStatus
                             )
                         } else null,
+                        deaconsSchoolLevelId = if (s.selectedRole == UserRole.MAKHDOOM && s.isAdmin && s.isEnrolledInDeaconSchool) s.selectedDeaconsSchoolLevel?.id else null,
+                        deaconsSchoolYearId = if (s.selectedRole == UserRole.MAKHDOOM && s.isAdmin && s.isEnrolledInDeaconSchool) s.selectedDeaconsSchoolYear?.id else null,
+                        deaconsYearsCounter = if (s.selectedRole == UserRole.MAKHDOOM && s.isAdmin && s.isEnrolledInDeaconSchool) s.deaconsYearsCounter else null,
                         deleteImage = s.imageBytes == null && s.imageUrl.isNullOrBlank(),
                         deleteIdentityDocument = s.identityCertificateBytes == null && s.identityCertificateFileName.isNullOrBlank(),
-                        deleteOrdinationCertificate = if (s.isMale == false) true else (s.ordinationCertificateBytes == null && s.ordinationCertificateFileName.isNullOrBlank())
+                        deleteOrdinationCertificate = if (s.isMale == false) true else (s.ordinationCertificateBytes == null && s.ordinationCertificateFileName.isNullOrBlank()),
+                        deleteDeaconsSchoolLevel = s.selectedRole == UserRole.MAKHDOOM && s.isAdmin && s.selectedDeaconsSchoolLevel == null,
+                        deleteDeaconsSchoolYear = s.selectedRole == UserRole.MAKHDOOM && s.isAdmin && s.selectedDeaconsSchoolYear == null
                     )
                     
                     if (isFromSearch) {
@@ -762,7 +838,7 @@ class ReviewAndEditRequestViewModel(
                 },
                 onSuccess = {
                     updateState { it.copy(isSubmitting = false) }
-                    popBackStack("handledUserId" to userId)
+                    popBackStack(HANDLED_USER_ID to userId)
                 },
                 onError = { throwable ->
                     updateState { it.copy(isSubmitting = false) }
@@ -789,7 +865,7 @@ class ReviewAndEditRequestViewModel(
                         message = UiText.StringRes(Res.string.user_created_successfully),
                         isSuccess = true
                     )
-                    popBackStack("handledUserId" to userId.orEmpty())
+                    popBackStack(HANDLED_USER_ID to userId.orEmpty())
                 },
                 onError = { throwable ->
                     updateState { it.copy(isSubmitting = false) }
@@ -814,7 +890,7 @@ class ReviewAndEditRequestViewModel(
             block = { profileRepository.rejectUser(uid, reason.trim()) },
             onSuccess = {
                 updateState { it.copy(isSubmitting = false) }
-                popBackStack("handledUserId" to uid)
+                popBackStack(HANDLED_USER_ID to uid)
             },
             onError = { throwable ->
                 updateState { it.copy(isSubmitting = false) }
@@ -1678,5 +1754,75 @@ class ReviewAndEditRequestViewModel(
     override fun onToggleDeaconSchoolStatusSheet(visible: Boolean) {
         if (!state.value.isAdmin && visible) return
         updateState { it.copy(isDeaconSchoolStatusSheetVisible = visible) }
+    }
+
+    override fun onSelectDeaconsSchoolLevel(level: LookupResponse) {
+        updateState { it.copy(selectedDeaconsSchoolLevel = level) }
+    }
+
+    override fun onClearDeaconsSchoolLevel() {
+        if (!state.value.isAdmin) return
+        updateState { it.copy(selectedDeaconsSchoolLevel = null) }
+    }
+
+    override fun onToggleDeaconsSchoolLevelSheet(visible: Boolean) {
+        if (!state.value.isAdmin && visible) return
+        updateState { it.copy(isDeaconsLevelSheetVisible = visible) }
+        if (visible && state.value.deaconsSchoolLevels.isEmpty()) {
+            deaconsLevelsPaginator.loadNextItems()
+        }
+    }
+
+    override fun onDeaconsLevelsSearchQueryChanged(query: String) {
+        updateState { it.copy(deaconsLevelsSearchQuery = query) }
+        deaconsLevelsPaginator.reset()
+    }
+
+    override fun onLoadNextDeaconsLevels() {
+        deaconsLevelsPaginator.loadNextItems()
+    }
+
+    override fun onRetryLoadDeaconsLevels() {
+        deaconsLevelsPaginator.reset()
+    }
+
+    override fun onSelectDeaconsSchoolYear(year: LookupResponse) {
+        updateState { it.copy(selectedDeaconsSchoolYear = year) }
+    }
+
+    override fun onClearDeaconsSchoolYear() {
+        if (!state.value.isAdmin) return
+        updateState { it.copy(selectedDeaconsSchoolYear = null) }
+    }
+
+    override fun onToggleDeaconsSchoolYearSheet(visible: Boolean) {
+        if (!state.value.isAdmin && visible) return
+        updateState { it.copy(isDeaconsYearSheetVisible = visible) }
+        if (visible && state.value.deaconsSchoolYears.isEmpty()) {
+            deaconsYearsPaginator.loadNextItems()
+        }
+    }
+
+    override fun onDeaconsYearsSearchQueryChanged(query: String) {
+        updateState { it.copy(deaconsYearsSearchQuery = query) }
+        deaconsYearsPaginator.reset()
+    }
+
+    override fun onLoadNextDeaconsYears() {
+        deaconsYearsPaginator.loadNextItems()
+    }
+
+    override fun onRetryLoadDeaconsYears() {
+        deaconsYearsPaginator.reset()
+    }
+
+    override fun onIncrementDeaconsYearsCounter() {
+        if (!state.value.isAdmin) return
+        updateState { it.copy(deaconsYearsCounter = it.deaconsYearsCounter + 1) }
+    }
+
+    override fun onDecrementDeaconsYearsCounter() {
+        if (!state.value.isAdmin) return
+        updateState { it.copy(deaconsYearsCounter = (it.deaconsYearsCounter - 1).coerceAtLeast(0)) }
     }
 }

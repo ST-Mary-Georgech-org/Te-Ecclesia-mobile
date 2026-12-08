@@ -20,6 +20,7 @@ import com.teEcclesia.identity.domain.model.ShamamsaStudyStatus
 import com.teEcclesia.shared.domain.model.UserRole
 import com.teEcclesia.shared.domain.model.SafeByteArray
 import com.teEcclesia.shared.domain.model.toSafeByteArray
+import com.teEcclesia.shared.domain.utils.removeEgyptCountryCode
 import com.teEcclesia.identity.domain.model.UserStatus
 import com.teEcclesia.identity.domain.model.UserSummary
 import com.teEcclesia.identity.domain.repository.AuthenticationRepository
@@ -205,7 +206,7 @@ class RegisterViewModel(
                         UserRole.PARENT,
                         UserRole.KAHEN
                     )
-                    val isChildUnder13 = if (profile.nationalId.length == 14) isUnderAgeFromEgyptianNationalId(profile.nationalId, 13) else false
+                    val isChildUnder13 = profile.nationalId.length == 14 && isUnderAgeFromEgyptianNationalId(profile.nationalId, 13)
                     val targetStep = if (isEditMode) 4 else when {
                         profile.isPhoneVerified -> 5
                         profile.role == UserRole.KHADEM && profile.khademProfile != null -> 5
@@ -216,18 +217,18 @@ class RegisterViewModel(
                         profile.firstName.isNotBlank() && profile.lastName.isNotBlank() -> 2
                         else -> 1
                     }
-                    val cleanedPhone = if (profile.phone.startsWith("+201")) profile.phone.removePrefix("+2") else profile.phone
+                    val cleanedPhone = profile.phone.removeEgyptCountryCode()
                     val cleanedHomePhone = profile.homePhone.removePrefix("02")
-                    val cleanedExternalPriestPhone = if (profile.externalConfessionPhone.startsWith("+201")) profile.externalConfessionPhone.removePrefix("+2") else profile.externalConfessionPhone
+                    val cleanedExternalPriestPhone = profile.externalConfessionPhone.removeEgyptCountryCode()
                     val makhdoom = profile.makhdoomProfile
                     val ordination = profile.ordinationProfile
                     val khadem = profile.khademProfile
-                    val preloadedFatherPhone = makhdoom?.fatherPhone?.let { if (it.startsWith("+201")) it.removePrefix("+2") else it } ?: ""
-                    val preloadedFatherWhatsapp = makhdoom?.fatherWhatsapp?.let { if (it.startsWith("+201")) it.removePrefix("+2") else it } ?: ""
+                    val preloadedFatherPhone = makhdoom?.fatherPhone?.removeEgyptCountryCode() ?: ""
+                    val preloadedFatherWhatsapp = makhdoom?.fatherWhatsapp?.removeEgyptCountryCode() ?: ""
                     val isFatherSame = preloadedFatherWhatsapp.isBlank() || preloadedFatherWhatsapp == preloadedFatherPhone
 
-                    val preloadedMotherPhone = makhdoom?.motherPhone?.let { if (it.startsWith("+201")) it.removePrefix("+2") else it } ?: ""
-                    val preloadedMotherWhatsapp = makhdoom?.motherWhatsapp?.let { if (it.startsWith("+201")) it.removePrefix("+2") else it } ?: ""
+                    val preloadedMotherPhone = makhdoom?.motherPhone?.removeEgyptCountryCode() ?: ""
+                    val preloadedMotherWhatsapp = makhdoom?.motherWhatsapp?.removeEgyptCountryCode() ?: ""
                     val isMotherSame = preloadedMotherWhatsapp.isBlank() || preloadedMotherWhatsapp == preloadedMotherPhone
                     updateState {
                         copy(
@@ -483,6 +484,7 @@ class RegisterViewModel(
                 lastNameError = lastNameError,
                 displayNameError = displayNameError,
                 nationalIdError = nationalIdError,
+                isNationalIdAgeMismatch = flavorAgeError != null,
                 parentConsentError = parentConsentErr,
                 identityCertificateError = identityCertificateError,
                 isMale = isMale,
@@ -585,6 +587,7 @@ class RegisterViewModel(
                 copy(
                     nationalId = value,
                     nationalIdError = error,
+                    isNationalIdAgeMismatch = flavorAgeError != null,
                     isMale = isMale,
                     isUnder13 = isUnder13,
                     isParentConsentAgreed = newConsentAgreed,

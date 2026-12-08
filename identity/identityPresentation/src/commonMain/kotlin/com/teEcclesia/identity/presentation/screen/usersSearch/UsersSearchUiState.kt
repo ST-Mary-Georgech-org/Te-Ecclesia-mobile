@@ -22,10 +22,14 @@ data class UsersSearchUiState(
     val isStageFilterLocked: Boolean = false,
     val isYearFilterLocked: Boolean = false,
     val hasMorePages: Boolean = true,
-    val totalUsersCount: Long = 0L
+    val totalUsersCount: Long = 0L,
+    val deaconsSchoolLevelId: Long? = null,
+    val deaconsSchoolLevelName: String? = null,
+    val deaconsSchoolYearId: Long? = null,
+    val deaconsSchoolYearName: String? = null
 ) {
     val hasActiveFilters: Boolean
-        get() = selectedRole != null || selectedStage != null || selectedYear != null
+        get() = selectedRole != null || selectedStage != null || selectedYear != null || deaconsSchoolLevelId != null || deaconsSchoolYearId != null
 }
 
 val ProfileResponse.educationalStageName: String?

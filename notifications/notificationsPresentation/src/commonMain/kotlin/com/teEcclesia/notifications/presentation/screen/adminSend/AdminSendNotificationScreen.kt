@@ -45,6 +45,9 @@ import coil3.compose.AsyncImage
 import com.teEcclesia.designsystem.components.button.AppButton
 import com.teEcclesia.designsystem.components.button.AppButtonType
 import com.teEcclesia.designsystem.components.button.AppSegmentedControl
+import com.teEcclesia.designsystem.components.dialog.DatePicker
+import com.teEcclesia.designsystem.components.dialog.TimePickerDialog
+import com.teEcclesia.designsystem.components.header.ScreenHeader
 import com.teEcclesia.designsystem.components.icon.Icon
 import com.teEcclesia.designsystem.components.icon.IconButton
 import com.teEcclesia.designsystem.components.menu.DropdownMenu
@@ -57,14 +60,22 @@ import com.teEcclesia.designsystem.theme.theme.Theme
 import com.teEcclesia.designsystem.utils.asString
 import com.teEcclesia.identity.domain.model.attendance.AttendeeUserPreview
 import com.teEcclesia.lookups.domain.model.LookupResponse
+import com.teEcclesia.notifications.domain.model.NotificationRecurrenceType
+import com.teEcclesia.notifications.presentation.screen.adminSend.components.DaysOfMonthPickerSheet
+import com.teEcclesia.notifications.presentation.screen.adminSend.components.ScheduleConfigurationSection
 import com.teEcclesia.shared.domain.model.UserRole
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 import teecclesia.designsystem.generated.resources.Res
+import teecclesia.designsystem.generated.resources.create_scheduled_notification
 import teecclesia.designsystem.generated.resources.custom_payload
-import teecclesia.designsystem.generated.resources.ic_arrow_back
 import teecclesia.designsystem.generated.resources.ic_chevron_down
+import teecclesia.designsystem.generated.resources.ic_clock
 import teecclesia.designsystem.generated.resources.ic_close
 import teecclesia.designsystem.generated.resources.ic_plus
 import teecclesia.designsystem.generated.resources.ic_profile_image_placeholder
@@ -75,15 +86,22 @@ import teecclesia.designsystem.generated.resources.notification_sent_successfull
 import teecclesia.designsystem.generated.resources.notification_title
 import teecclesia.designsystem.generated.resources.payload_key
 import teecclesia.designsystem.generated.resources.payload_value
+import teecclesia.designsystem.generated.resources.scheduled_notification_saved_successfully
+import teecclesia.designsystem.generated.resources.scheduled_notifications_title
 import teecclesia.designsystem.generated.resources.search_users_hint
 import teecclesia.designsystem.generated.resources.select_role
 import teecclesia.designsystem.generated.resources.send
 import teecclesia.designsystem.generated.resources.send_notification
 import teecclesia.designsystem.generated.resources.target_recipients
+import teecclesia.designsystem.generated.resources.update_scheduled_notification
 
 @Composable
 fun AdminSendNotificationScreen(
-    viewModel: AdminSendNotificationViewModel = koinViewModel()
+    scheduledNotificationId: Long? = null,
+    viewModel: AdminSendNotificationViewModel = koinViewModel(
+        key = "admin_send_${scheduledNotificationId ?: "new"}",
+        parameters = { parametersOf(scheduledNotificationId) }
+    )
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -109,26 +127,29 @@ private fun AdminSendNotificationContent(
             .navigationBarsPadding()
             .imePadding()
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IconButton(onClick = listener::onClickBack) {
-                Icon(
-                    painter = painterResource(Res.drawable.ic_arrow_back),
-                    contentDescription = null,
-                    tint = Theme.colorScheme.onBackground
-                )
+        ScreenHeader(
+            title = stringResource(
+                if (state.editingScheduledId != null) {
+                    Res.string.scheduled_notifications_title
+                } else {
+                    Res.string.send_notification
+                }
+            ),
+            onClickBack = listener::onClickBack,
+            trailingContent = if (state.editingScheduledId == null) {
+                {
+                    IconButton(onClick = listener::onClickManageScheduled) {
+                        Icon(
+                            painter = painterResource(Res.drawable.ic_clock),
+                            contentDescription = null,
+                            tint = Theme.colorScheme.primary
+                        )
+                    }
+                }
+            } else {
+                null
             }
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                text = stringResource(Res.string.send_notification),
-                style = Theme.typography.headlineSmall,
-                color = Theme.colorScheme.onBackground
-            )
-        }
+        )
 
         HorizontalDivider(color = Theme.colorScheme.outlineVariant)
 
@@ -138,6 +159,13 @@ private fun AdminSendNotificationContent(
             exit = fadeOut() + shrinkVertically()
         ) {
             SuccessBanner(
+                message = stringResource(
+                    if (state.sendMode == NotificationSendMode.SCHEDULED) {
+                        Res.string.scheduled_notification_saved_successfully
+                    } else {
+                        Res.string.notification_sent_successfully
+                    }
+                ),
                 onDismiss = listener::onDismissSuccessBanner,
                 modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp)
             )
@@ -148,83 +176,158 @@ private fun AdminSendNotificationContent(
                 .weight(1f)
                 .fillMaxWidth()
                 .verticalScroll(scrollState)
-                .padding(horizontal = 20.dp, vertical = 16.dp),
+                .padding(vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(
-                    text = stringResource(Res.string.target_recipients),
-                    style = Theme.typography.titleMedium,
-                    color = Theme.colorScheme.onBackground
+            if (state.editingScheduledId == null) {
+                AppSegmentedControl(
+                    options = listOf(NotificationSendMode.IMMEDIATE, NotificationSendMode.SCHEDULED),
+                    selectedOption = state.sendMode,
+                    onOptionSelected = listener::onSendModeSelected,
+                    getName = { toDisplayTitle() },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp)
+                )
+            }
+
+            if (state.sendMode == NotificationSendMode.SCHEDULED) {
+                ScheduleConfigurationSection(
+                    state = state,
+                    onScheduleNameChanged = listener::onScheduleNameChanged,
+                    onRecurrenceTypeSelected = listener::onRecurrenceTypeSelected,
+                    onIntervalChanged = listener::onIntervalChanged,
+                    onClickSendTime = listener::onClickSendTime,
+                    onToggleDayOfWeek = listener::onToggleDayOfWeek,
+                    onClickSelectDaysOfMonth = listener::onClickSelectDaysOfMonth,
+                    onClickStartDate = listener::onClickStartDate,
+                    onClearStartDate = listener::onClearStartDate,
+                    onClickEndDate = listener::onClickEndDate,
+                    onClearEndDate = listener::onClearEndDate,
+                    onToggleScheduleActive = listener::onToggleScheduleActive
                 )
 
-                AppSegmentedControl(
-                    options = listOf(RecipientTargetMode.SPECIFIC_USERS, RecipientTargetMode.TARGET_GROUP),
-                    selectedOption = state.targetMode,
-                    onOptionSelected = listener::onTargetModeSelected,
-                    getName = { toDisplayTitle() },
+                HorizontalDivider(
+                    color = Theme.colorScheme.outlineVariant,
+                    modifier = Modifier.padding(horizontal = 20.dp)
+                )
+            }
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(20.dp)
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        text = stringResource(Res.string.target_recipients),
+                        style = Theme.typography.titleMedium,
+                        color = Theme.colorScheme.onBackground
+                    )
+
+                    AppSegmentedControl(
+                        options = listOf(RecipientTargetMode.SPECIFIC_USERS, RecipientTargetMode.TARGET_GROUP),
+                        selectedOption = state.targetMode,
+                        onOptionSelected = listener::onTargetModeSelected,
+                        getName = { toDisplayTitle() },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+
+                if (state.targetMode == RecipientTargetMode.SPECIFIC_USERS) {
+                    SpecificUsersSelector(
+                        state = state,
+                        listener = listener
+                    )
+                } else {
+                    TargetGroupSelector(
+                        state = state,
+                        listener = listener
+                    )
+                }
+
+                HorizontalDivider(color = Theme.colorScheme.outlineVariant)
+
+                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    CustomTextField(
+                        value = state.title,
+                        onValueChange = listener::onTitleChanged,
+                        labelText = stringResource(Res.string.notification_title),
+                        errorText = state.titleError?.asString(),
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        allowEmojis = true
+                    )
+
+                    CustomTextField(
+                        value = state.body,
+                        onValueChange = listener::onBodyChanged,
+                        labelText = stringResource(Res.string.notification_body),
+                        errorText = state.bodyError?.asString(),
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = false,
+                        minLines = 3,
+                        maxLines = 6,
+                        allowEmojis = true
+                    )
+                }
+
+                HorizontalDivider(color = Theme.colorScheme.outlineVariant)
+
+                PayloadSection(
+                    state = state,
+                    listener = listener
+                )
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                AppButton(
+                    type = AppButtonType.Primary,
+                    onClick = listener::onClickSend,
+                    text = stringResource(
+                        when {
+                            state.editingScheduledId != null -> Res.string.update_scheduled_notification
+                            state.sendMode == NotificationSendMode.SCHEDULED -> Res.string.create_scheduled_notification
+                            else -> Res.string.send
+                        }
+                    ),
+                    state = state.actionButtonState,
                     modifier = Modifier.fillMaxWidth()
                 )
+
+                Spacer(modifier = Modifier.height(24.dp))
             }
-
-            if (state.targetMode == RecipientTargetMode.SPECIFIC_USERS) {
-                SpecificUsersSelector(
-                    state = state,
-                    listener = listener
-                )
-            } else {
-                TargetGroupSelector(
-                    state = state,
-                    listener = listener
-                )
-            }
-
-            HorizontalDivider(color = Theme.colorScheme.outlineVariant)
-
-            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                CustomTextField(
-                    value = state.title,
-                    onValueChange = listener::onTitleChanged,
-                    labelText = stringResource(Res.string.notification_title),
-                    errorText = state.titleError?.asString(),
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                    allowEmojis = true
-                )
-
-                CustomTextField(
-                    value = state.body,
-                    onValueChange = listener::onBodyChanged,
-                    labelText = stringResource(Res.string.notification_body),
-                    errorText = state.bodyError?.asString(),
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = false,
-                    minLines = 3,
-                    maxLines = 6,
-                    allowEmojis = true
-                )
-            }
-
-            HorizontalDivider(color = Theme.colorScheme.outlineVariant)
-
-            PayloadSection(
-                state = state,
-                listener = listener
-            )
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            AppButton(
-                type = AppButtonType.Primary,
-                onClick = listener::onClickSend,
-                text = stringResource(Res.string.send),
-                state = state.actionButtonState,
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            Spacer(modifier = Modifier.height(24.dp))
         }
     }
+
+    DaysOfMonthPickerSheet(
+        isVisible = state.isDaysOfMonthSheetVisible,
+        selectedDays = state.selectedDaysOfMonth,
+        onToggleDay = listener::onToggleDayOfMonth,
+        onDismiss = listener::onDismissDaysOfMonthSheet
+    )
+
+    TimePickerDialog(
+        showDialog = state.isSendTimePickerVisible,
+        initialTime = state.sendTime,
+        onTimeSelected = listener::onSendTimeSelected,
+        onDismiss = listener::onDismissSendTimePicker
+    )
+
+    DatePicker(
+        showDialog = state.isStartDatePickerVisible,
+        selectedDate = state.startDate,
+        onDateSelected = listener::onStartDateSelected,
+        onDismiss = listener::onDismissStartDatePicker
+    )
+
+    DatePicker(
+        showDialog = state.isEndDatePickerVisible,
+        selectedDate = state.endDate,
+        onDateSelected = listener::onEndDateSelected,
+        onDismiss = listener::onDismissEndDatePicker
+    )
 }
 
 @Composable
@@ -592,6 +695,7 @@ private fun PayloadSection(
 
 @Composable
 private fun SuccessBanner(
+    message: String,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -616,7 +720,7 @@ private fun SuccessBanner(
             tint = Color.Unspecified
         )
         Text(
-            text = stringResource(Res.string.notification_sent_successfully),
+            text = message,
             style = Theme.typography.bodyMedium,
             color = Theme.colorScheme.onSurface,
             modifier = Modifier.weight(1f)
@@ -642,6 +746,27 @@ private fun AdminSendNotificationContentPreview() = Theme {
         state = AdminSendNotificationUiState(isSuccessBannerVisible = true),
         listener = object : AdminSendNotificationInteractionListener {
             override fun onClickBack() {}
+            override fun onClickManageScheduled() {}
+            override fun onSendModeSelected(mode: NotificationSendMode) {}
+            override fun onScheduleNameChanged(name: String) {}
+            override fun onRecurrenceTypeSelected(type: NotificationRecurrenceType) {}
+            override fun onIntervalChanged(text: String) {}
+            override fun onClickSendTime() {}
+            override fun onSendTimeSelected(time: LocalTime) {}
+            override fun onDismissSendTimePicker() {}
+            override fun onToggleDayOfWeek(day: DayOfWeek) {}
+            override fun onClickSelectDaysOfMonth() {}
+            override fun onToggleDayOfMonth(day: Int) {}
+            override fun onDismissDaysOfMonthSheet() {}
+            override fun onClickStartDate() {}
+            override fun onStartDateSelected(date: LocalDate) {}
+            override fun onClearStartDate() {}
+            override fun onDismissStartDatePicker() {}
+            override fun onClickEndDate() {}
+            override fun onEndDateSelected(date: LocalDate) {}
+            override fun onClearEndDate() {}
+            override fun onDismissEndDatePicker() {}
+            override fun onToggleScheduleActive(active: Boolean) {}
             override fun onTargetModeSelected(mode: RecipientTargetMode) {}
             override fun onTitleChanged(title: String) {}
             override fun onBodyChanged(body: String) {}

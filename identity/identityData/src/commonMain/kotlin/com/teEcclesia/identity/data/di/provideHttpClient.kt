@@ -21,6 +21,7 @@ import io.ktor.client.plugins.logging.Logger
 import io.ktor.client.plugins.logging.Logging
 import io.ktor.client.request.accept
 import io.ktor.http.ContentType
+import io.ktor.http.HttpMethod
 import io.ktor.http.contentType
 import io.ktor.http.encodedPath
 import io.ktor.serialization.kotlinx.json.json
@@ -138,7 +139,9 @@ internal fun provideHttpClient(
         }
         install(HttpRequestRetry) {
             maxRetries = 2
-            retryOnException(maxRetries = 2, retryOnTimeout = true)
+            retryOnExceptionIf(maxRetries = 2) { request, _ ->
+                request.method in listOf(HttpMethod.Get, HttpMethod.Head, HttpMethod.Options)
+            }
             exponentialDelay()
         }
     }
@@ -153,7 +156,9 @@ internal fun provideCoilClient(): HttpClient {
         }
         install(HttpRequestRetry) {
             maxRetries = 2
-            retryOnException(maxRetries = 2, retryOnTimeout = true)
+            retryOnExceptionIf(maxRetries = 2) { request, _ ->
+                request.method in listOf(HttpMethod.Get, HttpMethod.Head, HttpMethod.Options)
+            }
             exponentialDelay()
         }
     }

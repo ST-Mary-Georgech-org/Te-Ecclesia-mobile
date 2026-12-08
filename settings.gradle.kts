@@ -30,7 +30,9 @@ dependencyResolutionManagement {
 }
 
 include(":teEcclesiaApp")
+include(":androidShared")
 include(":androidApp")
+include(":androidAppKids")
 include(":designSystem")
 include(":shared:sharedData")
 include(":shared:sharedDomain")
@@ -46,4 +48,8 @@ include(":notifications:notificationsData")
 include(":notifications:notificationsDomain")
 include(":notifications:notificationsApi")
 include(":notifications:notificationsPresentation")
+include(":exams:examsApi")
+include(":exams:examsDomain")
+include(":exams:examsData")
+include(":exams:examsPresentation")
 include(":logging")

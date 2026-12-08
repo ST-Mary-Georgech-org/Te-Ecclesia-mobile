@@ -86,6 +86,11 @@ class ProfileRepositoryImpl(
             responsibleStageIds = if (isKhadem) profile.khademProfile?.responsibleStages?.map { it.id } ?: emptyList() else emptyList(),
             responsibleYearIds = if (isKhadem) profile.khademProfile?.responsibleYears?.map { it.id } ?: emptyList() else emptyList()
         )
+        authorizationService.saveDeaconsSchoolDetails(
+            isEnrolled = profile.deaconsSchoolRecord?.enrolled ?: false,
+            hasLevel = profile.deaconsSchoolLevel != null,
+            hasYear = profile.deaconsSchoolYear != null
+        )
     }
 
     private suspend fun saveUserRole(role: UserRole) {
@@ -244,7 +249,7 @@ class ProfileRepositoryImpl(
     ) {
         val requestJson = Json.encodeToString(request.toDto())
         val uploadTimeout = calculateUploadTimeoutMillis(imageBytes, identityDocumentBytes)
-        tryToExecute<ProfileResponseDto> {
+        tryToExecute<Unit> {
             post("api/v1/users/makhdoom") {
                 timeout {
                     requestTimeoutMillis = uploadTimeout
@@ -285,7 +290,9 @@ class ProfileRepositoryImpl(
         page: Int,
         size: Int,
         sortBy: String,
-        sortOrder: String
+        sortOrder: String,
+        deaconsSchoolLevelId: Long?,
+        deaconsSchoolYearId: Long?
     ): PagedData<ProfileResponse> {
         val response = tryToExecute<BasePagedData<ProfileResponseDto>> {
             get("api/v1/users/status/APPROVED") {
@@ -293,6 +300,8 @@ class ProfileRepositoryImpl(
                 if (stageId != null) parameter("stageId", stageId)
                 if (yearId != null) parameter("yearId", yearId)
                 if (role != null) parameter("role", role.name)
+                if (deaconsSchoolLevelId != null) parameter("deaconsSchoolLevelId", deaconsSchoolLevelId)
+                if (deaconsSchoolYearId != null) parameter("deaconsSchoolYearId", deaconsSchoolYearId)
                 parameter("page", page)
                 parameter("size", size)
                 parameter("sort", "$sortBy,$sortOrder")

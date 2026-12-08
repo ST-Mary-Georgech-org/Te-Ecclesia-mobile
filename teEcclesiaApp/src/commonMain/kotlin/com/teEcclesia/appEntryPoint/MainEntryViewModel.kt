@@ -6,6 +6,7 @@ import androidx.navigation3.runtime.NavKey
 import com.teEcclesia.designsystem.components.snackbar.SnackBarData
 import com.teEcclesia.designsystem.navigation.BaseViewModel
 import com.teEcclesia.designsystem.utils.asStringSuspend
+import com.teEcclesia.identity.api.AdminControlRoute
 import com.teEcclesia.identity.api.LoginRoute
 import com.teEcclesia.identity.api.PendingApprovalRoute
 import com.teEcclesia.identity.api.ProfileRoute
@@ -33,10 +34,10 @@ class MainEntryViewModel(
         if (accessToken.isBlank()) return LoginRoute
         return when (authorizationService.getUserStatus()) {
             UserStatus.PENDING_APPROVAL -> PendingApprovalRoute
-            UserStatus.APPROVED -> ProfileRoute
+            UserStatus.APPROVED -> if (authorizationService.isAdmin()) AdminControlRoute else ProfileRoute
             UserStatus.PROFILE_INCOMPLETE, UserStatus.UNVERIFIED -> SignUpRoute()
             UserStatus.REJECTED, UserStatus.BANNED -> LoginRoute
-            null -> ProfileRoute
+            null -> if (authorizationService.isAdmin()) AdminControlRoute else ProfileRoute
         }
     }
 

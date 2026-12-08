@@ -3,6 +3,9 @@ package com.teEcclesia.identity.data.repository
 import com.russhwolf.settings.Settings
 import com.teEcclesia.identity.data.dataSource.local.setting.accessToken
 import com.teEcclesia.identity.data.dataSource.local.setting.canApproveRequests
+import com.teEcclesia.identity.data.dataSource.local.setting.hasDeaconsSchoolLevel
+import com.teEcclesia.identity.data.dataSource.local.setting.hasDeaconsSchoolYear
+import com.teEcclesia.identity.data.dataSource.local.setting.isDeaconsSchoolEnrolled
 import com.teEcclesia.identity.data.dataSource.local.setting.khademStageId
 import com.teEcclesia.identity.data.dataSource.local.setting.khademYearId
 import com.teEcclesia.identity.data.dataSource.local.setting.refreshToken
@@ -17,9 +20,9 @@ import com.teEcclesia.identity.data.dataSource.remote.dto.auth.request.toDto
 import com.teEcclesia.identity.data.dataSource.remote.dto.auth.response.AuthenticationResponse
 import com.teEcclesia.identity.data.dataSource.remote.dto.auth.response.toDomain
 import com.teEcclesia.identity.data.utils.invalidateAuthTokens
-import com.teEcclesia.identity.domain.model.AuthState
 import com.teEcclesia.identity.domain.model.AuthenticationTokens
 import com.teEcclesia.identity.domain.model.LoginRequest
+import com.teEcclesia.identity.domain.model.NavigationPermissions
 import com.teEcclesia.identity.domain.model.UserStatus
 import com.teEcclesia.identity.domain.repository.AuthenticationRepository
 import com.teEcclesia.identity.domain.repository.SettingsRepository
@@ -47,48 +50,25 @@ class AuthenticationRepositoryImpl(
     private val pushTokenProvider: PushTokenProvider,
 ) : BaseRepository(client), AuthenticationRepository {
 
-    private val observableToken: MutableStateFlow<String> = MutableStateFlow(getInitialToken())
-    private val observableAuthState: MutableStateFlow<AuthState> =
-        MutableStateFlow(getInitialAuthState())
-    private val observableRequestsAccess: MutableStateFlow<Boolean> =
-        MutableStateFlow(calculateRequestsAccess())
-    private val observableAttendanceAccess: MutableStateFlow<Boolean> =
-        MutableStateFlow(calculateAttendanceAccess())
+    private val observableNavigationPermissions: MutableStateFlow<NavigationPermissions> =
+        MutableStateFlow(calculateNavigationPermissions())
 
-    private fun calculateRequestsAccess(): Boolean {
+    private fun calculateNavigationPermissions(): NavigationPermissions {
         val roleStr = settings.userRole
         val role =
             if (roleStr.isBlank()) null else runCatching { UserRole.valueOf(roleStr) }.getOrNull()
         val canApprove = settings.canApproveRequests
-        return role == UserRole.ADMIN || (role == UserRole.KHADEM && canApprove)
-    }
-
-    private fun calculateAttendanceAccess(): Boolean {
-        val roleStr = settings.userRole
-        val role =
-            if (roleStr.isBlank()) null else runCatching { UserRole.valueOf(roleStr) }.getOrNull()
-        return role == UserRole.ADMIN || role == UserRole.KHADEM
+        val hasDeaconExams = settings.isDeaconsSchoolEnrolled && settings.hasDeaconsSchoolLevel && settings.hasDeaconsSchoolYear
+        return NavigationPermissions(
+            isAdmin = role == UserRole.ADMIN,
+            hasRequestsAccess = role == UserRole.ADMIN || (role == UserRole.KHADEM && canApprove),
+            hasAttendanceAccess = role == UserRole.ADMIN || role == UserRole.KHADEM,
+            hasExamsAccess = role == UserRole.ADMIN || hasDeaconExams
+        )
     }
 
     private fun updateRequestsAccess() {
-        observableRequestsAccess.value = calculateRequestsAccess()
-        observableAttendanceAccess.value = calculateAttendanceAccess()
-    }
-
-    private fun getInitialToken(): String = settings.accessToken
-
-    private fun getInitialAuthState(): AuthState {
-        if (settings.accessToken.isBlank()) return AuthState.UNAUTHENTICATED
-        val statusStr = settings.userStatus
-        val status = runCatching { UserStatus.valueOf(statusStr) }.getOrNull()
-        return when (status) {
-            UserStatus.APPROVED -> AuthState.AUTHENTICATED
-            UserStatus.PENDING_APPROVAL,
-            UserStatus.PROFILE_INCOMPLETE,
-            UserStatus.UNVERIFIED -> AuthState.REGISTRATION_PENDING
-
-            else -> if (statusStr.isBlank()) AuthState.AUTHENTICATED else AuthState.REGISTRATION_PENDING
-        }
+        observableNavigationPermissions.value = calculateNavigationPermissions()
     }
 
     override suspend fun login(request: LoginRequest) {
@@ -247,9 +227,10 @@ class AuthenticationRepositoryImpl(
         settings.khademYearId = -1L
         settings.responsibleStageIds = ""
         settings.responsibleYearIds = ""
+        settings.isDeaconsSchoolEnrolled = false
+        settings.hasDeaconsSchoolLevel = false
+        settings.hasDeaconsSchoolYear = false
         settingsRepository.clearCachedProfile()
-        emitToken("")
-        observableAuthState.emit(AuthState.UNAUTHENTICATED)
         updateRequestsAccess()
     }
 
@@ -334,10 +315,6 @@ class AuthenticationRepositoryImpl(
         }
         settings.userStatus = UserStatus.PROFILE_INCOMPLETE.name
         client.invalidateAuthTokens()
-        emitToken(token)
-        observableAuthState.emit(
-            if (token.isNotBlank()) AuthState.REGISTRATION_PENDING else AuthState.UNAUTHENTICATED
-        )
         if (syncDeviceToken && token.isNotBlank() && refreshToken.isNotBlank()) {
             syncDeviceTokenIfAvailable()
         }
@@ -381,26 +358,23 @@ class AuthenticationRepositoryImpl(
 
 
 
-    override fun observeTokenChange(): StateFlow<String> = observableToken
+    override fun saveDeaconsSchoolDetails(isEnrolled: Boolean, hasLevel: Boolean, hasYear: Boolean) {
+        settings.isDeaconsSchoolEnrolled = isEnrolled
+        settings.hasDeaconsSchoolLevel = hasLevel
+        settings.hasDeaconsSchoolYear = hasYear
+        updateRequestsAccess()
+    }
 
-    override fun observeAuthState(): StateFlow<AuthState> = observableAuthState
+    override fun isDeaconsSchoolEnrolled(): Boolean = settings.isDeaconsSchoolEnrolled
 
-    override fun observeRequestsAccess(): StateFlow<Boolean> = observableRequestsAccess
-
-    override fun observeAttendanceAccess(): StateFlow<Boolean> = observableAttendanceAccess
+    override fun observeNavigationPermissions(): StateFlow<NavigationPermissions> = observableNavigationPermissions
 
     override suspend fun saveAuthTokens(authTokens: AuthenticationTokens, syncDeviceToken: Boolean) {
         saveTokens(authTokens, syncDeviceToken = syncDeviceToken)
     }
 
-    private suspend fun saveTokens(authTokens: AuthenticationTokens, shouldEmit: Boolean = true, syncDeviceToken: Boolean = true) {
+    private suspend fun saveTokens(authTokens: AuthenticationTokens, syncDeviceToken: Boolean = true) {
         saveTokensToSettings(authTokens)
-        if (shouldEmit) {
-            emitToken(authTokens.accessToken)
-            observableAuthState.emit(
-                if (authTokens.accessToken.isNotBlank()) AuthState.AUTHENTICATED else AuthState.UNAUTHENTICATED
-            )
-        }
         if (syncDeviceToken && authTokens.accessToken.isNotBlank() && authTokens.refreshToken.isNotBlank()) {
             syncDeviceTokenIfAvailable()
         }
@@ -411,10 +385,6 @@ class AuthenticationRepositoryImpl(
         if (!deviceToken.isNullOrBlank()) {
             updateDeviceToken(deviceToken)
         }
-    }
-
-    private suspend fun emitToken(token: String) {
-        observableToken.emit(token)
     }
 
     private fun saveTokensToSettings(authTokens: AuthenticationTokens) {

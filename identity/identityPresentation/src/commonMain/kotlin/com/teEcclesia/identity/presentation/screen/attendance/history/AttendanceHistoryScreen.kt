@@ -36,6 +36,7 @@ import com.teEcclesia.designsystem.theme.theme.Theme
 import com.teEcclesia.designsystem.utils.pagination.PaginationTrigger
 import com.teEcclesia.identity.domain.model.attendance.UserAttendanceHistory
 import com.teEcclesia.identity.presentation.screen.attendance.history.components.AttendanceHistoryCard
+import com.teEcclesia.identity.presentation.screen.attendance.history.components.AttendanceHistoryCardShimmer
 import com.teEcclesia.shared.domain.utils.getNow
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
@@ -146,15 +147,8 @@ private fun AttendanceHistoryContent(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 if (state.isLoading && !state.isRefreshing) {
-                    item(key = "initial_loading") {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(200.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            CircularProgressIndicator(color = Theme.colorScheme.primary)
-                        }
+                    items(count = 6) {
+                        AttendanceHistoryCardShimmer()
                     }
                 } else if (state.history.isEmpty()) {
                     item(key = "empty_history") {

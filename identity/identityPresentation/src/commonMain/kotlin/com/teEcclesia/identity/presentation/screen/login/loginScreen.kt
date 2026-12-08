@@ -144,6 +144,7 @@ fun LoginScreenPreview() = Theme {
             override fun onThemeSelected(theme: AppTheme) {}
             override fun onContinueClicked() {}
             override fun onEnableNotificationsClicked() {}
+            override fun onAgeConfirmationChange(isConfirmed: Boolean) {}
             override fun onBackPressed() {}
         }
     )

@@ -43,6 +43,7 @@ import teecclesia.designsystem.generated.resources.confession_priest
 import teecclesia.designsystem.generated.resources.confession_priest_church
 import teecclesia.designsystem.generated.resources.confession_priest_name
 import teecclesia.designsystem.generated.resources.confession_priest_phone
+import teecclesia.designsystem.generated.resources.ic_copy
 import teecclesia.designsystem.generated.resources.failed_to_load_priests
 import teecclesia.designsystem.generated.resources.from_another_church
 import teecclesia.designsystem.generated.resources.ic_chevron_down
@@ -70,6 +71,7 @@ fun ConfessionPriestField(
     isPriestLoading: Boolean = false,
     isPriestLoadFailed: Boolean = false,
     onRetryLoadPriests: () -> Unit = {},
+    onCopyExternalPriestPhone: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -228,7 +230,11 @@ fun ConfessionPriestField(
                     ),
                     prefixText = if (!isRtl && !externalPriestPhone.startsWith("+")) { "+2" } else null,
                     suffixText = if (isRtl && !externalPriestPhone.startsWith("+")) { "+2" } else null,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone, imeAction = ImeAction.Done)
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone, imeAction = ImeAction.Done),
+                    leadingIcon = if (isRtl && onCopyExternalPriestPhone != null && externalPriestPhone.isNotBlank()) painterResource(Res.drawable.ic_copy) else null,
+                    onLeadingIconClick = if (isRtl) onCopyExternalPriestPhone else null,
+                    trailingIcon = if (!isRtl && onCopyExternalPriestPhone != null && externalPriestPhone.isNotBlank()) painterResource(Res.drawable.ic_copy) else null,
+                    onTrailingIconClick = if (!isRtl) onCopyExternalPriestPhone else null
                 )
             }
         }

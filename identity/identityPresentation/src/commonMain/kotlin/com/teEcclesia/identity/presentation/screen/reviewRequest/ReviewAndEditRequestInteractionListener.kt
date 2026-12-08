@@ -126,4 +126,24 @@ interface ReviewAndEditRequestInteractionListener {
     fun onDeaconSchoolPaidAmountChange(amount: String)
     fun onDeaconSchoolStatusSelected(status: DeaconsSchoolStatus)
     fun onToggleDeaconSchoolStatusSheet(visible: Boolean)
+
+    fun onSelectDeaconsSchoolLevel(level: LookupResponse)
+    fun onClearDeaconsSchoolLevel()
+    fun onToggleDeaconsSchoolLevelSheet(visible: Boolean)
+    fun onDeaconsLevelsSearchQueryChanged(query: String)
+    fun onLoadNextDeaconsLevels()
+    fun onRetryLoadDeaconsLevels()
+
+    fun onSelectDeaconsSchoolYear(year: LookupResponse)
+    fun onClearDeaconsSchoolYear()
+    fun onToggleDeaconsSchoolYearSheet(visible: Boolean)
+    fun onDeaconsYearsSearchQueryChanged(query: String)
+    fun onLoadNextDeaconsYears()
+    fun onRetryLoadDeaconsYears()
+
+    fun onIncrementDeaconsYearsCounter()
+    fun onDecrementDeaconsYearsCounter()
+
+    fun onClickChild(child: UserSummary)
+    fun onClickPartner(partner: UserSummary)
 }

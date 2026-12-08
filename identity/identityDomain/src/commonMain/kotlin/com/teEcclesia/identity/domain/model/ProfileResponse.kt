@@ -1,5 +1,6 @@
 package com.teEcclesia.identity.domain.model
 
+import com.teEcclesia.lookups.domain.model.LookupResponse
 import com.teEcclesia.shared.domain.model.UserRole
 import kotlinx.datetime.LocalDateTime
 
@@ -44,5 +45,8 @@ data class ProfileResponse(
     val createdAt: LocalDateTime,
     val actionTakenAt: String?,
     val actionTakenBy: UserSummary?,
-    val deaconsSchoolRecord: DeaconsSchoolRecord?
+    val deaconsSchoolRecord: DeaconsSchoolRecord?,
+    val deaconsSchoolLevel: LookupResponse?,
+    val deaconsSchoolYear: LookupResponse?,
+    val deaconsYearsCounter: Int?
 )

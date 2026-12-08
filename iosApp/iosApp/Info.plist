@@ -21,6 +21,8 @@
 	</array>
 	<key>NSCameraUsageDescription</key>
 	<string>Camera access is required to scan QR codes.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Microphone access is required to record voice answers for exams.</string>
 	<key>CFBundleDisplayName</key>
 	<string>$(APP_DISPLAY_NAME)</string>
 	<key>IS_KIDS_VERSION</key>

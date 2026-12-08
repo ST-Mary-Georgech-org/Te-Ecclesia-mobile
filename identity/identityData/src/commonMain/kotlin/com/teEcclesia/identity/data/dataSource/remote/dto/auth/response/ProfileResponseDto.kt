@@ -12,6 +12,8 @@ import com.teEcclesia.identity.data.dto.PriestDto
 import com.teEcclesia.identity.data.dto.UserSummaryDto
 import com.teEcclesia.identity.data.dto.toDomain
 import com.teEcclesia.identity.domain.model.CachedProfile
+import com.teEcclesia.lookups.data.dataSource.remote.dto.LookupResponseDto
+import com.teEcclesia.lookups.data.dataSource.remote.dto.toDomain
 import com.teEcclesia.shared.domain.utils.getNow
 
 @Serializable
@@ -97,7 +99,13 @@ data class ProfileResponseDto(
     @SerialName("actionTakenBy")
     val actionTakenBy: UserSummaryDto? = null,
     @SerialName("deaconsSchoolRecord")
-    val deaconsSchoolRecord: DeaconsSchoolRecordDto? = null
+    val deaconsSchoolRecord: DeaconsSchoolRecordDto? = null,
+    @SerialName("deaconsSchoolLevel")
+    val deaconsSchoolLevel: LookupResponseDto? = null,
+    @SerialName("deaconsSchoolYear")
+    val deaconsSchoolYear: LookupResponseDto? = null,
+    @SerialName("deaconsYearsCounter")
+    val deaconsYearsCounter: Int? = null
 )
 
 fun ProfileResponseDto.toDomain() = ProfileResponse(
@@ -141,7 +149,10 @@ fun ProfileResponseDto.toDomain() = ProfileResponse(
     createdAt = createdAt?.toLocalDateTimeOrDefault() ?: getNow(),
     actionTakenAt = actionTakenAt,
     actionTakenBy = actionTakenBy?.toDomain(),
-    deaconsSchoolRecord = deaconsSchoolRecord?.toDomain()
+    deaconsSchoolRecord = deaconsSchoolRecord?.toDomain(),
+    deaconsSchoolLevel = deaconsSchoolLevel?.toDomain(),
+    deaconsSchoolYear = deaconsSchoolYear?.toDomain(),
+    deaconsYearsCounter = deaconsYearsCounter
 )
 
 fun ProfileResponseDto.toCachedProfile() = CachedProfile(

@@ -27,6 +27,7 @@ fun PartnerSelectionFields(
     onScanQrCode: (() -> Unit)? = null,
     isLoading: Boolean = false,
     errorText: String? = null,
+    onClickPartner: ((UserSummary) -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     if (selectedPartner == null) {
@@ -50,6 +51,7 @@ fun PartnerSelectionFields(
         UserChip(
             user = selectedPartner,
             onRemove = onRemovePartner,
+            onClick = onClickPartner?.let { { it(selectedPartner) } },
             modifier = modifier
         )
     }

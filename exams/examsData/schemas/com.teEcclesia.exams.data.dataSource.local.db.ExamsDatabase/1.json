@@ -1,0 +1,96 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 1,
+    "identityHash": "7b6df727e998f1ab07e64e1f2c3ebbbc",
+    "entities": [
+      {
+        "tableName": "exam_drafts",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`userId` TEXT NOT NULL, `examId` INTEGER NOT NULL, `attemptId` TEXT NOT NULL, `examJson` TEXT NOT NULL, `answersJson` TEXT NOT NULL, `backgroundLeaveCount` INTEGER NOT NULL, `killCount` INTEGER NOT NULL, `isSessionActive` INTEGER NOT NULL, `status` TEXT NOT NULL, `pendingSubmissionReason` TEXT, `pendingSubmittedAt` TEXT, `lastUpdatedAt` TEXT NOT NULL, PRIMARY KEY(`userId`, `examId`))",
+        "fields": [
+          {
+            "fieldPath": "userId",
+            "columnName": "userId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "examId",
+            "columnName": "examId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "attemptId",
+            "columnName": "attemptId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "examJson",
+            "columnName": "examJson",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "answersJson",
+            "columnName": "answersJson",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "backgroundLeaveCount",
+            "columnName": "backgroundLeaveCount",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "killCount",
+            "columnName": "killCount",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "isSessionActive",
+            "columnName": "isSessionActive",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "status",
+            "columnName": "status",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "pendingSubmissionReason",
+            "columnName": "pendingSubmissionReason",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "pendingSubmittedAt",
+            "columnName": "pendingSubmittedAt",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "lastUpdatedAt",
+            "columnName": "lastUpdatedAt",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "userId",
+            "examId"
+          ]
+        }
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '7b6df727e998f1ab07e64e1f2c3ebbbc')"
+    ]
+  }
+}

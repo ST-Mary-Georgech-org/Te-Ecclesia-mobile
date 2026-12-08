@@ -53,7 +53,8 @@ fun ReviewStep2ParentContent(
                     onRemovePartner = listener::onRemovePartner,
                     onScanQrCode = listener::onClickScanPartnerQr,
                     isLoading = state.isPartnerLoading,
-                    errorText = state.partnerError?.asString()
+                    errorText = state.partnerError?.asString(),
+                    onClickPartner = listener::onClickPartner
                 )
 
                 Text(
@@ -70,7 +71,8 @@ fun ReviewStep2ParentContent(
                     onRemoveChild = listener::onRemoveChild,
                     onScanQrCode = listener::onClickScanChildQr,
                     isLoading = state.isChildLoading,
-                    errorText = state.childError?.asString()
+                    errorText = state.childError?.asString(),
+                    onClickChild = listener::onClickChild
                 )
             }
         }

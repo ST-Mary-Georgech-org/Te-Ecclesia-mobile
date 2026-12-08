@@ -197,7 +197,8 @@ private fun AddEditServiceSheetContent(
                             code = servant.code,
                             imageUrl = servant.imageUrl
                         ),
-                        onRemove = { listener.onRemoveServant(servant) }
+                        onRemove = { listener.onRemoveServant(servant) },
+                        onClick = { listener.onClickServant(servant) }
                     )
                 }
             }
@@ -453,6 +454,7 @@ fun AddEditServiceSheetContentPreview() = Theme {
             override fun onEndTimeSelected(time: LocalTime) {}
             override fun onConfirmSaveService() {}
             override fun onConfirmDeleteService() {}
+            override fun onClickServant(servant: ResponsibleServant) {}
         }
     )
 }

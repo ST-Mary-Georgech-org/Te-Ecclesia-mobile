@@ -1,6 +1,7 @@
 package com.teEcclesia.identity.data.repository
 
 import com.russhwolf.settings.Settings
+import com.teEcclesia.identity.data.dataSource.local.setting.appDensityScale
 import com.teEcclesia.identity.data.dataSource.local.setting.appLanguage
 import com.teEcclesia.identity.data.dataSource.local.setting.appTheme
 import com.teEcclesia.identity.domain.repository.SettingsRepository
@@ -22,6 +23,7 @@ class SettingsRepositoryImpl(
 ) : SettingsRepository {
     private val _appLanguageFlow = MutableStateFlow(settings.appLanguage.toAppLanguage())
     private val _appThemeFlow = MutableStateFlow(settings.appTheme.toAppTheme())
+    private val _densityScaleFlow = MutableStateFlow(settings.appDensityScale.coerceIn(0.5f, 2.5f))
     private val _cachedProfileFlow = MutableStateFlow(readCachedProfileFromSettings())
 
     private fun readCachedProfileFromSettings(): CachedProfile? {
@@ -54,6 +56,16 @@ class SettingsRepositoryImpl(
     override fun observeAppTheme(): StateFlow<AppTheme> = _appThemeFlow
 
     override fun getCurrentTheme(): AppTheme = settings.appTheme.toAppTheme()
+
+    override suspend fun applyDensityScale(densityScale: Float) {
+        val clamped = densityScale.coerceIn(0.5f, 2.5f)
+        settings.appDensityScale = clamped
+        _densityScaleFlow.value = clamped
+    }
+
+    override fun observeDensityScale(): StateFlow<Float> = _densityScaleFlow.asStateFlow()
+
+    override fun getCurrentDensityScale(): Float = settings.appDensityScale.coerceIn(0.5f, 2.5f)
 
     override fun observeCachedProfile(): StateFlow<CachedProfile?> = _cachedProfileFlow.asStateFlow()
 

@@ -46,7 +46,9 @@ interface ProfileRepository {
         page: Int,
         size: Int,
         sortBy: String = "createdAt",
-        sortOrder: String = "DESC"
+        sortOrder: String = "DESC",
+        deaconsSchoolLevelId: Long? = null,
+        deaconsSchoolYearId: Long? = null
     ): PagedData<ProfileResponse>
     suspend fun downloadFile(url: String): ByteArray
     suspend fun getCurrentAcademicYear(): Int

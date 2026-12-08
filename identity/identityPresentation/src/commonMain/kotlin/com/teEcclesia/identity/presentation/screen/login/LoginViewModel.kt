@@ -1,8 +1,10 @@
 package com.teEcclesia.identity.presentation.screen.login
 
+import com.teEcclesia.identity.api.AdminControlRoute
 import com.teEcclesia.identity.api.ForgotPasswordRoute
 import com.teEcclesia.identity.api.ProfileRoute
 import com.teEcclesia.identity.api.SignUpRoute
+import com.teEcclesia.shared.domain.model.UserRole
 import com.teEcclesia.designsystem.components.button.AppButtonState
 import com.teEcclesia.designsystem.navigation.BaseViewModel
 import com.teEcclesia.designsystem.utils.UiText
@@ -27,6 +29,7 @@ import teecclesia.designsystem.generated.resources.failed_to_login
 import teecclesia.designsystem.generated.resources.invalid_phone_or_national_id_or_code_or_email
 import teecclesia.designsystem.generated.resources.error_kids_app_age_restriction
 import teecclesia.designsystem.generated.resources.error_full_app_age_restriction
+import teecclesia.designsystem.generated.resources.error_age_confirmation_required
 import com.teEcclesia.shared.domain.config.AppFlavorConfig
 import com.teEcclesia.shared.domain.utils.validation.isValidEgyptianNationalId
 import com.teEcclesia.shared.domain.utils.validation.isUnderAgeFromEgyptianNationalId
@@ -49,6 +52,7 @@ class LoginViewModel(
         val enOrAr = if (deviceLanguage.startsWith(AppLanguage.ARABIC.iso)) AppLanguage.ARABIC else AppLanguage.ENGLISH
         updateState {
             copy(
+                isKidsVersion = appFlavorConfig.isKidsVersion,
                 selectedLanguage = when (language) {
                     AppLanguage.DEFAULT -> enOrAr
                     else -> language
@@ -98,6 +102,7 @@ class LoginViewModel(
                     updateState {
                         copy(
                             usernameError = errorMsg,
+                            isAgeMismatchError = true,
                             password = "",
                             passwordError = null
                         )
@@ -105,7 +110,10 @@ class LoginViewModel(
                 } else {
                     when (profile.status) {
                         UserStatus.PENDING_APPROVAL -> resetTo(PendingApprovalRoute, forceNavigate = true)
-                        UserStatus.APPROVED -> resetTo(ProfileRoute, forceNavigate = true)
+                        UserStatus.APPROVED -> resetTo(
+                            if (profile.role == UserRole.ADMIN) AdminControlRoute else ProfileRoute,
+                            forceNavigate = true
+                        )
                         UserStatus.PROFILE_INCOMPLETE,
                         UserStatus.UNVERIFIED -> resetTo(SignUpRoute(), forceNavigate = true)
                         UserStatus.REJECTED,
@@ -198,7 +206,7 @@ class LoginViewModel(
     }
 
     override fun onUsernameChange(newUsername: String) {
-        updateState { copy(username = newUsername.trim(), usernameError = null) }
+        updateState { copy(username = newUsername.trim(), usernameError = null, isAgeMismatchError = false) }
     }
 
     override fun onPasswordChange(newPassword: String) {
@@ -226,7 +234,15 @@ class LoginViewModel(
         )
     }
 
+    override fun onAgeConfirmationChange(isConfirmed: Boolean) {
+        updateState { copy(isAgeOver13Confirmed = isConfirmed, ageConfirmationError = null) }
+    }
+
     override fun onContinueClicked() {
+        if (!appFlavorConfig.isKidsVersion && !state.value.isAgeOver13Confirmed) {
+            updateState { copy(ageConfirmationError = UiText.StringRes(Res.string.error_age_confirmation_required)) }
+            return
+        }
         updateState { copy(isOnboarding = false) }
     }
 

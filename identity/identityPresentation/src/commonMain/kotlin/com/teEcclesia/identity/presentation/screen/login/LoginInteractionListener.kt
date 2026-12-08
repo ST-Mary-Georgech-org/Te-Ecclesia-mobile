@@ -14,6 +14,7 @@ interface LoginInteractionListener {
     fun onThemeSelected(theme: AppTheme)
     fun onContinueClicked()
     fun onEnableNotificationsClicked()
+    fun onAgeConfirmationChange(isConfirmed: Boolean)
     fun onBackPressed()
 }
 

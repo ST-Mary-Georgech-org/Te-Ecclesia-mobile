@@ -47,14 +47,16 @@ jobs:
           echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > androidApp/teEcclesia-keystore.jks
 
       - name: Create google-services.json
-        run: echo "${{ secrets.GOOGLE_SERVICES_BASE64 }}" | base64 -d > androidApp/google-services.json
+        run: |
+          echo "${{ secrets.GOOGLE_SERVICES_BASE64 }}" | base64 -d > androidApp/google-services.json
+          cp androidApp/google-services.json androidAppKids/google-services.json
 
       - name: Build modules
         run: |
           MODULES='${{ needs.detect.outputs.android_modules }}'
-          if echo "$MODULES" | jq -e 'index(":androidApp")' >/dev/null 2>&1; then
-            echo "Building :androidApp:assembleDebug (covers all dependent modules)"
-            ./gradlew :androidApp:assembleDebug --parallel --build-cache -x lint
+          if echo "$MODULES" | jq -e 'index(":androidApp") or index(":androidAppKids") or index(":androidShared")' >/dev/null 2>&1; then
+            echo "Building :androidApp:assembleDebug and :androidAppKids:assembleDebug"
+            ./gradlew :androidApp:assembleDebug :androidAppKids:assembleDebug --parallel --build-cache -x lint
           else
             TASKS=$(echo "$MODULES" | jq -r '.[] | "\(.)":assembleDebug' | tr '\n' ' ')
             echo "Building individual modules: $TASKS"
