@@ -249,7 +249,7 @@ class ProfileRepositoryImpl(
     ) {
         val requestJson = Json.encodeToString(request.toDto())
         val uploadTimeout = calculateUploadTimeoutMillis(imageBytes, identityDocumentBytes)
-        tryToExecute<ProfileResponseDto> {
+        tryToExecute<Unit> {
             post("api/v1/users/makhdoom") {
                 timeout {
                     requestTimeoutMillis = uploadTimeout

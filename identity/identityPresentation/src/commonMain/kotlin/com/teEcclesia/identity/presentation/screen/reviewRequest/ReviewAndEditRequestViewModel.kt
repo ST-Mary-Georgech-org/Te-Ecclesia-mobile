@@ -779,6 +779,7 @@ class ReviewAndEditRequestViewModel(
     }
     
     override fun onApproveRequest() {
+        if (state.value.isSubmitting) return
         val isStep1Valid = validateStep1()
         val isStep2Valid = validateStep2()
         if (!isStep1Valid || !isStep2Valid) {
