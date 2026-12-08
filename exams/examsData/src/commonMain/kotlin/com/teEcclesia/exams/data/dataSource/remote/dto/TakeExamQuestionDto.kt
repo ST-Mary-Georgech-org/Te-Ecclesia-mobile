@@ -50,3 +50,19 @@ fun TakeExamQuestionDto.toDomain() = TakeExamQuestion(
     allowedFileTypes = allowedFileTypes?.ifEmpty { null },
     maxAudioDurationSeconds = maxAudioDurationSeconds
 )
+
+fun TakeExamQuestion.toDto() = TakeExamQuestionDto(
+    id = id,
+    questionType = questionType,
+    questionText = questionText,
+    questionOrder = questionOrder,
+    scaledPoints = scaledPoints,
+    hint = hint,
+    imageUrl = imageUrl,
+    options = options.map { it.toDto() },
+    matchingLeftItems = matchingLeftItems.map { it.toDto() },
+    matchingRightItems = matchingRightItems.map { it.toDto() },
+    blankCount = blankCount,
+    allowedFileTypes = allowedFileTypes,
+    maxAudioDurationSeconds = maxAudioDurationSeconds
+)

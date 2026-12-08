@@ -28,7 +28,13 @@ data class CreateExamRequestDto(
     @SerialName("blueprintRules")
     val blueprintRules: List<CreateBlueprintRuleRequestDto>,
     @SerialName("pinnedQuestions")
-    val pinnedQuestions: List<CreatePinnedQuestionRequestDto>
+    val pinnedQuestions: List<CreatePinnedQuestionRequestDto>,
+    @SerialName("blockedUserIds")
+    val blockedUserIds: List<String>,
+    @SerialName("minAttendancePercentage")
+    val minAttendancePercentage: Int?,
+    @SerialName("attendanceEventIds")
+    val attendanceEventIds: List<Long>
 )
 
 fun CreateExamParam.toDto() = CreateExamRequestDto(
@@ -42,5 +48,8 @@ fun CreateExamParam.toDto() = CreateExamRequestDto(
     startAt = startAt.toUtcInstant().toString(),
     endAt = endAt.toUtcInstant().toString(),
     blueprintRules = blueprintRules.map { it.toDto() },
-    pinnedQuestions = pinnedQuestions.map { it.toDto() }
+    pinnedQuestions = pinnedQuestions.map { it.toDto() },
+    blockedUserIds = blockedUserIds,
+    minAttendancePercentage = minAttendancePercentage,
+    attendanceEventIds = attendanceEventIds
 )

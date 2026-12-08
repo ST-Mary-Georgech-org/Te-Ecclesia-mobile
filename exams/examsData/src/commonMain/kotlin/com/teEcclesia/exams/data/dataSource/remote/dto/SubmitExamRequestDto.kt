@@ -2,6 +2,7 @@ package com.teEcclesia.exams.data.dataSource.remote.dto
 
 import com.teEcclesia.exams.domain.model.ExamSubmissionReason
 import com.teEcclesia.exams.domain.model.SubmitExamParam
+import com.teEcclesia.shared.domain.utils.toUtcInstant
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -10,11 +11,14 @@ data class SubmitExamRequestDto(
     @SerialName("answers")
     val answers: List<SubmitAnswerRequestDto>,
     @SerialName("submissionReason")
-    val submissionReason: ExamSubmissionReason
+    val submissionReason: ExamSubmissionReason,
+    @SerialName("submittedAt")
+    val submittedAt: String?
 )
 
 fun SubmitExamParam.toDto() = SubmitExamRequestDto(
     answers = answers.map { it.toDto() },
-    submissionReason = submissionReason
+    submissionReason = submissionReason,
+    submittedAt = submittedAt?.toUtcInstant()?.toString()
 )
 

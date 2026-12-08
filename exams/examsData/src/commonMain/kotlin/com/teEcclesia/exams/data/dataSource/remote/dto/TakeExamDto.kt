@@ -2,6 +2,7 @@ package com.teEcclesia.exams.data.dataSource.remote.dto
 
 import com.teEcclesia.exams.domain.model.TakeExam
 import com.teEcclesia.shared.domain.utils.toLocalDateTimeOrDefault
+import com.teEcclesia.shared.domain.utils.toUtcInstant
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -34,4 +35,15 @@ fun TakeExamDto.toDomain() = TakeExam(
     startAt = startAt.toLocalDateTimeOrDefault(),
     endAt = endAt.toLocalDateTimeOrDefault(),
     questions = questions.map { it.toDomain() }
+)
+
+fun TakeExam.toDto() = TakeExamDto(
+    id = id,
+    attemptId = attemptId,
+    title = title,
+    description = description,
+    totalScore = totalScore,
+    startAt = startAt.toUtcInstant().toString(),
+    endAt = endAt.toUtcInstant().toString(),
+    questions = questions.map { it.toDto() }
 )

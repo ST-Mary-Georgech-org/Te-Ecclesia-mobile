@@ -43,15 +43,22 @@ import com.teEcclesia.designsystem.components.textField.CustomTextField
 import com.teEcclesia.designsystem.modifier.clickableNoRipple
 import com.teEcclesia.designsystem.theme.theme.Theme
 import com.teEcclesia.exams.domain.model.AdminBankQuestionSummary
+import com.teEcclesia.exams.domain.model.AdminBlockedUser
+import com.teEcclesia.exams.domain.model.AdminExamAttendanceEvent
 import com.teEcclesia.exams.domain.model.QuestionDifficulty
 import com.teEcclesia.exams.domain.model.QuestionTopic
 import com.teEcclesia.exams.domain.model.QuestionTopicLesson
 import com.teEcclesia.exams.domain.model.QuestionType
 import com.teEcclesia.exams.presentation.screen.addExam.components.BlueprintRuleCard
+import com.teEcclesia.exams.presentation.screen.addExam.components.ExamBlockingSection
 import com.teEcclesia.exams.presentation.screen.addExam.components.ExamDateTimePickerSection
 import com.teEcclesia.exams.presentation.screen.addExam.components.PinBankQuestionSheet
 import com.teEcclesia.exams.presentation.screen.addExam.components.PinnedQuestionCard
+import com.teEcclesia.exams.presentation.screen.addExam.components.SelectAttendanceEventsSheet
+import com.teEcclesia.exams.presentation.screen.addExam.components.SelectBlockedUsersSheet
 import com.teEcclesia.exams.presentation.screen.addExam.components.SelectDeaconsYearsSheet
+import com.teEcclesia.identity.domain.model.attendance.ChurchService
+import com.teEcclesia.identity.domain.model.attendance.ServiceEventSearchItem
 import com.teEcclesia.exams.presentation.shared.components.DifficultyPickerSheet
 import com.teEcclesia.exams.presentation.shared.components.ExamSelectorField
 import com.teEcclesia.exams.presentation.shared.components.ExamsErrorState
@@ -480,6 +487,18 @@ private fun AddExamContent(
                 }
             }
 
+            ExamBlockingSection(
+                blockedUsers = state.blockedUsers,
+                minAttendancePercentageText = state.minAttendancePercentageText,
+                selectedAttendanceEvents = state.selectedAttendanceEvents,
+                attendanceValidationError = state.attendanceBlockingValidationError(),
+                onClickSelectBlockedUsers = listener::onClickSelectBlockedUsers,
+                onRemoveBlockedUser = listener::onRemoveBlockedUser,
+                onMinAttendancePercentageChange = listener::onMinAttendancePercentageChange,
+                onClickSelectAttendanceEvents = listener::onClickSelectAttendanceEvents,
+                onRemoveAttendanceEvent = listener::onRemoveAttendanceEvent
+            )
+
             AppButton(
                 type = AppButtonType.Primary,
                 text = stringResource(Res.string.save_exam),
@@ -598,6 +617,64 @@ private fun AddExamContent(
         onTimeSelected = listener::onEndTimeSelected,
         onDismiss = listener::onDismissEndTime
     )
+
+    SelectBlockedUsersSheet(
+        isVisible = state.isBlockedUsersSheetVisible,
+        searchQuery = state.blockedUserSearchQuery,
+        filterByExamLevel = state.filterBlockedUsersByLevel,
+        availableUsers = state.availableBlockedUsers,
+        selectedUsers = state.blockedUsers,
+        isLoading = state.isLoadingBlockedUsers,
+        isError = state.isBlockedUsersError,
+        isLoadingMore = state.isLoadingMoreBlockedUsers,
+        onSearchQueryChange = listener::onBlockedUserSearchQueryChange,
+        onToggleFilterByExamLevel = listener::onToggleFilterBlockedUsersByLevel,
+        onToggleUser = listener::onToggleBlockedUser,
+        onDismiss = listener::onDismissBlockedUsersSheet,
+        onLoadMore = listener::onLoadMoreBlockedUsers,
+        onRetry = listener::onRetryBlockedUsers
+    )
+
+    SelectAttendanceEventsSheet(
+        isVisible = state.isAttendanceEventsSheetVisible,
+        searchQuery = state.eventSearchQuery,
+        availableServices = state.availableServices,
+        selectedService = state.selectedServiceFilter,
+        isServiceDropdownExpanded = state.isServiceFilterDropdownExpanded,
+        fromDate = state.eventFromDateFilter,
+        toDate = state.eventToDateFilter,
+        availableEvents = state.availableAttendanceEvents,
+        selectedEvents = state.selectedAttendanceEvents,
+        isLoading = state.isLoadingAttendanceEvents,
+        isError = state.isAttendanceEventsError,
+        isLoadingMore = state.isLoadingMoreAttendanceEvents,
+        onSearchQueryChange = listener::onEventSearchQueryChange,
+        onToggleServiceDropdown = listener::onToggleServiceFilterDropdown,
+        onDismissServiceDropdown = listener::onDismissServiceFilterDropdown,
+        onSelectService = listener::onSelectServiceFilter,
+        onClickFromDate = listener::onClickEventFromDate,
+        onClearFromDate = listener::onClearEventFromDate,
+        onClickToDate = listener::onClickEventToDate,
+        onClearToDate = listener::onClearEventToDate,
+        onToggleEvent = listener::onToggleAttendanceEvent,
+        onDismiss = listener::onDismissAttendanceEventsSheet,
+        onLoadMore = listener::onLoadMoreAttendanceEvents,
+        onRetry = listener::onRetryAttendanceEvents
+    )
+
+    DatePicker(
+        showDialog = state.isEventFromDatePickerVisible,
+        selectedDate = state.eventFromDateFilter,
+        onDateSelected = listener::onEventFromDateSelected,
+        onDismiss = listener::onDismissEventFromDatePicker
+    )
+
+    DatePicker(
+        showDialog = state.isEventToDatePickerVisible,
+        selectedDate = state.eventToDateFilter,
+        onDateSelected = listener::onEventToDateSelected,
+        onDismiss = listener::onDismissEventToDatePicker
+    )
 }
 
 @Preview
@@ -662,6 +739,33 @@ private fun AddExamScreenPreview() {
                 override fun onSelectPinQuestion(question: AdminBankQuestionSummary) = Unit
                 override fun onLoadMorePinQuestions() = Unit
                 override fun onRetryPinQuestions() = Unit
+                override fun onClickSelectBlockedUsers() = Unit
+                override fun onDismissBlockedUsersSheet() = Unit
+                override fun onBlockedUserSearchQueryChange(query: String) = Unit
+                override fun onToggleFilterBlockedUsersByLevel() = Unit
+                override fun onToggleBlockedUser(user: AdminBlockedUser) = Unit
+                override fun onRemoveBlockedUser(user: AdminBlockedUser) = Unit
+                override fun onLoadMoreBlockedUsers() = Unit
+                override fun onRetryBlockedUsers() = Unit
+                override fun onMinAttendancePercentageChange(text: String) = Unit
+                override fun onClickSelectAttendanceEvents() = Unit
+                override fun onDismissAttendanceEventsSheet() = Unit
+                override fun onEventSearchQueryChange(query: String) = Unit
+                override fun onToggleServiceFilterDropdown() = Unit
+                override fun onDismissServiceFilterDropdown() = Unit
+                override fun onSelectServiceFilter(service: ChurchService?) = Unit
+                override fun onClickEventFromDate() = Unit
+                override fun onEventFromDateSelected(date: LocalDate) = Unit
+                override fun onClearEventFromDate() = Unit
+                override fun onDismissEventFromDatePicker() = Unit
+                override fun onClickEventToDate() = Unit
+                override fun onEventToDateSelected(date: LocalDate) = Unit
+                override fun onClearEventToDate() = Unit
+                override fun onDismissEventToDatePicker() = Unit
+                override fun onToggleAttendanceEvent(event: ServiceEventSearchItem) = Unit
+                override fun onRemoveAttendanceEvent(event: AdminExamAttendanceEvent) = Unit
+                override fun onLoadMoreAttendanceEvents() = Unit
+                override fun onRetryAttendanceEvents() = Unit
                 override fun onClickSave() = Unit
             }
         )

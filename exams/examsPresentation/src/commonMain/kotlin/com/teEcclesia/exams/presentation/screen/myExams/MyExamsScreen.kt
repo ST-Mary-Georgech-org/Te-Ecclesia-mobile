@@ -7,13 +7,16 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -21,10 +24,15 @@ import com.teEcclesia.designsystem.components.button.AppButton
 import com.teEcclesia.designsystem.components.button.AppButtonType
 import com.teEcclesia.designsystem.components.header.ScreenHeader
 import com.teEcclesia.designsystem.components.indicator.PullToRefresh
+import com.teEcclesia.designsystem.components.text.Text
 import com.teEcclesia.designsystem.theme.theme.Theme
 import com.teEcclesia.designsystem.utils.pagination.PaginationTrigger
+import com.teEcclesia.exams.domain.model.ExamBlockReason
+import com.teEcclesia.exams.domain.model.LocalExamDraft
+import com.teEcclesia.exams.domain.model.StudentExamBlockInfo
 import com.teEcclesia.exams.domain.model.StudentExamStatus
 import com.teEcclesia.exams.domain.model.StudentExamSummary
+import com.teEcclesia.exams.presentation.screen.myExams.components.PendingExamSubmissionBanner
 import com.teEcclesia.exams.presentation.shared.components.ExamSummaryCard
 import com.teEcclesia.exams.presentation.shared.components.ExamSummaryCardShimmer
 import com.teEcclesia.exams.presentation.shared.components.ExamTagBadge
@@ -100,7 +108,7 @@ private fun MyExamsContent(
                         onRetry = listener::onReload
                     )
                 }
-                state.exams.isEmpty() -> {
+                state.exams.isEmpty() && state.pendingDrafts.isEmpty() -> {
                     ExamsEmptyState(
                         message = stringResource(Res.string.no_exams_found)
                     )
@@ -112,6 +120,16 @@ private fun MyExamsContent(
                         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 88.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
+                        items(
+                            items = state.pendingDrafts,
+                            key = { "pending_${it.exam.attemptId}" }
+                        ) { draft ->
+                            PendingExamSubmissionBanner(
+                                examTitle = draft.exam.title,
+                                isRetrying = draft.exam.attemptId in state.retryingAttemptIds,
+                                onRetryClick = { listener.onRetryPendingSubmission(draft) }
+                            )
+                        }
                         items(
                             items = state.exams,
                             key = { it.id }
@@ -132,17 +150,32 @@ private fun MyExamsContent(
                                         color = Theme.colorScheme.primary
                                     )
                                 },
-                                actionContent = if (exam.status == StudentExamStatus.ACTIVE) {
-                                    {
-                                        AppButton(
-                                            type = AppButtonType.Primary,
-                                            text = stringResource(Res.string.take_exam),
-                                            onClick = { listener.onClickTakeExam(exam) },
-                                            modifier = Modifier.fillMaxWidth()
-                                        )
+                                actionContent = when (exam.status) {
+                                    StudentExamStatus.ACTIVE -> {
+                                        {
+                                            AppButton(
+                                                type = AppButtonType.Primary,
+                                                text = stringResource(Res.string.take_exam),
+                                                onClick = { listener.onClickTakeExam(exam) },
+                                                modifier = Modifier.fillMaxWidth()
+                                            )
+                                        }
                                     }
-                                } else {
-                                    null
+                                    StudentExamStatus.BLOCKED -> {
+                                        {
+                                            Text(
+                                                text = exam.blockInfo.toBlockReasonText(),
+                                                style = Theme.typography.bodySmall,
+                                                color = Theme.colorScheme.onErrorContainer,
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .clip(RoundedCornerShape(10.dp))
+                                                    .background(Theme.colorScheme.errorContainer)
+                                                    .padding(horizontal = 12.dp, vertical = 10.dp)
+                                            )
+                                        }
+                                    }
+                                    else -> null
                                 }
                             )
                         }
@@ -167,6 +200,7 @@ private fun MyExamsScreenEmptyPreview() {
             state = MyExamsUiState(),
             listener = object : MyExamsInteractionListener {
                 override fun onClickTakeExam(exam: StudentExamSummary) = Unit
+                override fun onRetryPendingSubmission(draft: LocalExamDraft) = Unit
                 override fun onReload() = Unit
                 override fun onLoadMoreExams() = Unit
             }
@@ -195,7 +229,8 @@ private fun MyExamsScreenWithDataPreview() {
                             time = LocalTime(11, 0)
                         ),
                         status = StudentExamStatus.ACTIVE,
-                        questionCount = 1
+                        questionCount = 1,
+                        blockInfo = null
                     ),
                     StudentExamSummary(
                         id = 2L,
@@ -210,8 +245,15 @@ private fun MyExamsScreenWithDataPreview() {
                             date = LocalDate(2024, 6, 2),
                             time = LocalTime(12, 0)
                         ),
-                        status = StudentExamStatus.UPCOMING,
-                        questionCount = 1
+                        status = StudentExamStatus.BLOCKED,
+                        questionCount = 1,
+                        blockInfo = StudentExamBlockInfo(
+                            reason = ExamBlockReason.ATTENDANCE,
+                            requiredAttendancePercentage = 75,
+                            actualAttendancePercentage = 50,
+                            attendedEventsCount = 2,
+                            requiredEventsCount = 4
+                        )
                     ),
                     StudentExamSummary(
                         id = 3L,
@@ -227,7 +269,8 @@ private fun MyExamsScreenWithDataPreview() {
                             time = LocalTime(16, 0)
                         ),
                         status = StudentExamStatus.SUBMITTED,
-                        questionCount = 1
+                        questionCount = 1,
+                        blockInfo = null
                     ),
                     StudentExamSummary(
                         id = 4L,
@@ -243,12 +286,14 @@ private fun MyExamsScreenWithDataPreview() {
                             time = LocalTime(15, 0)
                         ),
                         status = StudentExamStatus.MISSED,
-                        questionCount = 1
+                        questionCount = 1,
+                        blockInfo = null
                     )
                 )
             ),
             listener = object : MyExamsInteractionListener {
                 override fun onClickTakeExam(exam: StudentExamSummary) = Unit
+                override fun onRetryPendingSubmission(draft: LocalExamDraft) = Unit
                 override fun onReload() = Unit
                 override fun onLoadMoreExams() = Unit
             }

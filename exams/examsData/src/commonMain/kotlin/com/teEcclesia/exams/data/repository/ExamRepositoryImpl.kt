@@ -1,6 +1,9 @@
 package com.teEcclesia.exams.data.repository
 
 import com.teEcclesia.designsystem.utils.compressImage
+import com.teEcclesia.exams.data.dataSource.local.ExamLocalDataSource
+import com.teEcclesia.exams.data.dataSource.local.ExamLocalFileStorage
+import com.teEcclesia.exams.data.dataSource.local.toSubmitExamParam
 import com.teEcclesia.exams.data.dataSource.remote.dto.AdminBankQuestionDetailDto
 import com.teEcclesia.exams.data.dataSource.remote.dto.AdminBankQuestionSummaryDto
 import com.teEcclesia.exams.data.dataSource.remote.dto.AdminExamDetailDto
@@ -37,11 +40,14 @@ import com.teEcclesia.exams.domain.model.DeaconsSchoolLevelWithExamCount
 import com.teEcclesia.exams.domain.model.ExamMediaUpload
 import com.teEcclesia.exams.domain.model.ExamSubmissionResult
 import com.teEcclesia.exams.domain.model.GradeSubmissionParam
+import com.teEcclesia.exams.domain.model.LocalExamAnswer
+import com.teEcclesia.exams.domain.model.LocalExamDraft
 import com.teEcclesia.exams.domain.model.QuestionDifficulty
 import com.teEcclesia.exams.domain.model.QuestionTopic
 import com.teEcclesia.exams.domain.model.QuestionTopicLesson
 import com.teEcclesia.exams.domain.model.QuestionType
 import com.teEcclesia.exams.domain.model.SaveBankQuestionParam
+import com.teEcclesia.exams.domain.model.StudentExamStatus
 import com.teEcclesia.exams.domain.model.StudentExamSummary
 import com.teEcclesia.exams.domain.model.SubmitExamParam
 import com.teEcclesia.exams.domain.model.TakeExam
@@ -50,8 +56,13 @@ import com.teEcclesia.shared.data.dataSource.remote.dto.BasePagedData
 import com.teEcclesia.shared.data.dataSource.remote.dto.toPagedData
 import com.teEcclesia.shared.data.shared.BaseRepository
 import com.teEcclesia.shared.domain.config.AppFlavorConfig
+import com.teEcclesia.shared.domain.exception.InternetException
+import com.teEcclesia.shared.domain.exception.NoNetworkException
+import com.teEcclesia.shared.domain.exception.ServerErrorException
+import com.teEcclesia.shared.domain.exception.UsernameOrPhoneNumberAlreadyExistsException
 import com.teEcclesia.shared.domain.utils.PageQuery
 import com.teEcclesia.shared.domain.utils.PagedData
+import com.teEcclesia.shared.domain.utils.getNow
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.timeout
 import io.ktor.client.request.delete
@@ -68,7 +79,9 @@ import io.ktor.http.HttpHeaders
 
 class ExamRepositoryImpl(
     client: HttpClient,
-    private val appFlavorConfig: AppFlavorConfig
+    private val appFlavorConfig: AppFlavorConfig,
+    private val localDataSource: ExamLocalDataSource,
+    private val localFileStorage: ExamLocalFileStorage
 ) : BaseRepository(client), ExamRepository {
 
     override suspend fun getTopics(levelId: Long): List<QuestionTopic> {
@@ -353,20 +366,34 @@ class ExamRepositoryImpl(
     }
 
     override suspend fun getMyExams(pageQuery: PageQuery): PagedData<StudentExamSummary> {
-        return tryToExecute<BasePagedData<StudentExamSummaryDto>> {
+        val page = tryToExecute<BasePagedData<StudentExamSummaryDto>> {
             get("/api/v1/exams/my-exams") {
                 parameter("page", pageQuery.page)
                 parameter("size", pageQuery.size)
             }
         }.toPagedData { it.toDomain() }
+        val inactiveIds = page.data
+            .filter { it.status != StudentExamStatus.ACTIVE }
+            .map { it.id }
+            .toSet()
+        localDataSource.clearStaleInProgressDrafts(inactiveIds)
+        return page
     }
 
     override suspend fun getExamDetailsForSolving(examId: Long): TakeExam {
-        return tryToExecute<TakeExamDto> {
-            get("/api/v1/exams/$examId/details") {
-                header("X-App-Flavor", if (appFlavorConfig.isKidsVersion) FLAVOR_KIDS else FLAVOR_ADULTS)
-            }
-        }.toDomain()
+        return try {
+            tryToExecute<TakeExamDto> {
+                get("/api/v1/exams/$examId/details") {
+                    header("X-App-Flavor", if (appFlavorConfig.isKidsVersion) FLAVOR_KIDS else FLAVOR_ADULTS)
+                }
+            }.toDomain()
+        } catch (e: NoNetworkException) {
+            localDataSource.getDraft(examId)?.exam ?: throw e
+        } catch (e: InternetException) {
+            localDataSource.getDraft(examId)?.exam ?: throw e
+        } catch (e: ServerErrorException) {
+            localDataSource.getDraft(examId)?.exam ?: throw e
+        }
     }
 
     override suspend fun uploadAnswerMedia(
@@ -401,6 +428,90 @@ class ExamRepositoryImpl(
                 }
             }
         }
+    }
+
+    override suspend fun getLocalExamDraft(examId: Long): LocalExamDraft? {
+        return localDataSource.getDraft(examId)
+    }
+
+    override suspend fun getPendingSubmissionDrafts(): List<LocalExamDraft> {
+        return localDataSource.getPendingSubmissionDrafts()
+    }
+
+    override suspend fun saveLocalExamDraft(draft: LocalExamDraft) {
+        localDataSource.saveDraft(draft)
+    }
+
+    override suspend fun clearLocalExamDraft(examId: Long, attemptId: String) {
+        localDataSource.clearDraft(examId, attemptId)
+    }
+
+    override suspend fun submitLocalExamDraft(draft: LocalExamDraft): ExamSubmissionResult {
+        val updatedAnswers = uploadPendingMediaForDraft(draft)
+        val param = draft.toSubmitExamParam(updatedAnswers)
+
+        val result = try {
+            submitExam(draft.exam.id, param)
+        } catch (_: UsernameOrPhoneNumberAlreadyExistsException) {
+            localDataSource.clearDraft(draft.exam.id, draft.exam.attemptId)
+            return ExamSubmissionResult(
+                attemptId = draft.exam.attemptId,
+                examId = draft.exam.id,
+                submittedAt = draft.pendingSubmittedAt ?: getNow()
+            )
+        }
+
+        localDataSource.clearDraft(draft.exam.id, draft.exam.attemptId)
+        return result
+    }
+
+    private suspend fun uploadPendingMediaForDraft(
+        draft: LocalExamDraft
+    ): Map<Long, LocalExamAnswer> {
+        val updatedAnswers = draft.answers.toMutableMap()
+        draft.answers.forEach { (questionId, answer) ->
+            val pending = answer.pendingMedia ?: return@forEach
+            if (answer.uploadedFileRelativePath.isNullOrBlank()) {
+                val bytes = localFileStorage.readFile(pending.localFilePath)
+                if (bytes.isNotEmpty()) {
+                    val uploaded = uploadAnswerMedia(
+                        examId = draft.exam.id,
+                        questionId = questionId,
+                        bytes = bytes,
+                        fileName = pending.fileName,
+                        mimeType = pending.mimeType
+                    )
+                    updatedAnswers[questionId] = answer.copy(
+                        uploadedFileRelativePath = uploaded.relativePath,
+                        uploadedFileUrl = uploaded.publicUrl,
+                        uploadedFileName = pending.fileName,
+                        uploadedFileMimeType = pending.mimeType,
+                        uploadedFileSizeBytes = pending.fileSizeBytes,
+                        audioDurationSeconds = pending.audioDurationSeconds,
+                        pendingMedia = null
+                    )
+                    localDataSource.saveDraft(draft.copy(answers = updatedAnswers))
+                }
+            }
+            localFileStorage.deleteFile(pending.localFilePath)
+        }
+        return updatedAnswers
+    }
+
+    override suspend fun stageLocalMediaFile(
+        examId: Long,
+        attemptId: String,
+        questionId: Long,
+        fileName: String,
+        bytes: ByteArray
+    ): String {
+        return localFileStorage.saveFile(
+            examId = examId,
+            attemptId = attemptId,
+            questionId = questionId,
+            fileName = fileName,
+            bytes = bytes
+        )
     }
 
     private suspend fun uploadExamMedia(

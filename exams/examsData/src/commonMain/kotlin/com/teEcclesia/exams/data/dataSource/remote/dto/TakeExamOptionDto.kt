@@ -19,3 +19,9 @@ fun TakeExamOptionDto.toDomain() = TakeExamOption(
     optionText = optionText,
     imageUrl = imageUrl?.ifEmpty { null }
 )
+
+fun TakeExamOption.toDto() = TakeExamOptionDto(
+    id = id,
+    optionText = optionText,
+    imageUrl = imageUrl
+)

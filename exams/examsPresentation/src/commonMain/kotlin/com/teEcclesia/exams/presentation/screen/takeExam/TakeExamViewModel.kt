@@ -5,13 +5,13 @@ import com.teEcclesia.designsystem.utils.UiText
 import com.teEcclesia.designsystem.utils.compressImage
 import com.teEcclesia.designsystem.utils.getLocalizedErrorMessage
 import com.teEcclesia.exams.domain.model.ExamSubmissionReason
+import com.teEcclesia.exams.domain.model.LocalExamDraft
+import com.teEcclesia.exams.domain.model.LocalExamDraftStatus
+import com.teEcclesia.exams.domain.model.LocalPendingMedia
 import com.teEcclesia.designsystem.components.copticKeyboard.appendCopticText
 import com.teEcclesia.designsystem.components.copticKeyboard.backspaceCopticText
 import com.teEcclesia.exams.domain.model.QuestionType
-import com.teEcclesia.exams.domain.model.SubmitAnswerParam
-import com.teEcclesia.exams.domain.model.SubmitBlankAnswerParam
-import com.teEcclesia.exams.domain.model.SubmitExamParam
-import com.teEcclesia.exams.domain.model.SubmitMatchedPairParam
+import com.teEcclesia.exams.domain.model.TakeExam
 import com.teEcclesia.exams.domain.model.TakeExamQuestion
 import com.teEcclesia.exams.domain.repository.ExamRepository
 import com.teEcclesia.exams.presentation.audio.AudioRecordingData
@@ -19,6 +19,7 @@ import com.teEcclesia.exams.presentation.screen.myExams.MyExamsViewModel.Compani
 import com.teEcclesia.exams.presentation.shared.mapper.mimeTypeFromFileName
 import com.teEcclesia.shared.domain.config.AppFlavorConfig
 import com.teEcclesia.shared.domain.model.toSafeByteArray
+import com.teEcclesia.shared.domain.utils.getNow
 import com.teEcclesia.shared.domain.utils.toUtcInstant
 import io.github.vinceglb.filekit.FileKit
 import io.github.vinceglb.filekit.dialogs.FileKitCameraType
@@ -28,6 +29,7 @@ import io.github.vinceglb.filekit.dialogs.openCameraPicker
 import io.github.vinceglb.filekit.dialogs.openFilePicker
 import io.github.vinceglb.filekit.name
 import io.github.vinceglb.filekit.readBytes
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -36,9 +38,15 @@ import org.jetbrains.compose.resources.getString
 import teecclesia.designsystem.generated.resources.Res
 import teecclesia.designsystem.generated.resources.audio_recording_failed
 import teecclesia.designsystem.generated.resources.captured_photo_label
+import teecclesia.designsystem.generated.resources.exam_auto_submitted_due_to_kill
 import teecclesia.designsystem.generated.resources.exam_auto_submitted_due_to_leaving
+import teecclesia.designsystem.generated.resources.exam_auto_submitted_due_to_time_expired
+import teecclesia.designsystem.generated.resources.exam_kill_warning_message
 import teecclesia.designsystem.generated.resources.exam_leave_warning_message
 import teecclesia.designsystem.generated.resources.exam_leave_warning_title
+import teecclesia.designsystem.generated.resources.exam_media_staged_offline_message
+import teecclesia.designsystem.generated.resources.exam_media_staged_offline_title
+import teecclesia.designsystem.generated.resources.exam_saved_locally_pending_sync
 import teecclesia.designsystem.generated.resources.exam_screenshot_warning_message
 import teecclesia.designsystem.generated.resources.exam_screenshot_warning_title
 import teecclesia.designsystem.generated.resources.exam_submitted_successfully
@@ -83,22 +91,39 @@ class TakeExamViewModel(
                 } else {
                     examRepository.getExamDetailsForSolving(examId)
                 }
-                val initialAnswers = exam.questions
-                    .filter { it.questionType == QuestionType.ORDERING }
-                    .associate { question ->
-                        question.id to StudentQuestionAnswerState(
-                            orderedOptionIds = question.options.map { it.id }
+                if (isPreview) {
+                    val initialAnswers = buildInitialOrderingAnswers(exam)
+                    updateState {
+                        it.copy(
+                            exam = exam,
+                            answers = initialAnswers,
+                            isLoading = false,
+                            isError = false
                         )
                     }
-                updateState {
-                    it.copy(
-                        exam = exam,
-                        answers = initialAnswers,
-                        isLoading = false,
-                        isError = false
-                    )
+                    startCountdown(exam.endAt)
+                    return@launch
                 }
-                startCountdown(exam.endAt)
+
+                val existingDraft = examRepository.getLocalExamDraft(examId)
+                val matchingDraft = existingDraft?.takeIf { it.exam.attemptId == exam.attemptId }
+                if (matchingDraft != null) {
+                    handleExistingDraft(exam, matchingDraft)
+                } else {
+                    val initialAnswers = buildInitialOrderingAnswers(exam)
+                    updateState {
+                        it.copy(
+                            exam = exam,
+                            answers = initialAnswers,
+                            leaveCount = 0,
+                            killCount = 0,
+                            isLoading = false,
+                            isError = false
+                        )
+                    }
+                    persistCurrentDraft(isSessionActive = true)
+                    startCountdown(exam.endAt)
+                }
             },
             onException = { throwable ->
                 updateState { it.copy(isLoading = false, isError = true) }
@@ -111,6 +136,69 @@ class TakeExamViewModel(
         )
     }
 
+    private fun buildInitialOrderingAnswers(exam: TakeExam): Map<Long, StudentQuestionAnswerState> {
+        return exam.questions
+            .filter { it.questionType == QuestionType.ORDERING }
+            .associate { question ->
+                question.id to StudentQuestionAnswerState(
+                    orderedOptionIds = question.options.map { it.id }
+                )
+            }
+    }
+
+    private suspend fun handleExistingDraft(exam: TakeExam, draft: LocalExamDraft) {
+        val restoredAnswers = draft.answers.mapValues { (_, ans) -> ans.toUiState() }
+        updateState {
+            it.copy(
+                exam = exam,
+                answers = restoredAnswers,
+                leaveCount = draft.backgroundLeaveCount,
+                killCount = draft.killCount,
+                isLoading = false,
+                isError = false
+            )
+        }
+
+        if (draft.status == LocalExamDraftStatus.READY_TO_SUBMIT) {
+            submitPendingDraft(draft)
+            return
+        }
+
+        if (getNow() > exam.endAt) {
+            showSnackBar(
+                title = UiText.StringRes(Res.string.exam_auto_submitted_due_to_time_expired),
+                isSuccess = false,
+                duration = WARNING_SNACKBAR_DURATION_MS
+            )
+            submitExam(reason = ExamSubmissionReason.TIME_EXPIRED, recordedAt = exam.endAt)
+            return
+        }
+
+        if (draft.isSessionActive) {
+            val nextKillCount = draft.killCount + 1
+            updateState { it.copy(killCount = nextKillCount) }
+            if (nextKillCount >= MAX_KILL_COUNT) {
+                showSnackBar(
+                    title = UiText.StringRes(Res.string.exam_auto_submitted_due_to_kill),
+                    isSuccess = false,
+                    duration = WARNING_SNACKBAR_DURATION_MS
+                )
+                submitExam(reason = ExamSubmissionReason.REPEATED_APP_KILL, recordedAt = getNow())
+                return
+            } else {
+                showSnackBar(
+                    title = UiText.StringRes(Res.string.exam_leave_warning_title),
+                    message = UiText.StringRes(Res.string.exam_kill_warning_message),
+                    isSuccess = false,
+                    duration = WARNING_SNACKBAR_DURATION_MS
+                )
+            }
+        }
+
+        persistCurrentDraft(isSessionActive = true)
+        startCountdown(exam.endAt)
+    }
+
     @OptIn(ExperimentalTime::class)
     private fun startCountdown(endAt: LocalDateTime) {
         timerJob?.cancel()
@@ -119,7 +207,19 @@ class TakeExamViewModel(
             while (isActive) {
                 val remaining = (endInstant - Clock.System.now()).inWholeSeconds.coerceAtLeast(0L)
                 updateState { it.copy(remainingSeconds = remaining) }
-                if (remaining <= 0L) break
+                if (remaining <= 0L) {
+                    if (!state.value.isPreview && !state.value.isSubmitting) {
+                        launch(context = dispatchers.main) {
+                            showSnackBar(
+                                title = UiText.StringRes(Res.string.exam_auto_submitted_due_to_time_expired),
+                                isSuccess = false,
+                                duration = WARNING_SNACKBAR_DURATION_MS
+                            )
+                            submitExam(reason = ExamSubmissionReason.TIME_EXPIRED, recordedAt = endAt)
+                        }
+                    }
+                    break
+                }
                 delay(TICKER_INTERVAL_MS.milliseconds)
             }
         }
@@ -151,6 +251,7 @@ class TakeExamViewModel(
 
         if (nextLeaveCount < MAX_LEAVE_COUNT) {
             launch {
+                persistCurrentDraft(isSessionActive = true)
                 val warningMessage = getString(
                     Res.string.exam_leave_warning_message,
                     nextLeaveCount,
@@ -423,22 +524,38 @@ class TakeExamViewModel(
             return
         }
         updateAnswer(questionId) { it.copy(isUploading = true) }
-        val uploaded = examRepository.uploadAnswerMedia(
-            examId = examId,
-            questionId = questionId,
-            bytes = compressedBytes,
-            fileName = effectiveFileName,
-            mimeType = effectiveMimeType
-        )
-        updateAnswer(questionId) {
-            it.copy(
-                uploadedFileUrl = uploaded.publicUrl,
-                uploadedFileRelativePath = uploaded.relativePath,
-                uploadedFileName = uploaded.fileName,
-                uploadedFileMimeType = uploaded.mimeType,
-                uploadedFileSizeBytes = uploaded.sizeBytes,
-                localFileBytes = compressedBytes.toSafeByteArray(),
-                isUploading = false
+        val attemptId = state.value.exam?.attemptId.orEmpty()
+        try {
+            val uploaded = examRepository.uploadAnswerMedia(
+                examId = examId,
+                questionId = questionId,
+                bytes = compressedBytes,
+                fileName = effectiveFileName,
+                mimeType = effectiveMimeType
+            )
+            updateAnswer(questionId) {
+                it.copy(
+                    uploadedFileUrl = uploaded.publicUrl,
+                    uploadedFileRelativePath = uploaded.relativePath,
+                    uploadedFileName = uploaded.fileName,
+                    uploadedFileMimeType = uploaded.mimeType,
+                    uploadedFileSizeBytes = uploaded.sizeBytes,
+                    localFileBytes = compressedBytes.toSafeByteArray(),
+                    pendingMedia = null,
+                    isUploading = false
+                )
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Throwable) {
+            stageMediaOffline(
+                questionId = questionId,
+                attemptId = attemptId,
+                bytes = compressedBytes,
+                fileName = effectiveFileName,
+                mimeType = effectiveMimeType,
+                audioDurationSeconds = null,
+                includeLocalFileBytes = true
             )
         }
     }
@@ -452,6 +569,7 @@ class TakeExamViewModel(
                 uploadedFileMimeType = null,
                 uploadedFileSizeBytes = null,
                 localFileBytes = null,
+                pendingMedia = null,
                 isUploading = false
             )
         }
@@ -561,23 +679,39 @@ class TakeExamViewModel(
                 isUploading = true
             )
         }
+        val attemptId = state.value.exam?.attemptId.orEmpty()
         launch(
             block = {
-                val uploaded = examRepository.uploadAnswerMedia(
-                    examId = examId,
-                    questionId = questionId,
-                    bytes = recording.bytes,
-                    fileName = recording.fileName,
-                    mimeType = recording.mimeType
-                )
-                updateAnswer(questionId) {
-                    it.copy(
-                        uploadedFileUrl = uploaded.publicUrl,
-                        uploadedFileRelativePath = uploaded.relativePath,
-                        uploadedFileName = uploaded.fileName,
-                        uploadedFileMimeType = uploaded.mimeType,
-                        uploadedFileSizeBytes = uploaded.sizeBytes,
-                        isUploading = false
+                try {
+                    val uploaded = examRepository.uploadAnswerMedia(
+                        examId = examId,
+                        questionId = questionId,
+                        bytes = recording.bytes,
+                        fileName = recording.fileName,
+                        mimeType = recording.mimeType
+                    )
+                    updateAnswer(questionId) {
+                        it.copy(
+                            uploadedFileUrl = uploaded.publicUrl,
+                            uploadedFileRelativePath = uploaded.relativePath,
+                            uploadedFileName = uploaded.fileName,
+                            uploadedFileMimeType = uploaded.mimeType,
+                            uploadedFileSizeBytes = uploaded.sizeBytes,
+                            pendingMedia = null,
+                            isUploading = false
+                        )
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Throwable) {
+                    stageMediaOffline(
+                        questionId = questionId,
+                        attemptId = attemptId,
+                        bytes = recording.bytes,
+                        fileName = recording.fileName,
+                        mimeType = recording.mimeType,
+                        audioDurationSeconds = recording.durationSeconds,
+                        includeLocalFileBytes = false
                     )
                 }
             },
@@ -610,6 +744,7 @@ class TakeExamViewModel(
                 uploadedFileName = null,
                 uploadedFileMimeType = null,
                 uploadedFileSizeBytes = null,
+                pendingMedia = null,
                 isUploading = false
             )
         }
@@ -624,6 +759,9 @@ class TakeExamViewModel(
             val updated = current.answers.toMutableMap()
             updated[questionId] = transform(existing)
             current.copy(answers = updated)
+        }
+        if (!state.value.isPreview) {
+            launch { persistCurrentDraft(isSessionActive = true) }
         }
     }
 
@@ -642,8 +780,12 @@ class TakeExamViewModel(
         submitExam(reason = ExamSubmissionReason.NORMAL)
     }
 
-    private fun submitExam(reason: ExamSubmissionReason) {
+    private fun submitExam(
+        reason: ExamSubmissionReason,
+        recordedAt: LocalDateTime = getNow()
+    ) {
         val current = state.value
+        val currentExam = current.exam ?: return
         if (current.isPreview || current.isSubmitting) return
         updateState {
             it.copy(
@@ -652,116 +794,103 @@ class TakeExamViewModel(
                 isSubmitting = true
             )
         }
-        val currentAnswers = state.value.answers
-        val orderedQuestions = state.value.exam?.questions.orEmpty()
-
-        val answerParams = orderedQuestions.map { question ->
-            buildSubmitAnswerParam(
-                question = question,
-                ans = currentAnswers[question.id] ?: StudentQuestionAnswerState()
-            )
-        }
-
+        val readyDraft = state.value.toLocalDraft(
+            exam = currentExam,
+            isSessionActive = false,
+            status = LocalExamDraftStatus.READY_TO_SUBMIT,
+            pendingSubmissionReason = reason,
+            pendingSubmittedAt = recordedAt
+        )
         launch(
             block = {
-                examRepository.submitExam(
-                    examId,
-                    SubmitExamParam(
-                        answers = answerParams,
-                        submissionReason = reason
-                    )
-                )
-                snackBarManager.showSnackBar(
-                    title = UiText.StringRes(Res.string.exam_submitted_successfully),
-                    isSuccess = true
-                )
-                popBackStack(EXAM_SUBMITTED to true)
+                examRepository.saveLocalExamDraft(readyDraft)
+                submitPendingDraftInternal(readyDraft)
             },
-            onException = { throwable ->
-                updateState { it.copy(isSubmitting = false) }
-                showSnackBar(
-                    title = UiText.StringRes(Res.string.failed_to_submit_exam),
-                    message = getLocalizedErrorMessage(throwable),
-                    isSuccess = false
-                )
-            }
+            onException = ::handleSubmitFailure
         )
     }
 
-    private fun buildSubmitAnswerParam(
-        question: TakeExamQuestion,
-        ans: StudentQuestionAnswerState
-    ): SubmitAnswerParam {
-        return SubmitAnswerParam(
-            questionId = question.id,
-            answerText = if (
-                question.questionType == QuestionType.SHORT_ANSWER ||
-                question.questionType == QuestionType.ESSAY
-            ) {
-                ans.text.trim()
-            } else {
-                null
-            },
-            selectedBoolean = if (question.questionType == QuestionType.TRUE_FALSE) {
-                ans.selectedBoolean
-            } else {
-                null
-            },
-            selectedOptionIds = if (
-                question.questionType == QuestionType.MULTIPLE_CHOICE_SINGLE ||
-                question.questionType == QuestionType.MULTIPLE_CHOICE_MULTI
-            ) {
-                ans.selectedOptionIds
-            } else {
-                null
-            },
-            matchedPairs = if (question.questionType == QuestionType.MATCHING) {
-                ans.matchedPairs.entries.map { entry ->
-                    SubmitMatchedPairParam(
-                        leftOptionId = entry.key,
-                        rightMatchKey = entry.value
-                    )
-                }
-            } else {
-                null
-            },
-            orderedOptionIds = if (question.questionType == QuestionType.ORDERING) {
-                ans.orderedOptionIds
-            } else {
-                null
-            },
-            blankAnswers = if (question.questionType == QuestionType.FILL_IN_THE_BLANK) {
-                ans.blankAnswers.entries
-                    .sortedBy { it.key }
-                    .map { entry ->
-                        SubmitBlankAnswerParam(
-                            blankIndex = entry.key,
-                            text = entry.value.trim()
-                        )
-                    }
-            } else {
-                null
-            },
-            fileUrl = if (
-                question.questionType == QuestionType.FILE_UPLOAD ||
-                question.questionType == QuestionType.AUDIO_RECORDING
-            ) {
-                ans.uploadedFileRelativePath
-            } else {
-                null
-            },
-            fileName = ans.uploadedFileName,
-            fileMimeType = ans.uploadedFileMimeType,
-            fileSizeBytes = ans.uploadedFileSizeBytes,
-            audioDurationSeconds = if (
-                question.questionType == QuestionType.AUDIO_RECORDING &&
-                !ans.uploadedFileRelativePath.isNullOrBlank()
-            ) {
-                ans.audioDurationSeconds
-            } else {
-                null
-            }
+    private fun submitPendingDraft(draft: LocalExamDraft) {
+        if (state.value.isSubmitting) return
+        updateState { it.copy(isSubmitting = true) }
+        launch(
+            block = { submitPendingDraftInternal(draft) },
+            onException = ::handleSubmitFailure
         )
+    }
+
+    private fun handleSubmitFailure(throwable: Throwable) {
+        updateState { it.copy(isSubmitting = false) }
+        snackBarManager.showSnackBar(
+            title = UiText.StringRes(Res.string.failed_to_submit_exam),
+            message = UiText.StringRes(Res.string.exam_saved_locally_pending_sync),
+            isSuccess = false
+        )
+        popBackStack(EXAM_SUBMITTED to true)
+    }
+
+    private suspend fun submitPendingDraftInternal(draft: LocalExamDraft) {
+        examRepository.submitLocalExamDraft(draft)
+        snackBarManager.showSnackBar(
+            title = UiText.StringRes(Res.string.exam_submitted_successfully),
+            isSuccess = true
+        )
+        popBackStack(EXAM_SUBMITTED to true)
+    }
+
+    private suspend fun stageMediaOffline(
+        questionId: Long,
+        attemptId: String,
+        bytes: ByteArray,
+        fileName: String,
+        mimeType: String,
+        audioDurationSeconds: Int?,
+        includeLocalFileBytes: Boolean
+    ) {
+        val localPath = examRepository.stageLocalMediaFile(
+            examId = examId,
+            attemptId = attemptId,
+            questionId = questionId,
+            fileName = fileName,
+            bytes = bytes
+        )
+        updateAnswer(questionId) {
+            it.copy(
+                uploadedFileUrl = null,
+                uploadedFileRelativePath = null,
+                uploadedFileName = fileName,
+                uploadedFileMimeType = mimeType,
+                uploadedFileSizeBytes = bytes.size.toLong(),
+                localFileBytes = if (includeLocalFileBytes) bytes.toSafeByteArray() else it.localFileBytes,
+                pendingMedia = LocalPendingMedia(
+                    localFilePath = localPath,
+                    fileName = fileName,
+                    mimeType = mimeType,
+                    fileSizeBytes = bytes.size.toLong(),
+                    audioDurationSeconds = audioDurationSeconds
+                ),
+                isUploading = false
+            )
+        }
+        showSnackBar(
+            title = UiText.StringRes(Res.string.exam_media_staged_offline_title),
+            message = UiText.StringRes(Res.string.exam_media_staged_offline_message),
+            isSuccess = false
+        )
+    }
+
+    private suspend fun persistCurrentDraft(isSessionActive: Boolean) {
+        val current = state.value
+        val currentExam = current.exam ?: return
+        if (current.isPreview) return
+        val draft = current.toLocalDraft(
+            exam = currentExam,
+            isSessionActive = isSessionActive,
+            status = LocalExamDraftStatus.IN_PROGRESS,
+            pendingSubmissionReason = null,
+            pendingSubmittedAt = null
+        )
+        examRepository.saveLocalExamDraft(draft)
     }
 
     override fun onToggleCopticKeyboardMode() {
@@ -842,6 +971,7 @@ class TakeExamViewModel(
     private companion object {
         const val TICKER_INTERVAL_MS = 1000L
         const val MAX_LEAVE_COUNT = 3
+        const val MAX_KILL_COUNT = 2
         const val WARNING_SNACKBAR_DURATION_MS = 3000L
         const val MAX_SINGLE_INPUT_CHARS = 20
         const val MAX_SINGLE_LINE_CHARS = 150

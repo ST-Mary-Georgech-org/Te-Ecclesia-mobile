@@ -1,10 +1,14 @@
 package com.teEcclesia.exams.presentation.screen.addExam
 
 import com.teEcclesia.exams.domain.model.AdminBankQuestionSummary
+import com.teEcclesia.exams.domain.model.AdminBlockedUser
+import com.teEcclesia.exams.domain.model.AdminExamAttendanceEvent
 import com.teEcclesia.exams.domain.model.BankInventoryItem
 import com.teEcclesia.exams.domain.model.QuestionDifficulty
 import com.teEcclesia.exams.domain.model.QuestionTopic
 import com.teEcclesia.exams.domain.model.QuestionType
+import com.teEcclesia.identity.domain.model.attendance.ChurchService
+import com.teEcclesia.identity.domain.model.attendance.ServiceEventSearchItem
 import com.teEcclesia.lookups.domain.model.LookupResponse
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -12,6 +16,9 @@ import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.StringResource
 import teecclesia.designsystem.generated.resources.Res
 import teecclesia.designsystem.generated.resources.end_time_must_be_after_start_time
+import teecclesia.designsystem.generated.resources.error_exam_attendance_events_required
+import teecclesia.designsystem.generated.resources.error_exam_attendance_percentage_invalid
+import teecclesia.designsystem.generated.resources.error_exam_attendance_percentage_required
 import teecclesia.designsystem.generated.resources.error_exam_end_required
 import teecclesia.designsystem.generated.resources.error_exam_rules_invalid
 import teecclesia.designsystem.generated.resources.error_exam_score_invalid
@@ -78,8 +85,53 @@ data class AddExamUiState(
     val isLoadingPinBank: Boolean = false,
     val isLoadingMorePinBank: Boolean = false,
     val isPinBankError: Boolean = false,
+    val blockedUsers: List<AdminBlockedUser> = emptyList(),
+    val isBlockedUsersSheetVisible: Boolean = false,
+    val blockedUserSearchQuery: String = "",
+    val filterBlockedUsersByLevel: Boolean = true,
+    val availableBlockedUsers: List<AdminBlockedUser> = emptyList(),
+    val isLoadingBlockedUsers: Boolean = false,
+    val isLoadingMoreBlockedUsers: Boolean = false,
+    val isBlockedUsersError: Boolean = false,
+    val minAttendancePercentageText: String = "",
+    val selectedAttendanceEvents: List<AdminExamAttendanceEvent> = emptyList(),
+    val isAttendanceEventsSheetVisible: Boolean = false,
+    val eventSearchQuery: String = "",
+    val availableServices: List<ChurchService> = emptyList(),
+    val selectedServiceFilter: ChurchService? = null,
+    val isServiceFilterDropdownExpanded: Boolean = false,
+    val eventFromDateFilter: LocalDate? = null,
+    val eventToDateFilter: LocalDate? = null,
+    val isEventFromDatePickerVisible: Boolean = false,
+    val isEventToDatePickerVisible: Boolean = false,
+    val availableAttendanceEvents: List<ServiceEventSearchItem> = emptyList(),
+    val isLoadingAttendanceEvents: Boolean = false,
+    val isLoadingMoreAttendanceEvents: Boolean = false,
+    val isAttendanceEventsError: Boolean = false,
     val isSaving: Boolean = false
 )
+
+fun AddExamUiState.parsedMinAttendancePercentage(): Int? {
+    val trimmed = minAttendancePercentageText.trim()
+    if (trimmed.isEmpty()) return null
+    return trimmed.toIntOrNull()
+}
+
+fun AddExamUiState.attendanceBlockingValidationError(): StringResource? {
+    val trimmed = minAttendancePercentageText.trim()
+    if (trimmed.isNotEmpty()) {
+        val parsed = trimmed.toIntOrNull()
+        if (parsed == null || parsed !in 1..100) {
+            return Res.string.error_exam_attendance_percentage_invalid
+        }
+        if (selectedAttendanceEvents.isEmpty()) {
+            return Res.string.error_exam_attendance_events_required
+        }
+    } else if (selectedAttendanceEvents.isNotEmpty()) {
+        return Res.string.error_exam_attendance_percentage_required
+    }
+    return null
+}
 
 fun AddExamUiState.parsedTotalScore(): Double? {
     return totalScoreText.toDoubleOrNull()?.takeIf { it > 0.0 }
@@ -221,6 +273,7 @@ fun AddExamUiState.firstValidationErrorResource(): StringResource? {
         isEndBeforeOrEqualStart() -> Res.string.end_time_must_be_after_start_time
         structureItems.isEmpty() -> Res.string.error_exam_structure_required
         hasInvalidRules() -> Res.string.error_exam_rules_invalid
+        attendanceBlockingValidationError() != null -> attendanceBlockingValidationError()
         else -> null
     }
 }

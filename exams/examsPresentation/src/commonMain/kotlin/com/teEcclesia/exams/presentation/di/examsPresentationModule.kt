@@ -30,7 +30,9 @@ val examsPresentationModule = module {
             levelName = params.get(1),
             examId = params.values.getOrNull(2) as? Long,
             examRepository = get(),
-            lookupRepository = get()
+            lookupRepository = get(),
+            profileRepository = get(),
+            attendanceRepository = get()
         )
     }
     viewModel { params ->

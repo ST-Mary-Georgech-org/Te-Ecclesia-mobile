@@ -54,9 +54,13 @@ import teecclesia.designsystem.generated.resources.status_fully_graded
 import teecclesia.designsystem.generated.resources.status_manually_graded
 import teecclesia.designsystem.generated.resources.status_pending_manual_review
 import teecclesia.designsystem.generated.resources.submission_filter_archived
+import teecclesia.designsystem.generated.resources.submission_reason_badge_app_kill
 import teecclesia.designsystem.generated.resources.submission_reason_badge_back_exit
 import teecclesia.designsystem.generated.resources.submission_reason_badge_backgrounding
+import teecclesia.designsystem.generated.resources.submission_reason_badge_time_expired
+import teecclesia.designsystem.generated.resources.submission_reason_repeated_app_kill
 import teecclesia.designsystem.generated.resources.submission_reason_repeated_backgrounding
+import teecclesia.designsystem.generated.resources.submission_reason_time_expired
 import teecclesia.designsystem.generated.resources.submission_reason_user_back_exit
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -238,6 +242,8 @@ fun ExamSubmissionReason.toBadgeLabelResource(): StringResource? {
         ExamSubmissionReason.NORMAL -> null
         ExamSubmissionReason.USER_BACK_EXIT -> Res.string.submission_reason_badge_back_exit
         ExamSubmissionReason.REPEATED_BACKGROUNDING -> Res.string.submission_reason_badge_backgrounding
+        ExamSubmissionReason.REPEATED_APP_KILL -> Res.string.submission_reason_badge_app_kill
+        ExamSubmissionReason.TIME_EXPIRED -> Res.string.submission_reason_badge_time_expired
     }
 }
 
@@ -246,6 +252,8 @@ fun ExamSubmissionReason.toBannerMessageResource(): StringResource? {
         ExamSubmissionReason.NORMAL -> null
         ExamSubmissionReason.USER_BACK_EXIT -> Res.string.submission_reason_user_back_exit
         ExamSubmissionReason.REPEATED_BACKGROUNDING -> Res.string.submission_reason_repeated_backgrounding
+        ExamSubmissionReason.REPEATED_APP_KILL -> Res.string.submission_reason_repeated_app_kill
+        ExamSubmissionReason.TIME_EXPIRED -> Res.string.submission_reason_time_expired
     }
 }
 
@@ -254,6 +262,8 @@ fun ExamSubmissionReason.toBadgeColor(colorScheme: ColorScheme): Color {
         ExamSubmissionReason.NORMAL -> colorScheme.primary
         ExamSubmissionReason.USER_BACK_EXIT -> colorScheme.tertiary
         ExamSubmissionReason.REPEATED_BACKGROUNDING -> colorScheme.error
+        ExamSubmissionReason.REPEATED_APP_KILL -> colorScheme.error
+        ExamSubmissionReason.TIME_EXPIRED -> colorScheme.tertiary
     }
 }
 

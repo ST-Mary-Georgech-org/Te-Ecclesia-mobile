@@ -1,5 +1,6 @@
 plugins {
     id("teecclesia.kmp.feature.data")
+    id("teecclesia.kmp.room")
 }
 
 kotlin {

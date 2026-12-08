@@ -23,7 +23,9 @@ data class StudentExamSummaryDto(
     @SerialName("status")
     val status: StudentExamStatus,
     @SerialName("questionCount")
-    val questionCount: Int
+    val questionCount: Int,
+    @SerialName("blockInfo")
+    val blockInfo: StudentExamBlockInfoDto? = null
 )
 
 fun StudentExamSummaryDto.toDomain() = StudentExamSummary(
@@ -34,5 +36,6 @@ fun StudentExamSummaryDto.toDomain() = StudentExamSummary(
     startAt = startAt.toLocalDateTimeOrDefault(),
     endAt = endAt.toLocalDateTimeOrDefault(),
     status = status,
-    questionCount = questionCount
+    questionCount = questionCount,
+    blockInfo = blockInfo?.toDomain()
 )

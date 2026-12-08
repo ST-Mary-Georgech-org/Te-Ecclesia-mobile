@@ -10,5 +10,6 @@ data class StudentExamSummary(
     val startAt: LocalDateTime,
     val endAt: LocalDateTime,
     val status: StudentExamStatus,
-    val questionCount: Int
+    val questionCount: Int,
+    val blockInfo: StudentExamBlockInfo?
 )

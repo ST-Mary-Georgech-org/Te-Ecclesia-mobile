@@ -1,5 +1,6 @@
 package com.teEcclesia.exams.presentation.screen.takeExam
 
+import com.teEcclesia.exams.domain.model.LocalPendingMedia
 import com.teEcclesia.shared.domain.model.SafeByteArray
 
 data class StudentQuestionAnswerState(
@@ -18,5 +19,6 @@ data class StudentQuestionAnswerState(
     val localFileBytes: SafeByteArray? = null,
     val localAudioBytes: SafeByteArray? = null,
     val audioDurationSeconds: Int = 0,
+    val pendingMedia: LocalPendingMedia? = null,
     val isUploading: Boolean = false
 )

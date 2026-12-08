@@ -1,10 +1,14 @@
 package com.teEcclesia.exams.presentation.screen.addExam
 
 import com.teEcclesia.exams.domain.model.AdminBankQuestionSummary
+import com.teEcclesia.exams.domain.model.AdminBlockedUser
+import com.teEcclesia.exams.domain.model.AdminExamAttendanceEvent
 import com.teEcclesia.exams.domain.model.QuestionDifficulty
 import com.teEcclesia.exams.domain.model.QuestionTopic
 import com.teEcclesia.exams.domain.model.QuestionTopicLesson
 import com.teEcclesia.exams.domain.model.QuestionType
+import com.teEcclesia.identity.domain.model.attendance.ChurchService
+import com.teEcclesia.identity.domain.model.attendance.ServiceEventSearchItem
 import com.teEcclesia.lookups.domain.model.LookupResponse
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
@@ -62,5 +66,32 @@ interface AddExamInteractionListener {
     fun onSelectPinQuestion(question: AdminBankQuestionSummary)
     fun onLoadMorePinQuestions()
     fun onRetryPinQuestions()
+    fun onClickSelectBlockedUsers()
+    fun onDismissBlockedUsersSheet()
+    fun onBlockedUserSearchQueryChange(query: String)
+    fun onToggleFilterBlockedUsersByLevel()
+    fun onToggleBlockedUser(user: AdminBlockedUser)
+    fun onRemoveBlockedUser(user: AdminBlockedUser)
+    fun onLoadMoreBlockedUsers()
+    fun onRetryBlockedUsers()
+    fun onMinAttendancePercentageChange(text: String)
+    fun onClickSelectAttendanceEvents()
+    fun onDismissAttendanceEventsSheet()
+    fun onEventSearchQueryChange(query: String)
+    fun onToggleServiceFilterDropdown()
+    fun onDismissServiceFilterDropdown()
+    fun onSelectServiceFilter(service: ChurchService?)
+    fun onClickEventFromDate()
+    fun onEventFromDateSelected(date: LocalDate)
+    fun onClearEventFromDate()
+    fun onDismissEventFromDatePicker()
+    fun onClickEventToDate()
+    fun onEventToDateSelected(date: LocalDate)
+    fun onClearEventToDate()
+    fun onDismissEventToDatePicker()
+    fun onToggleAttendanceEvent(event: ServiceEventSearchItem)
+    fun onRemoveAttendanceEvent(event: AdminExamAttendanceEvent)
+    fun onLoadMoreAttendanceEvents()
+    fun onRetryAttendanceEvents()
     fun onClickSave()
 }

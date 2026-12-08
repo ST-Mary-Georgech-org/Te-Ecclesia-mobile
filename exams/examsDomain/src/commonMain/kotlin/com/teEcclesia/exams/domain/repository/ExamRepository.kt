@@ -14,6 +14,7 @@ import com.teEcclesia.exams.domain.model.DeaconsSchoolLevelWithExamCount
 import com.teEcclesia.exams.domain.model.ExamMediaUpload
 import com.teEcclesia.exams.domain.model.ExamSubmissionResult
 import com.teEcclesia.exams.domain.model.GradeSubmissionParam
+import com.teEcclesia.exams.domain.model.LocalExamDraft
 import com.teEcclesia.exams.domain.model.QuestionDifficulty
 import com.teEcclesia.exams.domain.model.QuestionTopic
 import com.teEcclesia.exams.domain.model.QuestionTopicLesson
@@ -105,4 +106,16 @@ interface ExamRepository {
 
     suspend fun submitExam(examId: Long, param: SubmitExamParam): ExamSubmissionResult
     suspend fun downloadFileBytes(url: String): ByteArray
+    suspend fun getLocalExamDraft(examId: Long): LocalExamDraft?
+    suspend fun getPendingSubmissionDrafts(): List<LocalExamDraft>
+    suspend fun saveLocalExamDraft(draft: LocalExamDraft)
+    suspend fun clearLocalExamDraft(examId: Long, attemptId: String)
+    suspend fun submitLocalExamDraft(draft: LocalExamDraft): ExamSubmissionResult
+    suspend fun stageLocalMediaFile(
+        examId: Long,
+        attemptId: String,
+        questionId: Long,
+        fileName: String,
+        bytes: ByteArray
+    ): String
 }

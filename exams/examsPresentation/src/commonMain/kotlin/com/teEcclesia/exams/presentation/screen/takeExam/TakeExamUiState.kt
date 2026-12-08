@@ -1,10 +1,16 @@
 package com.teEcclesia.exams.presentation.screen.takeExam
 
+import com.teEcclesia.exams.domain.model.ExamSubmissionReason
+import com.teEcclesia.exams.domain.model.LocalExamAnswer
+import com.teEcclesia.exams.domain.model.LocalExamDraft
+import com.teEcclesia.exams.domain.model.LocalExamDraftStatus
 import com.teEcclesia.exams.domain.model.QuestionType
 import com.teEcclesia.exams.domain.model.TakeExam
 import com.teEcclesia.exams.domain.model.TakeExamQuestion
 import com.teEcclesia.exams.presentation.shared.mapper.extractBlankIndices
 import com.teEcclesia.shared.domain.model.SafeByteArray
+import com.teEcclesia.shared.domain.utils.getNow
+import kotlinx.datetime.LocalDateTime
 
 private const val SECONDS_PER_MINUTE = 60L
 private const val SECONDS_PER_HOUR = 3600L
@@ -25,6 +31,7 @@ data class TakeExamUiState(
     val showConfirmDialog: Boolean = false,
     val showExitConfirmDialog: Boolean = false,
     val leaveCount: Int = 0,
+    val killCount: Int = 0,
     val isPickingMedia: Boolean = false,
     val zoomImageUrl: String? = null,
     val zoomLocalImageBytes: SafeByteArray? = null,
@@ -85,11 +92,13 @@ fun TakeExamUiState.isQuestionAnswered(question: TakeExamQuestion): Boolean {
         }
 
         QuestionType.FILE_UPLOAD -> {
-            !ans.uploadedFileRelativePath.isNullOrBlank() && !ans.isUploading
+            (!ans.uploadedFileRelativePath.isNullOrBlank() || ans.pendingMedia != null) && !ans.isUploading
         }
 
         QuestionType.AUDIO_RECORDING -> {
-            !isKidsVersion && !ans.uploadedFileRelativePath.isNullOrBlank() && !ans.isUploading
+            !isKidsVersion &&
+                (!ans.uploadedFileRelativePath.isNullOrBlank() || ans.pendingMedia != null) &&
+                !ans.isUploading
         }
     }
 }
@@ -125,4 +134,61 @@ fun TakeExamUiState.formatRemainingClock(): String {
     val minutes = (totalSeconds % SECONDS_PER_HOUR) / SECONDS_PER_MINUTE
     val seconds = totalSeconds % SECONDS_PER_MINUTE
     return "${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}"
+}
+
+fun TakeExamUiState.toLocalDraft(
+    exam: TakeExam,
+    isSessionActive: Boolean,
+    status: LocalExamDraftStatus,
+    pendingSubmissionReason: ExamSubmissionReason?,
+    pendingSubmittedAt: LocalDateTime?
+): LocalExamDraft {
+    val localAnswers = answers.mapValues { (questionId, ans) ->
+        LocalExamAnswer(
+            questionId = questionId,
+            text = ans.text,
+            selectedBoolean = ans.selectedBoolean,
+            selectedOptionIds = ans.selectedOptionIds,
+            matchedPairs = ans.matchedPairs,
+            orderedOptionIds = ans.orderedOptionIds,
+            blankAnswers = ans.blankAnswers,
+            uploadedFileRelativePath = ans.uploadedFileRelativePath,
+            uploadedFileUrl = ans.uploadedFileUrl,
+            uploadedFileName = ans.uploadedFileName,
+            uploadedFileMimeType = ans.uploadedFileMimeType,
+            uploadedFileSizeBytes = ans.uploadedFileSizeBytes,
+            audioDurationSeconds = ans.audioDurationSeconds,
+            pendingMedia = ans.pendingMedia
+        )
+    }
+    return LocalExamDraft(
+        userId = "",
+        exam = exam,
+        answers = localAnswers,
+        backgroundLeaveCount = leaveCount,
+        killCount = killCount,
+        isSessionActive = isSessionActive,
+        status = status,
+        pendingSubmissionReason = pendingSubmissionReason,
+        pendingSubmittedAt = pendingSubmittedAt,
+        lastUpdatedAt = getNow()
+    )
+}
+
+fun LocalExamAnswer.toUiState(): StudentQuestionAnswerState {
+    return StudentQuestionAnswerState(
+        text = text,
+        selectedBoolean = selectedBoolean,
+        selectedOptionIds = selectedOptionIds,
+        matchedPairs = matchedPairs,
+        orderedOptionIds = orderedOptionIds,
+        blankAnswers = blankAnswers,
+        uploadedFileUrl = uploadedFileUrl,
+        uploadedFileRelativePath = uploadedFileRelativePath,
+        uploadedFileName = uploadedFileName,
+        uploadedFileMimeType = uploadedFileMimeType,
+        uploadedFileSizeBytes = uploadedFileSizeBytes,
+        audioDurationSeconds = audioDurationSeconds ?: 0,
+        pendingMedia = pendingMedia
+    )
 }

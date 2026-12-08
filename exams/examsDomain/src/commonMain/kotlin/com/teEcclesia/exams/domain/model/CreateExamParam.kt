@@ -13,5 +13,8 @@ data class CreateExamParam(
     val startAt: LocalDateTime,
     val endAt: LocalDateTime,
     val blueprintRules: List<CreateBlueprintRuleParam>,
-    val pinnedQuestions: List<CreatePinnedQuestionParam>
+    val pinnedQuestions: List<CreatePinnedQuestionParam>,
+    val blockedUserIds: List<String>,
+    val minAttendancePercentage: Int?,
+    val attendanceEventIds: List<Long>
 )

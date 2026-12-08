@@ -16,3 +16,8 @@ fun TakeExamMatchingRightItemDto.toDomain() = TakeExamMatchingRightItem(
     matchKey = matchKey,
     text = text
 )
+
+fun TakeExamMatchingRightItem.toDto() = TakeExamMatchingRightItemDto(
+    matchKey = matchKey,
+    text = text
+)

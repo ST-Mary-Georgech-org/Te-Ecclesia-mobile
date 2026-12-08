@@ -5,6 +5,8 @@ import com.teEcclesia.designsystem.navigation.BaseViewModel
 import com.teEcclesia.designsystem.utils.UiText
 import com.teEcclesia.designsystem.utils.getLocalizedErrorMessage
 import com.teEcclesia.exams.domain.model.AdminBankQuestionSummary
+import com.teEcclesia.exams.domain.model.AdminBlockedUser
+import com.teEcclesia.exams.domain.model.AdminExamAttendanceEvent
 import com.teEcclesia.exams.domain.model.AdminExamDetail
 import com.teEcclesia.exams.domain.model.CreateBlueprintRuleParam
 import com.teEcclesia.exams.domain.model.CreateExamParam
@@ -17,9 +19,14 @@ import com.teEcclesia.exams.domain.repository.ExamRepository
 import com.teEcclesia.exams.presentation.screen.adminLevelExams.AdminLevelExamsViewModel.Companion.EXAM_ADDED
 import com.teEcclesia.exams.presentation.shared.mapper.formatScore
 import com.teEcclesia.exams.presentation.util.toPagedData
+import com.teEcclesia.identity.domain.model.attendance.ChurchService
+import com.teEcclesia.identity.domain.model.attendance.ServiceEventSearchItem
+import com.teEcclesia.identity.domain.repository.AttendanceRepository
+import com.teEcclesia.identity.domain.repository.ProfileRepository
 import com.teEcclesia.lookups.domain.model.LookupResponse
 import com.teEcclesia.lookups.domain.repository.LookupRepository
 import com.teEcclesia.shared.domain.utils.PageQuery
+import com.teEcclesia.shared.domain.utils.PagedData
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -31,8 +38,10 @@ import teecclesia.designsystem.generated.resources.exam_created_successfully
 import teecclesia.designsystem.generated.resources.exam_updated_successfully
 import teecclesia.designsystem.generated.resources.failed_to_create_exam
 import teecclesia.designsystem.generated.resources.failed_to_load_bank_questions
+import teecclesia.designsystem.generated.resources.failed_to_load_events
 import teecclesia.designsystem.generated.resources.failed_to_load_exam_details
 import teecclesia.designsystem.generated.resources.failed_to_load_school_years
+import teecclesia.designsystem.generated.resources.failed_to_load_users
 import teecclesia.designsystem.generated.resources.failed_to_update_exam
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -41,7 +50,9 @@ class AddExamViewModel(
     levelName: String,
     private val examId: Long?,
     private val examRepository: ExamRepository,
-    private val lookupRepository: LookupRepository
+    private val lookupRepository: LookupRepository,
+    private val profileRepository: ProfileRepository,
+    private val attendanceRepository: AttendanceRepository
 ) : BaseViewModel<AddExamUiState>(
     AddExamUiState(
         levelId = levelId,
@@ -53,6 +64,8 @@ class AddExamViewModel(
 
     private var nextLocalId = INITIAL_LOCAL_ID
     private var pinSearchDebounceJob: Job? = null
+    private var blockedUserSearchDebounceJob: Job? = null
+    private var eventSearchDebounceJob: Job? = null
 
     private fun nextId(): Int {
         nextLocalId += 1
@@ -177,6 +190,128 @@ class AddExamViewModel(
         }
     )
 
+    private val blockedUsersPaginator = createPaginator(
+        initialKey = 0,
+        loadPage = { page ->
+            val current = state.value
+            val result = profileRepository.getApprovedUsers(
+                search = current.blockedUserSearchQuery.trim().ifEmpty { null },
+                stageId = null,
+                yearId = null,
+                role = null,
+                page = page,
+                size = PAGE_SIZE,
+                deaconsSchoolLevelId = if (current.filterBlockedUsersByLevel) levelId else null
+            )
+            PagedData(
+                data = result.data.map { profile ->
+                    AdminBlockedUser(
+                        id = profile.id,
+                        name = profile.fullName.ifBlank { profile.displayName },
+                        code = profile.code.ifBlank { null },
+                        imageUrl = profile.imageUrl,
+                        deaconsSchoolLevelName = profile.deaconsSchoolLevel?.name,
+                        deaconsSchoolYearName = profile.deaconsSchoolYear?.name
+                    )
+                },
+                totalItems = result.totalItems,
+                isLastPage = result.isLastPage
+            ).toPagedData()
+        },
+        onSuccess = { pagedData ->
+            updateState { current ->
+                current.copy(
+                    availableBlockedUsers = current.availableBlockedUsers + pagedData.data,
+                    isLoadingBlockedUsers = false,
+                    isLoadingMoreBlockedUsers = false,
+                    isBlockedUsersError = false
+                )
+            }
+        },
+        onLoadUpdated = { isLoading ->
+            updateState { current ->
+                if (current.availableBlockedUsers.isEmpty()) {
+                    current.copy(isLoadingBlockedUsers = isLoading)
+                } else {
+                    current.copy(isLoadingMoreBlockedUsers = isLoading)
+                }
+            }
+        },
+        onError = { throwable ->
+            val hadItems = state.value.availableBlockedUsers.isNotEmpty()
+            updateState {
+                it.copy(
+                    isLoadingBlockedUsers = false,
+                    isLoadingMoreBlockedUsers = false,
+                    isBlockedUsersError = !hadItems
+                )
+            }
+            if (hadItems) {
+                showSnackBar(
+                    title = UiText.StringRes(Res.string.failed_to_load_users),
+                    message = getLocalizedErrorMessage(throwable),
+                    isSuccess = false
+                )
+            }
+        },
+        onReset = {
+            updateState { it.copy(availableBlockedUsers = emptyList(), isBlockedUsersError = false) }
+        }
+    )
+
+    private val attendanceEventsPaginator = createPaginator(
+        initialKey = 0,
+        loadPage = { page ->
+            val current = state.value
+            attendanceRepository.searchEvents(
+                query = current.eventSearchQuery.trim().ifEmpty { null },
+                serviceId = current.selectedServiceFilter?.id,
+                fromDate = current.eventFromDateFilter,
+                toDate = current.eventToDateFilter,
+                pageQuery = PageQuery(page = page, size = PAGE_SIZE)
+            ).toPagedData()
+        },
+        onSuccess = { pagedData ->
+            updateState { current ->
+                current.copy(
+                    availableAttendanceEvents = current.availableAttendanceEvents + pagedData.data,
+                    isLoadingAttendanceEvents = false,
+                    isLoadingMoreAttendanceEvents = false,
+                    isAttendanceEventsError = false
+                )
+            }
+        },
+        onLoadUpdated = { isLoading ->
+            updateState { current ->
+                if (current.availableAttendanceEvents.isEmpty()) {
+                    current.copy(isLoadingAttendanceEvents = isLoading)
+                } else {
+                    current.copy(isLoadingMoreAttendanceEvents = isLoading)
+                }
+            }
+        },
+        onError = { throwable ->
+            val hadItems = state.value.availableAttendanceEvents.isNotEmpty()
+            updateState {
+                it.copy(
+                    isLoadingAttendanceEvents = false,
+                    isLoadingMoreAttendanceEvents = false,
+                    isAttendanceEventsError = !hadItems
+                )
+            }
+            if (hadItems) {
+                showSnackBar(
+                    title = UiText.StringRes(Res.string.failed_to_load_events),
+                    message = getLocalizedErrorMessage(throwable),
+                    isSuccess = false
+                )
+            }
+        },
+        onReset = {
+            updateState { it.copy(availableAttendanceEvents = emptyList(), isAttendanceEventsError = false) }
+        }
+    )
+
     init {
         yearsPaginator.loadNextItems()
         loadInitialData()
@@ -227,7 +362,10 @@ class AddExamViewModel(
                             startTime = examDetail.startAt.time,
                             endDate = examDetail.endAt.date,
                             endTime = examDetail.endAt.time,
-                            structureItems = buildStructureItems(examDetail, topics)
+                            structureItems = buildStructureItems(examDetail, topics),
+                            blockedUsers = examDetail.blockedUsers,
+                            minAttendancePercentageText = examDetail.minAttendancePercentage?.toString().orEmpty(),
+                            selectedAttendanceEvents = examDetail.attendanceEvents
                         )
                     }
                 }
@@ -704,6 +842,184 @@ class AddExamViewModel(
         pinBankPaginator.reset()
     }
 
+    override fun onClickSelectBlockedUsers() {
+        updateState { it.copy(isBlockedUsersSheetVisible = true) }
+        blockedUsersPaginator.reset()
+    }
+
+    override fun onDismissBlockedUsersSheet() {
+        updateState { it.copy(isBlockedUsersSheetVisible = false) }
+    }
+
+    override fun onBlockedUserSearchQueryChange(query: String) {
+        updateState { it.copy(blockedUserSearchQuery = query) }
+        blockedUserSearchDebounceJob?.cancel()
+        blockedUserSearchDebounceJob = viewModelScope.launch {
+            delay(SEARCH_DEBOUNCE_MS.milliseconds)
+            blockedUsersPaginator.reset()
+        }
+    }
+
+    override fun onToggleFilterBlockedUsersByLevel() {
+        updateState { it.copy(filterBlockedUsersByLevel = !it.filterBlockedUsersByLevel) }
+        blockedUsersPaginator.reset()
+    }
+
+    override fun onToggleBlockedUser(user: AdminBlockedUser) {
+        updateState { current ->
+            val exists = current.blockedUsers.any { it.id == user.id }
+            val updated = if (exists) {
+                current.blockedUsers.filterNot { it.id == user.id }
+            } else {
+                current.blockedUsers + user
+            }
+            current.copy(blockedUsers = updated)
+        }
+    }
+
+    override fun onRemoveBlockedUser(user: AdminBlockedUser) {
+        updateState { current ->
+            current.copy(blockedUsers = current.blockedUsers.filterNot { it.id == user.id })
+        }
+    }
+
+    override fun onLoadMoreBlockedUsers() {
+        blockedUsersPaginator.loadNextItems()
+    }
+
+    override fun onRetryBlockedUsers() {
+        blockedUsersPaginator.reset()
+    }
+
+    override fun onMinAttendancePercentageChange(text: String) {
+        val digits = text.filter { it.isDigit() }.take(3)
+        updateState { it.copy(minAttendancePercentageText = digits) }
+    }
+
+    override fun onClickSelectAttendanceEvents() {
+        updateState { it.copy(isAttendanceEventsSheetVisible = true) }
+        if (state.value.availableServices.isEmpty()) {
+            loadServicesForFilter()
+        }
+        attendanceEventsPaginator.reset()
+    }
+
+    private fun loadServicesForFilter() {
+        launch(
+            block = {
+                val services = attendanceRepository.getServices(page = 0, size = 100).data
+                updateState { it.copy(availableServices = services) }
+            },
+            onException = {}
+        )
+    }
+
+    override fun onDismissAttendanceEventsSheet() {
+        updateState {
+            it.copy(
+                isAttendanceEventsSheetVisible = false,
+                isServiceFilterDropdownExpanded = false
+            )
+        }
+    }
+
+    override fun onEventSearchQueryChange(query: String) {
+        updateState { it.copy(eventSearchQuery = query) }
+        eventSearchDebounceJob?.cancel()
+        eventSearchDebounceJob = viewModelScope.launch {
+            delay(SEARCH_DEBOUNCE_MS.milliseconds)
+            attendanceEventsPaginator.reset()
+        }
+    }
+
+    override fun onToggleServiceFilterDropdown() {
+        updateState { it.copy(isServiceFilterDropdownExpanded = !it.isServiceFilterDropdownExpanded) }
+    }
+
+    override fun onDismissServiceFilterDropdown() {
+        updateState { it.copy(isServiceFilterDropdownExpanded = false) }
+    }
+
+    override fun onSelectServiceFilter(service: ChurchService?) {
+        updateState {
+            it.copy(
+                selectedServiceFilter = service,
+                isServiceFilterDropdownExpanded = false
+            )
+        }
+        attendanceEventsPaginator.reset()
+    }
+
+    override fun onClickEventFromDate() {
+        updateState { it.copy(isEventFromDatePickerVisible = true) }
+    }
+
+    override fun onEventFromDateSelected(date: LocalDate) {
+        updateState { it.copy(eventFromDateFilter = date, isEventFromDatePickerVisible = false) }
+        attendanceEventsPaginator.reset()
+    }
+
+    override fun onClearEventFromDate() {
+        updateState { it.copy(eventFromDateFilter = null) }
+        attendanceEventsPaginator.reset()
+    }
+
+    override fun onDismissEventFromDatePicker() {
+        updateState { it.copy(isEventFromDatePickerVisible = false) }
+    }
+
+    override fun onClickEventToDate() {
+        updateState { it.copy(isEventToDatePickerVisible = true) }
+    }
+
+    override fun onEventToDateSelected(date: LocalDate) {
+        updateState { it.copy(eventToDateFilter = date, isEventToDatePickerVisible = false) }
+        attendanceEventsPaginator.reset()
+    }
+
+    override fun onClearEventToDate() {
+        updateState { it.copy(eventToDateFilter = null) }
+        attendanceEventsPaginator.reset()
+    }
+
+    override fun onDismissEventToDatePicker() {
+        updateState { it.copy(isEventToDatePickerVisible = false) }
+    }
+
+    override fun onToggleAttendanceEvent(event: ServiceEventSearchItem) {
+        updateState { current ->
+            val exists = current.selectedAttendanceEvents.any { it.id == event.id }
+            val updated = if (exists) {
+                current.selectedAttendanceEvents.filterNot { it.id == event.id }
+            } else {
+                current.selectedAttendanceEvents + AdminExamAttendanceEvent(
+                    id = event.id,
+                    serviceId = event.serviceId,
+                    serviceName = event.serviceName,
+                    name = event.name,
+                    eventDate = event.eventDate,
+                    startTime = event.startTime,
+                    endTime = event.endTime
+                )
+            }
+            current.copy(selectedAttendanceEvents = updated)
+        }
+    }
+
+    override fun onRemoveAttendanceEvent(event: AdminExamAttendanceEvent) {
+        updateState { current ->
+            current.copy(selectedAttendanceEvents = current.selectedAttendanceEvents.filterNot { it.id == event.id })
+        }
+    }
+
+    override fun onLoadMoreAttendanceEvents() {
+        attendanceEventsPaginator.loadNextItems()
+    }
+
+    override fun onRetryAttendanceEvents() {
+        attendanceEventsPaginator.reset()
+    }
+
     override fun onClickSave() {
         val currentState = state.value
         if (currentState.isSaving) return
@@ -763,7 +1079,10 @@ class AddExamViewModel(
             startAt = LocalDateTime(startDate, startTime),
             endAt = LocalDateTime(endDate, endTime),
             blueprintRules = blueprintRules,
-            pinnedQuestions = pinnedQuestions
+            pinnedQuestions = pinnedQuestions,
+            blockedUserIds = currentState.blockedUsers.map { it.id },
+            minAttendancePercentage = currentState.parsedMinAttendancePercentage(),
+            attendanceEventIds = currentState.selectedAttendanceEvents.map { it.id }
         )
 
         updateState { it.copy(isSaving = true) }

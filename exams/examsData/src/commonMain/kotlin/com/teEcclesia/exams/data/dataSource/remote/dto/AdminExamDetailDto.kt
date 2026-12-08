@@ -35,7 +35,13 @@ data class AdminExamDetailDto(
     @SerialName("blueprintRules")
     val blueprintRules: List<AdminBlueprintRuleDto>,
     @SerialName("pinnedQuestions")
-    val pinnedQuestions: List<AdminPinnedQuestionDto>
+    val pinnedQuestions: List<AdminPinnedQuestionDto>,
+    @SerialName("blockedUsers")
+    val blockedUsers: List<AdminBlockedUserDto> = emptyList(),
+    @SerialName("minAttendancePercentage")
+    val minAttendancePercentage: Int? = null,
+    @SerialName("attendanceEvents")
+    val attendanceEvents: List<AdminExamAttendanceEventDto> = emptyList()
 )
 
 fun AdminExamDetailDto.toDomain() = AdminExamDetail(
@@ -52,5 +58,8 @@ fun AdminExamDetailDto.toDomain() = AdminExamDetail(
     endAt = endAt.toLocalDateTimeOrDefault(),
     status = status,
     blueprintRules = blueprintRules.map { it.toDomain() },
-    pinnedQuestions = pinnedQuestions.map { it.toDomain() }
+    pinnedQuestions = pinnedQuestions.map { it.toDomain() },
+    blockedUsers = blockedUsers.map { it.toDomain() },
+    minAttendancePercentage = minAttendancePercentage,
+    attendanceEvents = attendanceEvents.map { it.toDomain() }
 )
