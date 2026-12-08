@@ -8,6 +8,7 @@ import com.teEcclesia.identity.data.model.attendance.CreateRepeatedEventDto
 import com.teEcclesia.identity.data.model.attendance.CreateServiceDto
 import com.teEcclesia.identity.data.model.attendance.EventAttendeeDto
 import com.teEcclesia.identity.data.model.attendance.ServiceEventDto
+import com.teEcclesia.identity.data.model.attendance.ServiceEventSearchItemDto
 import com.teEcclesia.identity.data.model.attendance.ServiceRepeatedEventDto
 import com.teEcclesia.identity.data.model.attendance.UserAttendanceHistoryDto
 import com.teEcclesia.identity.data.model.attendance.toCreateRepeatedEventDto
@@ -16,6 +17,7 @@ import com.teEcclesia.identity.domain.model.attendance.AttendeeUserPreview
 import com.teEcclesia.identity.domain.model.attendance.ChurchService
 import com.teEcclesia.identity.domain.model.attendance.EventAttendee
 import com.teEcclesia.identity.domain.model.attendance.ServiceEvent
+import com.teEcclesia.identity.domain.model.attendance.ServiceEventSearchItem
 import com.teEcclesia.identity.domain.model.attendance.ServiceRepeatedEvent
 import com.teEcclesia.identity.domain.model.attendance.ServiceRepeatedEventRequest
 import com.teEcclesia.identity.domain.model.attendance.UserAttendanceHistory
@@ -23,6 +25,7 @@ import com.teEcclesia.identity.domain.repository.AttendanceRepository
 import com.teEcclesia.shared.data.dataSource.remote.dto.BasePagedData
 import com.teEcclesia.shared.data.dataSource.remote.dto.toPagedData
 import com.teEcclesia.shared.data.shared.BaseRepository
+import com.teEcclesia.shared.domain.utils.PageQuery
 import com.teEcclesia.shared.domain.utils.PagedData
 import io.ktor.client.HttpClient
 import io.ktor.client.request.delete
@@ -106,6 +109,32 @@ class AttendanceRepositoryImpl(
             get("/api/v1/attendance/services/$serviceId/events") {
                 parameter("page", page)
                 parameter("size", size)
+            }
+        }
+        return response.toPagedData { it.toDomain() }
+    }
+
+    override suspend fun searchEvents(
+        query: String?,
+        serviceId: Long?,
+        fromDate: LocalDate?,
+        toDate: LocalDate?,
+        pageQuery: PageQuery
+    ): PagedData<ServiceEventSearchItem> {
+        val response = tryToExecute<BasePagedData<ServiceEventSearchItemDto>> {
+            get("/api/v1/attendance/events/search") {
+                parameter("page", pageQuery.page)
+                parameter("size", pageQuery.size)
+                query?.trim()?.takeIf { it.isNotEmpty() }?.let { parameter("query", it) }
+                if (serviceId != null) {
+                    parameter("serviceId", serviceId)
+                }
+                if (fromDate != null) {
+                    parameter("fromDate", fromDate.toString())
+                }
+                if (toDate != null) {
+                    parameter("toDate", toDate.toString())
+                }
             }
         }
         return response.toPagedData { it.toDomain() }
