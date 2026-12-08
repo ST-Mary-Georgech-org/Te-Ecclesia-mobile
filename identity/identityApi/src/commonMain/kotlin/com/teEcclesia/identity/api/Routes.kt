@@ -16,6 +16,9 @@ data class VerifyPhoneRoute(val phone: String, val isForgetPasswordFlow: Boolean
 data object ProfileRoute : NavKey
 
 @Serializable
+data object AdminControlRoute : NavKey
+
+@Serializable
 data object PendingApprovalRoute : NavKey
 
 @Serializable
@@ -46,7 +49,12 @@ data class EditUserRoute(val userId: String) : NavKey
 data object AddUserRoute : NavKey
 
 @Serializable
-data object UsersSearchRoute : NavKey
+data class UsersSearchRoute(
+    val deaconsSchoolLevelId: Long? = null,
+    val deaconsSchoolLevelName: String? = null,
+    val deaconsSchoolYearId: Long? = null,
+    val deaconsSchoolYearName: String? = null
+) : NavKey
 
 @Serializable
 data class ForgotPasswordRoute(val key: String = "") : NavKey
@@ -101,4 +109,16 @@ data class AttendanceHistoryRoute(
 ) : NavKey
 
 @Serializable
+data object MyAttendanceRoute : NavKey
+
+@Serializable
 data object EditSuggestionsRoute : NavKey
+
+@Serializable
+data object DeaconsSchoolLevelsSettingsRoute : NavKey
+
+@Serializable
+data object DeaconsSchoolYearsSettingsRoute : NavKey
+
+@Serializable
+data class ViewProfileDetailsRoute(val userId: String? = null) : NavKey

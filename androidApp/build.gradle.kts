@@ -15,9 +15,11 @@ if (localPropertiesFile.exists()) {
     localProperties.load(localPropertiesFile.inputStream())
 }
 
+val appVersionCode = project.property("VERSION_CODE").toString().toInt()
 val appVersionName =
-    project.property("VERSION_MAJOR").toString() + "." + project.property("VERSION_MINOR")
-        .toString()
+    project.property("VERSION_MAJOR").toString() + "." +
+            project.property("VERSION_MINOR").toString() + "." +
+            project.property("VERSION_PATCH").toString()
 
 android {
     namespace = "com.teEcclesia"
@@ -27,11 +29,13 @@ android {
         applicationId = "com.teEcclesia"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 1
+        versionCode = appVersionCode
         versionName = appVersionName
 
         val baseUrl = localProperties.getProperty("BASE_URL", "")
         buildConfigField("String", "BASE_URL", "\"${baseUrl}\"")
+        buildConfigField("Boolean", "IS_KIDS_VERSION", "false")
+        buildConfigField("Boolean", "IS_CAMERA_ENABLED", "true")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -99,26 +103,7 @@ kotlin {
 }
 
 dependencies {
-    implementation(projects.teEcclesiaApp)
-    implementation(projects.designSystem)
-    implementation(projects.identity.identityDomain)
-    implementation(libs.androidx.activity.compose)
-    implementation(libs.androidx.core.splashscreen)
-    implementation(libs.compose.ui.tooling.preview)
-    debugImplementation(libs.compose.ui.tooling)
-
-    // Compose UI Testing
-    androidTestImplementation("androidx.compose.ui:ui-test-junit4:1.6.0")
-    debugImplementation("androidx.compose.ui:ui-test-manifest:1.6.0")
-
-    implementation(libs.filekit.compose)
-
-    implementation(libs.koin.android)
-    implementation(libs.koin.core)
-    implementation(libs.mmkv)
-    implementation(libs.kmpnotifier)
-    implementation(libs.firebase.analytics)
-    implementation(libs.firebase.crashlytics)
+    implementation(projects.androidShared)
 }
 
 fun Project.loadProperty(

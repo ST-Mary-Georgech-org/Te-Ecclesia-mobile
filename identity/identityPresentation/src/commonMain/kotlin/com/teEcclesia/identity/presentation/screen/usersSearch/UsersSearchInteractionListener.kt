@@ -11,6 +11,8 @@ interface UsersSearchInteractionListener {
     fun onYearFilterSelected(year: LookupResponse?)
     fun onToggleFilterSheet(visible: Boolean)
     fun onResetFilters()
+    fun onClearDeaconsSchoolLevelFilter()
+    fun onClearDeaconsSchoolYearFilter()
     fun onUserClicked(user: ProfileResponse)
     fun onLoadMore()
     fun onRetryLoadStages()

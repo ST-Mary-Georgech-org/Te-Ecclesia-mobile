@@ -4,9 +4,11 @@ import com.teEcclesia.identity.domain.model.attendance.AttendeeUserPreview
 import com.teEcclesia.identity.domain.model.attendance.ChurchService
 import com.teEcclesia.identity.domain.model.attendance.EventAttendee
 import com.teEcclesia.identity.domain.model.attendance.ServiceEvent
+import com.teEcclesia.identity.domain.model.attendance.ServiceEventSearchItem
 import com.teEcclesia.identity.domain.model.attendance.ServiceRepeatedEvent
 import com.teEcclesia.identity.domain.model.attendance.ServiceRepeatedEventRequest
 import com.teEcclesia.identity.domain.model.attendance.UserAttendanceHistory
+import com.teEcclesia.shared.domain.utils.PageQuery
 import com.teEcclesia.shared.domain.utils.PagedData
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
@@ -29,6 +31,13 @@ interface AttendanceRepository {
     suspend fun deleteService(id: Long)
 
     suspend fun getEvents(serviceId: Long, page: Int, size: Int = 20): PagedData<ServiceEvent>
+    suspend fun searchEvents(
+        query: String?,
+        serviceId: Long?,
+        fromDate: LocalDate?,
+        toDate: LocalDate?,
+        pageQuery: PageQuery
+    ): PagedData<ServiceEventSearchItem>
     suspend fun createEvent(
         serviceId: Long,
         name: String?,
@@ -63,5 +72,6 @@ interface AttendanceRepository {
     suspend fun addAttendee(eventId: Long, code: String): EventAttendee
     suspend fun removeAttendee(eventId: Long, userId: String)
     suspend fun getUserAttendanceHistory(userId: String, serviceId: Long? = null, page: Int, size: Int = 20): PagedData<UserAttendanceHistory>
+    suspend fun getMyAttendanceHistory(serviceId: Long?, page: Int, size: Int): PagedData<UserAttendanceHistory>
 }
 

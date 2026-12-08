@@ -15,7 +15,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -29,11 +28,15 @@ import teecclesia.designsystem.generated.resources.Res
 import teecclesia.designsystem.generated.resources.ic_profile_image_placeholder
 import teecclesia.designsystem.generated.resources.ic_close
 
+import androidx.compose.foundation.layout.Column
+import com.teEcclesia.designsystem.modifier.thenIfNotNull
+
 @Composable
 fun UserChip(
     user: UserSummary,
     onRemove: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null
 ) {
     Row(
         modifier = modifier
@@ -48,7 +51,14 @@ fun UserChip(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            modifier = Modifier
+                .weight(1f)
+                .thenIfNotNull(onClick) { action ->
+                    clickableNoRipple(onClick = action)
+                },
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             if (!user.imageUrl.isNullOrBlank()) {
                 AsyncImage(
                     model = user.imageUrl,
@@ -68,11 +78,22 @@ fun UserChip(
                 )
             }
             Spacer(modifier = Modifier.width(12.dp))
-            Text(
-                text = user.name,
-                style = Theme.typography.titleMedium,
-                color = Theme.colorScheme.onSurface
-            )
+            Column {
+                Text(
+                    text = user.name,
+                    style = Theme.typography.titleMedium,
+                    color = Theme.colorScheme.onSurface
+                )
+                user.code?.let { code ->
+                    if (code.isNotBlank()) {
+                        Text(
+                            text = code,
+                            style = Theme.typography.bodySmall,
+                            color = Theme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
         }
         Icon(
             painter = painterResource(Res.drawable.ic_close),

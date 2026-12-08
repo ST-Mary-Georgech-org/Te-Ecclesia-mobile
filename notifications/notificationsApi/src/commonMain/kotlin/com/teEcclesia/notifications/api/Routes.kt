@@ -8,3 +8,11 @@ data object NotificationsRoute : NavKey
 
 @Serializable
 data object SendNotificationRoute : NavKey
+
+@Serializable
+data object ScheduledNotificationsRoute : NavKey
+
+@Serializable
+data class EditScheduledNotificationRoute(
+    val scheduledNotificationId: Long
+) : NavKey

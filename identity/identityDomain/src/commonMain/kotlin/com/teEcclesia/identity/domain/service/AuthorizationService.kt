@@ -3,7 +3,7 @@ package com.teEcclesia.identity.domain.service
 import kotlinx.coroutines.flow.StateFlow
 import com.teEcclesia.identity.domain.repository.AuthenticationRepository
 
-import com.teEcclesia.identity.domain.model.AuthState
+import com.teEcclesia.identity.domain.model.NavigationPermissions
 import com.teEcclesia.shared.domain.model.UserRole
 import com.teEcclesia.identity.domain.model.UserStatus
 
@@ -64,6 +64,12 @@ class AuthorizationService(private val authenticationRepository: AuthenticationR
         authenticationRepository.saveKhademAuthorizationDetails(stageId, yearId, responsibleStageIds, responsibleYearIds)
     }
 
+    fun saveDeaconsSchoolDetails(isEnrolled: Boolean, hasLevel: Boolean, hasYear: Boolean) {
+        authenticationRepository.saveDeaconsSchoolDetails(isEnrolled, hasLevel, hasYear)
+    }
+
+    fun isDeaconsSchoolEnrolled(): Boolean = authenticationRepository.isDeaconsSchoolEnrolled()
+
     fun canSearchUsers(): Boolean {
         val role = getUserRole()
         if (role == UserRole.ADMIN) return true
@@ -92,11 +98,7 @@ class AuthorizationService(private val authenticationRepository: AuthenticationR
         return role == UserRole.ADMIN || role == UserRole.KHADEM
     }
 
-    fun observeAccessToken(): StateFlow<String> = authenticationRepository.observeTokenChange()
+    fun isAdmin(): Boolean = getUserRole() == UserRole.ADMIN
 
-    fun observeAuthState(): StateFlow<AuthState> = authenticationRepository.observeAuthState()
-
-    fun observeRequestsAccess(): StateFlow<Boolean> = authenticationRepository.observeRequestsAccess()
-
-    fun observeAttendanceAccess(): StateFlow<Boolean> = authenticationRepository.observeAttendanceAccess()
+    fun observeNavigationPermissions(): StateFlow<NavigationPermissions> = authenticationRepository.observeNavigationPermissions()
 }

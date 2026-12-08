@@ -95,4 +95,76 @@ class LookupRepositoryImpl(
             delete("/api/v1/manage-lookups/areas/$id")
         }
     }
+
+    override suspend fun getDeaconsSchoolLevels(query: String?, pageQuery: PageQuery): PagedData<LookupResponse> {
+        return tryToExecute<BasePagedData<LookupResponseDto>> {
+            get("/api/v1/lookups/deacons-levels") {
+                query?.takeIf { it.isNotBlank() }?.let { parameter("query", it) }
+                parameter("page", pageQuery.page)
+                parameter("size", pageQuery.size)
+            }
+        }.toPagedData { it.toDomain() }
+    }
+
+    override suspend fun createDeaconsSchoolLevel(name: String): LookupResponse {
+        val dto = tryToExecute<LookupResponseDto> {
+            post("/api/v1/manage-lookups/deacons-levels") {
+                contentType(ContentType.Application.Json)
+                setBody(LookupRequest(name))
+            }
+        }
+        return dto.toDomain()
+    }
+
+    override suspend fun updateDeaconsSchoolLevel(id: Long, name: String): LookupResponse {
+        val dto = tryToExecute<LookupResponseDto> {
+            put("/api/v1/manage-lookups/deacons-levels/$id") {
+                contentType(ContentType.Application.Json)
+                setBody(LookupRequest(name))
+            }
+        }
+        return dto.toDomain()
+    }
+
+    override suspend fun deleteDeaconsSchoolLevel(id: Long) {
+        tryToExecute<Unit> {
+            delete("/api/v1/manage-lookups/deacons-levels/$id")
+        }
+    }
+
+    override suspend fun getDeaconsSchoolYears(query: String?, pageQuery: PageQuery): PagedData<LookupResponse> {
+        return tryToExecute<BasePagedData<LookupResponseDto>> {
+            get("/api/v1/lookups/deacons-years") {
+                query?.takeIf { it.isNotBlank() }?.let { parameter("query", it) }
+                parameter("page", pageQuery.page)
+                parameter("size", pageQuery.size)
+            }
+        }.toPagedData { it.toDomain() }
+    }
+
+    override suspend fun createDeaconsSchoolYear(name: String): LookupResponse {
+        val dto = tryToExecute<LookupResponseDto> {
+            post("/api/v1/manage-lookups/deacons-years") {
+                contentType(ContentType.Application.Json)
+                setBody(LookupRequest(name))
+            }
+        }
+        return dto.toDomain()
+    }
+
+    override suspend fun updateDeaconsSchoolYear(id: Long, name: String): LookupResponse {
+        val dto = tryToExecute<LookupResponseDto> {
+            put("/api/v1/manage-lookups/deacons-years/$id") {
+                contentType(ContentType.Application.Json)
+                setBody(LookupRequest(name))
+            }
+        }
+        return dto.toDomain()
+    }
+
+    override suspend fun deleteDeaconsSchoolYear(id: Long) {
+        tryToExecute<Unit> {
+            delete("/api/v1/manage-lookups/deacons-years/$id")
+        }
+    }
 }

@@ -34,8 +34,16 @@ import teecclesia.designsystem.generated.resources.delete_account_password_hint
 import teecclesia.designsystem.generated.resources.delete_account_reason_hint
 import teecclesia.designsystem.generated.resources.delete_account_title
 import teecclesia.designsystem.generated.resources.delete_account_warning
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.text.style.TextAlign
+import com.teEcclesia.designsystem.components.text.MultiHighlightedClickableText
+import com.teEcclesia.designsystem.components.text.TextSegment
+import com.teEcclesia.shared.domain.utils.AppUrls
 import teecclesia.designsystem.generated.resources.ic_eye_closed
 import teecclesia.designsystem.generated.resources.ic_eye_opened
+import teecclesia.designsystem.generated.resources.permanent_deletion_contact_notice
+import teecclesia.designsystem.generated.resources.permanent_deletion_form_link
+import teecclesia.designsystem.generated.resources.permanent_deletion_notice
 
 @Composable
 fun DeleteAccountSheet(
@@ -138,6 +146,22 @@ fun DeleteAccountSheetContent(
                 Res.drawable.ic_eye_opened.painter()
             },
             onTrailingIconClick = onTogglePasswordVisibility
+        )
+
+        val uriHandler = LocalUriHandler.current
+        MultiHighlightedClickableText(
+            segments = listOf(
+                TextSegment.Normal(stringResource(Res.string.permanent_deletion_notice)),
+                TextSegment.Highlighted(
+                    text = stringResource(Res.string.permanent_deletion_form_link),
+                    onClick = { uriHandler.openUri(AppUrls.ACCOUNT_DELETION_FORM) }
+                ),
+                TextSegment.Normal(stringResource(Res.string.permanent_deletion_contact_notice))
+            ),
+            textStyle = Theme.typography.bodySmall,
+            underlineHighlight = true,
+            textAlign = TextAlign.Start,
+            modifier = Modifier.fillMaxWidth()
         )
 
         Spacer(modifier = Modifier.height(8.dp))

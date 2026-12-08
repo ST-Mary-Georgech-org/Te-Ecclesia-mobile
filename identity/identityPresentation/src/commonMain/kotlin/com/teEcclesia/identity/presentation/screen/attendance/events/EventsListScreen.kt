@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,8 +25,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.teEcclesia.designsystem.components.icon.Icon
-import com.teEcclesia.designsystem.components.icon.IconButton
 import com.teEcclesia.designsystem.components.indicator.PullToRefresh
 import com.teEcclesia.designsystem.components.text.Text
 import com.teEcclesia.designsystem.theme.theme.Theme
@@ -36,17 +33,15 @@ import com.teEcclesia.identity.domain.model.attendance.ServiceEvent
 import com.teEcclesia.identity.presentation.screen.attendance.events.components.AddEditEventSheet
 import com.teEcclesia.identity.presentation.screen.attendance.events.components.DeleteEventConfirmSheet
 import com.teEcclesia.identity.presentation.screen.attendance.events.components.EventCard
+import com.teEcclesia.designsystem.components.header.ScreenHeader
 import com.teEcclesia.shared.domain.utils.getNow
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import teecclesia.designsystem.generated.resources.Res
 import teecclesia.designsystem.generated.resources.events
-import teecclesia.designsystem.generated.resources.ic_arrow_back
-import teecclesia.designsystem.generated.resources.ic_plus
 import teecclesia.designsystem.generated.resources.no_events_found
 
 @Composable
@@ -90,38 +85,12 @@ private fun EventsListContent(
                 .fillMaxSize()
                 .padding(horizontal = 24.dp, vertical = 16.dp)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = listener::onClickBack) {
-                        Icon(
-                            painter = painterResource(Res.drawable.ic_arrow_back),
-                            contentDescription = "Back",
-                            tint = Theme.colorScheme.onBackground
-                        )
-                    }
-
-                    Text(
-                        text = state.serviceName.ifBlank { stringResource(Res.string.events) },
-                        style = Theme.typography.headlineSmall,
-                        color = Theme.colorScheme.onBackground,
-                        modifier = Modifier.padding(start = 8.dp)
-                    )
-                }
-
-                if (state.isResponsible) {
-                    IconButton(onClick = listener::onClickAddEvent) {
-                        Icon(
-                            painter = painterResource(Res.drawable.ic_plus),
-                            contentDescription = "Add event",
-                            tint = Theme.colorScheme.primary
-                        )
-                    }
-                }
-            }
+            ScreenHeader(
+                title = state.serviceName.ifBlank { stringResource(Res.string.events) },
+                onClickBack = listener::onClickBack,
+                onAddClick = if (state.isResponsible) listener::onClickAddEvent else null,
+                modifier = Modifier
+            )
 
             Spacer(modifier = Modifier.height(16.dp))
 

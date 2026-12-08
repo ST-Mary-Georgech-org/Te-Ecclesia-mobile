@@ -2,8 +2,17 @@ package com.teEcclesia.util
 
 import androidx.navigation3.runtime.NavKey
 import androidx.savedstate.serialization.SavedStateConfiguration
+import com.teEcclesia.exams.api.AddEditBankQuestionRoute
+import com.teEcclesia.exams.api.AddExamRoute
+import com.teEcclesia.exams.api.AdminExamLevelsRoute
+import com.teEcclesia.exams.api.AdminExamSubmissionsRoute
+import com.teEcclesia.exams.api.AdminGradeSubmissionRoute
+import com.teEcclesia.exams.api.AdminLevelExamsRoute
+import com.teEcclesia.exams.api.MyExamsRoute
+import com.teEcclesia.exams.api.TakeExamRoute
 import com.teEcclesia.home.api.HomeRoute
 import com.teEcclesia.identity.api.LoginRoute
+import com.teEcclesia.identity.api.AdminControlRoute
 import com.teEcclesia.identity.api.ProfileRoute
 import com.teEcclesia.identity.api.RegistrationRequestsRoute
 import com.teEcclesia.identity.api.SignUpRoute
@@ -13,6 +22,7 @@ import com.teEcclesia.identity.api.AttendanceEventsRoute
 import com.teEcclesia.identity.api.AttendanceRegisterRoute
 import com.teEcclesia.identity.api.AttendanceServicesRoute
 import com.teEcclesia.identity.api.AttendanceHistoryRoute
+import com.teEcclesia.identity.api.MyAttendanceRoute
 import com.teEcclesia.identity.api.CreateNewPasswordRoute
 import com.teEcclesia.identity.api.EditUserRoute
 import com.teEcclesia.identity.api.ForgotPasswordRoute
@@ -24,6 +34,10 @@ import com.teEcclesia.identity.api.VerifyEmailResetPasswordRoute
 import com.teEcclesia.identity.api.VerifyPhoneResetPasswordRoute
 import com.teEcclesia.identity.api.DeletionRequestsRoute
 import com.teEcclesia.identity.api.ReviewDeletionRequestRoute
+import com.teEcclesia.identity.api.EditSuggestionsRoute
+import com.teEcclesia.identity.api.DeaconsSchoolLevelsSettingsRoute
+import com.teEcclesia.identity.api.DeaconsSchoolYearsSettingsRoute
+import com.teEcclesia.identity.api.ViewProfileDetailsRoute
 import com.teEcclesia.notifications.api.NotificationsRoute
 import com.teEcclesia.notifications.api.SendNotificationRoute
 import kotlinx.serialization.modules.SerializersModule
@@ -36,6 +50,7 @@ fun buildNavigationSerializerConfig(): SavedStateConfiguration = SavedStateConfi
             subclass(SignUpRoute::class, SignUpRoute.serializer())
             subclass(VerifyPhoneRoute::class, VerifyPhoneRoute.serializer())
             subclass(ProfileRoute::class, ProfileRoute.serializer())
+            subclass(AdminControlRoute::class, AdminControlRoute.serializer())
             subclass(HomeRoute::class, HomeRoute.serializer())
             subclass(NotificationsRoute::class, NotificationsRoute.serializer())
             subclass(SendNotificationRoute::class, SendNotificationRoute.serializer())
@@ -56,7 +71,19 @@ fun buildNavigationSerializerConfig(): SavedStateConfiguration = SavedStateConfi
             subclass(EditUserRoute::class, EditUserRoute.serializer())
             subclass(AcademicYearSettingsRoute::class, AcademicYearSettingsRoute.serializer())
             subclass(AttendanceHistoryRoute::class, AttendanceHistoryRoute.serializer())
+            subclass(MyAttendanceRoute::class, MyAttendanceRoute.serializer())
+            subclass(EditSuggestionsRoute::class, EditSuggestionsRoute.serializer())
+            subclass(DeaconsSchoolLevelsSettingsRoute::class, DeaconsSchoolLevelsSettingsRoute.serializer())
+            subclass(DeaconsSchoolYearsSettingsRoute::class, DeaconsSchoolYearsSettingsRoute.serializer())
+            subclass(ViewProfileDetailsRoute::class, ViewProfileDetailsRoute.serializer())
+            subclass(AdminExamLevelsRoute::class, AdminExamLevelsRoute.serializer())
+            subclass(AdminLevelExamsRoute::class, AdminLevelExamsRoute.serializer())
+            subclass(AddExamRoute::class, AddExamRoute.serializer())
+            subclass(AddEditBankQuestionRoute::class, AddEditBankQuestionRoute.serializer())
+            subclass(AdminExamSubmissionsRoute::class, AdminExamSubmissionsRoute.serializer())
+            subclass(AdminGradeSubmissionRoute::class, AdminGradeSubmissionRoute.serializer())
+            subclass(MyExamsRoute::class, MyExamsRoute.serializer())
+            subclass(TakeExamRoute::class, TakeExamRoute.serializer())
         }
     }
 }
-

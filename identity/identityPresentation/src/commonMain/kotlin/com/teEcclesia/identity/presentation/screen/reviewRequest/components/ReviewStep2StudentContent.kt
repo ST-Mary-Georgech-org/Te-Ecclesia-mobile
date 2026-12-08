@@ -48,15 +48,23 @@ import org.jetbrains.compose.resources.stringResource
 import teecclesia.designsystem.generated.resources.Res
 import teecclesia.designsystem.generated.resources.amount_paid
 import teecclesia.designsystem.generated.resources.deacons_school_details
+import com.teEcclesia.identity.presentation.shared.components.SearchableLookupSelectField
+import com.teEcclesia.identity.presentation.shared.components.YearsCounterField
 import teecclesia.designsystem.generated.resources.deacons_school_status
 import teecclesia.designsystem.generated.resources.enrolled_in_deacons_school
+import teecclesia.designsystem.generated.resources.deacons_school_level
+import teecclesia.designsystem.generated.resources.deacons_school_year
+import teecclesia.designsystem.generated.resources.failed_to_load_levels
+import teecclesia.designsystem.generated.resources.failed_to_load_school_years
+import teecclesia.designsystem.generated.resources.search_levels_hint
+import teecclesia.designsystem.generated.resources.search_years_hint
+import teecclesia.designsystem.generated.resources.no_levels_found
+import teecclesia.designsystem.generated.resources.no_years_found
 import teecclesia.designsystem.generated.resources.ic_chevron_down
 import teecclesia.designsystem.generated.resources.ic_family
 import teecclesia.designsystem.generated.resources.ic_ordination
 import teecclesia.designsystem.generated.resources.ic_school
 import teecclesia.designsystem.generated.resources.file_ordination_certificate
-import teecclesia.designsystem.generated.resources.file_identity_card
-import teecclesia.designsystem.generated.resources.identity_card_certificate_optional
 import teecclesia.designsystem.generated.resources.ordination_certificate_optional
 import teecclesia.designsystem.generated.resources.ordination_info
 import teecclesia.designsystem.generated.resources.paid
@@ -69,7 +77,8 @@ fun ReviewStep2StudentContent(
     state: ReviewAndEditRequestUiState,
     listener: ReviewAndEditRequestInteractionListener,
     modifier: Modifier = Modifier,
-    onFileClickOrdinationCertificate: (() -> Unit)? = null
+    onFileClickOrdinationCertificate: (() -> Unit)? = null,
+    onCopyPhoneNumber: ((phone: String, isMobile: Boolean) -> Unit)? = null
 ) {
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -197,6 +206,56 @@ fun ReviewStep2StudentContent(
                             }
                         }
                     }
+
+                    SearchableLookupSelectField(
+                        selectedItem = state.selectedDeaconsSchoolLevel,
+                        items = state.deaconsSchoolLevels,
+                        isSheetVisible = state.isDeaconsLevelSheetVisible,
+                        onToggleSheet = listener::onToggleDeaconsSchoolLevelSheet,
+                        onSelectItem = listener::onSelectDeaconsSchoolLevel,
+                        onClearItem = listener::onClearDeaconsSchoolLevel,
+                        searchQuery = state.deaconsLevelsSearchQuery,
+                        onSearchQueryChange = listener::onDeaconsLevelsSearchQueryChanged,
+                        onLoadNextItems = listener::onLoadNextDeaconsLevels,
+                        label = stringResource(Res.string.deacons_school_level),
+                        searchHint = stringResource(Res.string.search_levels_hint),
+                        emptyText = stringResource(Res.string.no_levels_found),
+                        errorMessage = stringResource(Res.string.failed_to_load_levels),
+                        onRetry = listener::onRetryLoadDeaconsLevels,
+                        enabled = state.isAdmin,
+                        isLoading = state.isDeaconsLevelsLoading,
+                        isLoadFailed = state.isDeaconsLevelsLoadFailed,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    SearchableLookupSelectField(
+                        selectedItem = state.selectedDeaconsSchoolYear,
+                        items = state.deaconsSchoolYears,
+                        isSheetVisible = state.isDeaconsYearSheetVisible,
+                        onToggleSheet = listener::onToggleDeaconsSchoolYearSheet,
+                        onSelectItem = listener::onSelectDeaconsSchoolYear,
+                        onClearItem = listener::onClearDeaconsSchoolYear,
+                        searchQuery = state.deaconsYearsSearchQuery,
+                        onSearchQueryChange = listener::onDeaconsYearsSearchQueryChanged,
+                        onLoadNextItems = listener::onLoadNextDeaconsYears,
+                        label = stringResource(Res.string.deacons_school_year),
+                        searchHint = stringResource(Res.string.search_years_hint),
+                        emptyText = stringResource(Res.string.no_years_found),
+                        errorMessage = stringResource(Res.string.failed_to_load_school_years),
+                        onRetry = listener::onRetryLoadDeaconsYears,
+                        enabled = state.isAdmin,
+                        isLoading = state.isDeaconsYearsLoading,
+                        isLoadFailed = state.isDeaconsYearsLoadFailed,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    YearsCounterField(
+                        count = state.deaconsYearsCounter,
+                        onIncrement = listener::onIncrementDeaconsYearsCounter,
+                        onDecrement = listener::onDecrementDeaconsYearsCounter,
+                        enabled = state.isAdmin,
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 }
             }
         }
@@ -225,8 +284,10 @@ fun ReviewStep2StudentContent(
                     ordinationYearError = state.ordinationYearError?.asString(),
                     bishopName = state.bishopName,
                     onBishopNameChange = listener::onBishopNameChange,
+                    bishopNameError = state.bishopNameError?.asString(),
                     ordinationPlace = state.ordinationPlace,
                     onOrdinationPlaceChange = listener::onOrdinationPlaceChange,
+                    ordinationPlaceError = state.ordinationPlaceError?.asString(),
                     filePickerContent = {
                         ReviewFilePickerRow(
                             label = stringResource(Res.string.ordination_certificate_optional),
@@ -286,7 +347,11 @@ fun ReviewStep2StudentContent(
                 onMotherWhatsappChange = listener::onMotherWhatsappChange,
                 motherWhatsappError = state.motherWhatsappError?.asString(),
                 isMotherWhatsappSameAsPhone = state.isMotherWhatsappSameAsPhone,
-                onToggleMotherWhatsappSameAsPhone = listener::onToggleMotherWhatsappSameAsPhone
+                onToggleMotherWhatsappSameAsPhone = listener::onToggleMotherWhatsappSameAsPhone,
+                onCopyFatherPhone = onCopyPhoneNumber?.let { copy -> { copy(state.fatherPhone, true) } },
+                onCopyFatherWhatsapp = onCopyPhoneNumber?.let { copy -> { copy(state.fatherWhatsapp, true) } },
+                onCopyMotherPhone = onCopyPhoneNumber?.let { copy -> { copy(state.motherPhone, true) } },
+                onCopyMotherWhatsapp = onCopyPhoneNumber?.let { copy -> { copy(state.motherWhatsapp, true) } }
             )
         }
     }
@@ -319,6 +384,7 @@ private fun ReviewStep2StudentContentPreview() = Theme {
         override fun onDismissUploadBottomSheet() {}
         override fun onDismissImageViewer() {}
         override fun onDismissPdfViewer() {}
+        override fun onRetryPdfViewer() {}
         override fun onClickOrdinationCertificate() {}
         override fun onClickIdentityCertificate() {}
         override fun onCodeChanged(value: String) {}
@@ -392,6 +458,10 @@ private fun ReviewStep2StudentContentPreview() = Theme {
         override fun onSearchChild() {}
         override fun onRemoveChild(child: UserSummary) {}
         override fun onToggleAlsoParent(enabled: Boolean) {}
+        override fun onClickScanPartnerQr() {}
+        override fun onClickScanChildQr() {}
+        override fun onDismissQrScanner() {}
+        override fun onQrCodeScanned(code: String) {}
         override fun onToggleEducationalStageSelection(stage: LookupResponse) {}
         override fun onToggleStagesSheet(visible: Boolean) {}
         override fun onLoadNextEducationalStages() {}
@@ -406,6 +476,22 @@ private fun ReviewStep2StudentContentPreview() = Theme {
         override fun onDeaconSchoolPaidAmountChange(amount: String) {}
         override fun onDeaconSchoolStatusSelected(status: DeaconsSchoolStatus) {}
         override fun onToggleDeaconSchoolStatusSheet(visible: Boolean) {}
+        override fun onSelectDeaconsSchoolLevel(level: LookupResponse) {}
+        override fun onClearDeaconsSchoolLevel() {}
+        override fun onToggleDeaconsSchoolLevelSheet(visible: Boolean) {}
+        override fun onDeaconsLevelsSearchQueryChanged(query: String) {}
+        override fun onLoadNextDeaconsLevels() {}
+        override fun onRetryLoadDeaconsLevels() {}
+        override fun onSelectDeaconsSchoolYear(year: LookupResponse) {}
+        override fun onClearDeaconsSchoolYear() {}
+        override fun onToggleDeaconsSchoolYearSheet(visible: Boolean) {}
+        override fun onDeaconsYearsSearchQueryChanged(query: String) {}
+        override fun onLoadNextDeaconsYears() {}
+        override fun onRetryLoadDeaconsYears() {}
+        override fun onIncrementDeaconsYearsCounter() {}
+        override fun onDecrementDeaconsYearsCounter() {}
+        override fun onClickChild(child: UserSummary) {}
+        override fun onClickPartner(partner: UserSummary) {}
     }
     Preview {
         ReviewStep2StudentContent(

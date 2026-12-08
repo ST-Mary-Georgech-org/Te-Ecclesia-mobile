@@ -7,6 +7,7 @@ import com.teEcclesia.identity.domain.model.ShamamsaStudyStatus
 import com.teEcclesia.shared.domain.model.UserRole
 import com.teEcclesia.shared.domain.model.SafeByteArray
 import com.teEcclesia.identity.domain.model.UserSummary
+import com.teEcclesia.identity.presentation.shared.model.FamilyScanTarget
 import com.teEcclesia.lookups.domain.model.LookupResponse
 
 data class RegisterScreenState(
@@ -14,6 +15,9 @@ data class RegisterScreenState(
     val actionButtonState: AppButtonState = AppButtonState.Enabled,
     val isLoading: Boolean = false,
     val isRefreshing: Boolean = false,
+    val isKidsVersion: Boolean = false,
+    val isCameraSupported: Boolean = true,
+    val isIdentityDocumentUploadEnabled: Boolean = false,
     
     // Step 1: Personal Info
     val imageBytes: SafeByteArray? = null,
@@ -30,6 +34,7 @@ data class RegisterScreenState(
     val displayNameError: UiText? = null,
     val nationalId: String = "",
     val nationalIdError: UiText? = null,
+    val isNationalIdAgeMismatch: Boolean = false,
     val isUnder13: Boolean = false,
     val isParentConsentAgreed: Boolean = false,
     val parentConsentError: UiText? = null,
@@ -96,7 +101,9 @@ data class RegisterScreenState(
     val ordinationYear: String = "",
     val ordinationYearError: UiText? = null,
     val bishopName: String = "",
+    val bishopNameError: UiText? = null,
     val ordinationPlace: String = "",
+    val ordinationPlaceError: UiText? = null,
     val ordinationCertificateBytes: SafeByteArray? = null,
     val ordinationCertificateFileName: String? = null,
 
@@ -153,12 +160,16 @@ data class RegisterScreenState(
     val childQuery: String = "",
     val selectedChildren: List<UserSummary> = emptyList(),
     val childError: UiText? = null,
+    val isQrScannerVisible: Boolean = false,
+    val qrScanTarget: FamilyScanTarget? = null,
 
     // Upload Bottom Sheet state
     val isUploadBottomSheetVisible: Boolean = false,
     val isImageViewerVisible: Boolean = false,
     val activeImageViewerModel: Any? = null,
     val isPdfViewerVisible: Boolean = false,
+    val isPdfViewerLoading: Boolean = false,
+    val isPdfViewerError: Boolean = false,
     val activePdfBytes: SafeByteArray? = null,
     val activeUploadTarget: UploadTarget? = null,
     val shouldOpenDocumentScanner: Boolean = false,

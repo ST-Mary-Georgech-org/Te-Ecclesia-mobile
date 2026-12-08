@@ -218,7 +218,10 @@ private fun RegistrationRequestCardPreview() = Theme {
         createdAt = LocalDateTime(2024, 6, 1, 12, 0),
         actionTakenAt = null,
         actionTakenBy = null,
-        deaconsSchoolRecord = null
+        deaconsSchoolRecord = null,
+        deaconsSchoolLevel = null,
+        deaconsSchoolYear = null,
+        deaconsYearsCounter = null
     )
 
     Preview(darkTheme = Theme.isDarkTheme) {

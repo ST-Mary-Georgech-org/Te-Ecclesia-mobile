@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -19,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -29,6 +31,8 @@ import com.teEcclesia.designsystem.components.text.Text
 import com.teEcclesia.designsystem.components.textField.CustomTextField
 import com.teEcclesia.identity.presentation.shared.components.ConfessionPriestField
 import com.teEcclesia.identity.presentation.shared.components.FourNamesFields
+import com.teEcclesia.designsystem.components.text.MultiHighlightedClickableText
+import com.teEcclesia.designsystem.components.text.TextSegment
 import com.teEcclesia.designsystem.modifier.clickableNoRipple
 import com.teEcclesia.designsystem.theme.theme.Theme
 import com.teEcclesia.designsystem.utils.Preview
@@ -61,6 +65,9 @@ import teecclesia.designsystem.generated.resources.file_birth_certificate
 import teecclesia.designsystem.generated.resources.parent_consent_declaration
 import teecclesia.designsystem.generated.resources.privacy_policy
 import com.teEcclesia.shared.domain.utils.AppUrls
+import teecclesia.designsystem.generated.resources.download_kids_version
+import teecclesia.designsystem.generated.resources.download_main_version
+import teecclesia.designsystem.generated.resources.please_download
 import teecclesia.designsystem.generated.resources.personal_info
 
 @Composable
@@ -140,7 +147,31 @@ fun RegisterStep1Content(
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next)
             )
 
-            if (state.isUnder13) {
+            val targetUrl = if (state.isKidsVersion) AppUrls.MAIN_APP else AppUrls.KIDS_APP
+            if (state.isNationalIdAgeMismatch && targetUrl.isNotBlank()) {
+                val linkText = if (state.isKidsVersion) {
+                    stringResource(Res.string.download_main_version)
+                } else {
+                    stringResource(Res.string.download_kids_version)
+                }
+                MultiHighlightedClickableText(
+                    segments = listOf(
+                        TextSegment.Normal(stringResource(Res.string.please_download)),
+                        TextSegment.Highlighted(
+                            text = linkText,
+                            onClick = { uriHandler.openUri(targetUrl) }
+                        )
+                    ),
+                    textStyle = Theme.typography.bodySmall,
+                    underlineHighlight = true,
+                    textAlign = TextAlign.Start,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 16.dp, top = 4.dp)
+                )
+            }
+
+            if (state.isKidsVersion || state.isUnder13) {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -187,34 +218,38 @@ fun RegisterStep1Content(
                         )
                     }
 
-                    AnimatedVisibility(visible = state.isParentConsentAgreed) {
-                        FilePickerCard(
-                            title = stringResource(Res.string.upload_birth_certificate),
-                            fileTitle = stringResource(Res.string.file_birth_certificate),
-                            fileName = state.identityCertificateFileName,
-                            fileBytes = state.identityCertificateBytes,
-                            onUploadClick = { listener.onClickUpload(UploadTarget.IDENTITY_CERTIFICATE) },
-                            onClearClick = {
-                                listener.onSelectImageBytes(UploadTarget.IDENTITY_CERTIFICATE, null, null)
-                            },
-                            onFileClick = onFileClickIdentityCertificate,
-                            errorText = state.identityCertificateError?.asString()
-                        )
+                    if (state.isIdentityDocumentUploadEnabled) {
+                        AnimatedVisibility(visible = state.isParentConsentAgreed) {
+                            FilePickerCard(
+                                title = stringResource(Res.string.upload_birth_certificate),
+                                fileTitle = stringResource(Res.string.file_birth_certificate),
+                                fileName = state.identityCertificateFileName,
+                                fileBytes = state.identityCertificateBytes,
+                                onUploadClick = { listener.onClickUpload(UploadTarget.IDENTITY_CERTIFICATE) },
+                                onClearClick = {
+                                    listener.onSelectImageBytes(UploadTarget.IDENTITY_CERTIFICATE, null, null)
+                                },
+                                onFileClick = onFileClickIdentityCertificate,
+                                errorText = state.identityCertificateError?.asString()
+                            )
+                        }
                     }
                 }
             } else {
-                FilePickerCard(
-                    title = stringResource(Res.string.upload_national_id_card),
-                    fileTitle = stringResource(Res.string.file_identity_card),
-                    fileName = state.identityCertificateFileName,
-                    fileBytes = state.identityCertificateBytes,
-                    onUploadClick = { listener.onClickUpload(UploadTarget.IDENTITY_CERTIFICATE) },
-                    onClearClick = {
-                        listener.onSelectImageBytes(UploadTarget.IDENTITY_CERTIFICATE, null, null)
-                    },
-                    onFileClick = onFileClickIdentityCertificate,
-                    errorText = state.identityCertificateError?.asString()
-                )
+                if (state.isIdentityDocumentUploadEnabled) {
+                    FilePickerCard(
+                        title = stringResource(Res.string.upload_national_id_card),
+                        fileTitle = stringResource(Res.string.file_identity_card),
+                        fileName = state.identityCertificateFileName,
+                        fileBytes = state.identityCertificateBytes,
+                        onUploadClick = { listener.onClickUpload(UploadTarget.IDENTITY_CERTIFICATE) },
+                        onClearClick = {
+                            listener.onSelectImageBytes(UploadTarget.IDENTITY_CERTIFICATE, null, null)
+                        },
+                        onFileClick = onFileClickIdentityCertificate,
+                        errorText = state.identityCertificateError?.asString()
+                    )
+                }
             }
 
             CustomTextField(
@@ -331,26 +366,47 @@ private fun RegisterStep1ContentPreviewLightDark() {
             override fun onOrdinationPlaceChange(value: String) {}
             override fun onShamamsaStatusSelected(status: ShamamsaStudyStatus) {}
             override fun onSelectEducationalStage(stage: LookupResponse) {}
+            override fun onToggleEducationalStageSelection(stage: LookupResponse) {}
+            override fun onToggleStagesSheet(visible: Boolean) {}
             override fun onToggleStageSheet(visible: Boolean) {}
             override fun onSelectEducationalYear(year: LookupResponse) {}
             override fun onToggleYearSheet(visible: Boolean) {}
             override fun onToggleFatherDeceased(deceased: Boolean) {}
             override fun onFatherPhoneChange(value: String) {}
             override fun onFatherWhatsappChange(value: String) {}
+            override fun onToggleFatherWhatsappSameAsPhone(isSame: Boolean) {}
             override fun onToggleMotherDeceased(deceased: Boolean) {}
             override fun onMotherPhoneChange(value: String) {}
             override fun onMotherWhatsappChange(value: String) {}
+            override fun onToggleMotherWhatsappSameAsPhone(isSame: Boolean) {}
+            override fun onToggleAlsoParent(enabled: Boolean) {}
             override fun onPartnerQueryChange(query: String) {}
             override fun onSearchPartner() {}
             override fun onRemovePartner() {}
             override fun onChildQueryChange(query: String) {}
             override fun onSearchChild() {}
             override fun onRemoveChild(child: UserSummary) {}
+            override fun onClickScanPartnerQr() {}
+            override fun onClickScanChildQr() {}
+            override fun onDismissQrScanner() {}
+            override fun onQrCodeScanned(code: String) {}
             override fun onClickUpload(target: UploadTarget) {}
             override fun onDismissUploadBottomSheet() {}
+            override fun onDismissImageViewer() {}
+            override fun onDismissPdfViewer() {}
+            override fun onRetryPdfViewer() {}
+            override fun onClickOrdinationCertificate() {}
+            override fun onClickIdentityCertificate() {}
+            override fun onDocumentScannerOpened() {}
+            override fun onDocumentScanned(bytes: ByteArray?) {}
             override fun onSelectImageBytes(target: UploadTarget, bytes: SafeByteArray?, fileName: String?) {}
             override fun onClickVerifyWhatsApp() {}
             override fun onClickCheckWhatsAppStatus() {}
+            override fun onReactivatePasswordChange(value: String) {}
+            override fun onToggleReactivatePasswordVisibility() {}
+            override fun onDismissReactivateSheet() {}
+            override fun onConfirmReactivate() {}
+            override fun onClickForgotPasswordFromReactivate() {}
             override fun onLoadNextPriests() {}
             override fun onRetryLoadPriests() {}
             override fun onRetryLoadAreas() {}
@@ -358,6 +414,7 @@ private fun RegisterStep1ContentPreviewLightDark() {
             override fun onRetryLoadRanks() {}
             override fun onLoadNextEducationalStages() {}
             override fun onRetryLoadEducationalStages() {}
+            override fun onRefresh() {}
         }
     }
     Theme(darkTheme = Theme.isDarkTheme) {

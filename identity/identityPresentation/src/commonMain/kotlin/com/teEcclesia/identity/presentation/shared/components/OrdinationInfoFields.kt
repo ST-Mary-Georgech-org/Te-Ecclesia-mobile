@@ -5,9 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
@@ -37,7 +35,6 @@ import teecclesia.designsystem.generated.resources.ic_chevron_down
 import teecclesia.designsystem.generated.resources.no
 import teecclesia.designsystem.generated.resources.ordained
 import teecclesia.designsystem.generated.resources.ordained_in_this_church
-import teecclesia.designsystem.generated.resources.ordination_info
 import teecclesia.designsystem.generated.resources.ordination_place
 import teecclesia.designsystem.generated.resources.ordination_year
 import teecclesia.designsystem.generated.resources.rank
@@ -62,8 +59,10 @@ fun OrdinationInfoFields(
     ordinationYearError: String?,
     bishopName: String,
     onBishopNameChange: (String) -> Unit,
+    bishopNameError: String? = null,
     ordinationPlace: String,
     onOrdinationPlaceChange: (String) -> Unit,
+    ordinationPlaceError: String? = null,
     ordinationCertificateFileName: String? = null,
     ordinationCertificateBytes: SafeByteArray? = null,
     onUploadOrdinationCertificate: () -> Unit = {},
@@ -225,16 +224,20 @@ fun OrdinationInfoFields(
                     onValueChange = onBishopNameChange,
                     labelText = stringResource(Res.string.bishop_name),
                     modifier = Modifier.fillMaxWidth(),
+                    errorText = bishopNameError,
                     singleLine = true
                 )
 
-                CustomTextField(
-                    value = ordinationPlace,
-                    onValueChange = onOrdinationPlaceChange,
-                    labelText = stringResource(Res.string.ordination_place),
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true
-                )
+                AnimatedVisibility(visible = !isOrdainedInThisChurch) {
+                    CustomTextField(
+                        value = ordinationPlace,
+                        onValueChange = onOrdinationPlaceChange,
+                        labelText = stringResource(Res.string.ordination_place),
+                        modifier = Modifier.fillMaxWidth(),
+                        errorText = ordinationPlaceError,
+                        singleLine = true
+                    )
+                }
 
                 if (filePickerContent != null) {
                     filePickerContent()

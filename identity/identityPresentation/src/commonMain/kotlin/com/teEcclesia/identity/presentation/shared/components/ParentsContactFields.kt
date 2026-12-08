@@ -23,8 +23,10 @@ import com.teEcclesia.designsystem.components.textField.CustomTextField
 import com.teEcclesia.designsystem.modifier.clickableNoRipple
 import com.teEcclesia.designsystem.theme.theme.Theme
 import com.teEcclesia.designsystem.utils.Preview
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import teecclesia.designsystem.generated.resources.Res
+import teecclesia.designsystem.generated.resources.ic_copy
 import teecclesia.designsystem.generated.resources.father_deceased
 import teecclesia.designsystem.generated.resources.father_info
 import teecclesia.designsystem.generated.resources.father_phone
@@ -57,6 +59,10 @@ fun ParentsContactFields(
     motherWhatsappError: String?,
     isMotherWhatsappSameAsPhone: Boolean = true,
     onToggleMotherWhatsappSameAsPhone: (Boolean) -> Unit = {},
+    onCopyFatherPhone: (() -> Unit)? = null,
+    onCopyFatherWhatsapp: (() -> Unit)? = null,
+    onCopyMotherPhone: (() -> Unit)? = null,
+    onCopyMotherWhatsapp: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
@@ -106,7 +112,11 @@ fun ParentsContactFields(
                             textDirection = TextDirection.Ltr
                         ),
                         singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone)
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                        leadingIcon = if (isRtl && onCopyFatherPhone != null && fatherPhone.isNotBlank()) painterResource(Res.drawable.ic_copy) else null,
+                        onLeadingIconClick = if (isRtl) onCopyFatherPhone else null,
+                        trailingIcon = if (!isRtl && onCopyFatherPhone != null && fatherPhone.isNotBlank()) painterResource(Res.drawable.ic_copy) else null,
+                        onTrailingIconClick = if (!isRtl) onCopyFatherPhone else null
                     )
 
                     Column(
@@ -140,7 +150,11 @@ fun ParentsContactFields(
                         textStyle = Theme.typography.bodyLarge.copy(
                             textDirection = TextDirection.Ltr
                         ),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone)
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                        leadingIcon = if (isRtl && onCopyFatherWhatsapp != null && fatherWhatsapp.isNotBlank()) painterResource(Res.drawable.ic_copy) else null,
+                        onLeadingIconClick = if (isRtl) onCopyFatherWhatsapp else null,
+                        trailingIcon = if (!isRtl && onCopyFatherWhatsapp != null && fatherWhatsapp.isNotBlank()) painterResource(Res.drawable.ic_copy) else null,
+                        onTrailingIconClick = if (!isRtl) onCopyFatherWhatsapp else null
                     )
                 }
             }
@@ -193,7 +207,11 @@ fun ParentsContactFields(
                         textStyle = Theme.typography.bodyLarge.copy(
                             textDirection = TextDirection.Ltr
                         ),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone)
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                        leadingIcon = if (isRtl && onCopyMotherPhone != null && motherPhone.isNotBlank()) painterResource(Res.drawable.ic_copy) else null,
+                        onLeadingIconClick = if (isRtl) onCopyMotherPhone else null,
+                        trailingIcon = if (!isRtl && onCopyMotherPhone != null && motherPhone.isNotBlank()) painterResource(Res.drawable.ic_copy) else null,
+                        onTrailingIconClick = if (!isRtl) onCopyMotherPhone else null
                     )
 
                     Column(
@@ -227,7 +245,11 @@ fun ParentsContactFields(
                         textStyle = Theme.typography.bodyLarge.copy(
                             textDirection = TextDirection.Ltr
                         ),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone)
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                        leadingIcon = if (isRtl && onCopyMotherWhatsapp != null && motherWhatsapp.isNotBlank()) painterResource(Res.drawable.ic_copy) else null,
+                        onLeadingIconClick = if (isRtl) onCopyMotherWhatsapp else null,
+                        trailingIcon = if (!isRtl && onCopyMotherWhatsapp != null && motherWhatsapp.isNotBlank()) painterResource(Res.drawable.ic_copy) else null,
+                        onTrailingIconClick = if (!isRtl) onCopyMotherWhatsapp else null
                     )
                 }
             }

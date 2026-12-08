@@ -28,7 +28,6 @@ import teecclesia.designsystem.generated.resources.family_information
 import teecclesia.designsystem.generated.resources.i_am_also_a_parent
 import teecclesia.designsystem.generated.resources.ic_family
 import teecclesia.designsystem.generated.resources.ic_ordination
-import teecclesia.designsystem.generated.resources.partner
 import teecclesia.designsystem.generated.resources.priest_info
 
 @Composable
@@ -97,8 +96,10 @@ fun ReviewStep2KahenContent(
                         onPartnerQueryChange = listener::onPartnerQueryChange,
                         onSearchPartner = listener::onSearchPartner,
                         onRemovePartner = listener::onRemovePartner,
+                        onScanQrCode = listener::onClickScanPartnerQr,
                         isLoading = state.isPartnerLoading,
-                        errorText = state.partnerError?.asString()
+                        errorText = state.partnerError?.asString(),
+                        onClickPartner = listener::onClickPartner
                     )
 
                     Text(
@@ -113,8 +114,10 @@ fun ReviewStep2KahenContent(
                         onSearchChild = listener::onSearchChild,
                         selectedChildren = state.selectedChildren,
                         onRemoveChild = listener::onRemoveChild,
+                        onScanQrCode = listener::onClickScanChildQr,
                         isLoading = state.isChildLoading,
-                        errorText = state.childError?.asString()
+                        errorText = state.childError?.asString(),
+                        onClickChild = listener::onClickChild
                     )
                 }
             }

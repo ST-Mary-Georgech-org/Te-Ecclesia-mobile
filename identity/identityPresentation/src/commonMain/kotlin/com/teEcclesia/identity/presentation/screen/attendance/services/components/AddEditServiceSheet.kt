@@ -42,7 +42,6 @@ import com.teEcclesia.designsystem.components.sheet.BottomSheet
 import com.teEcclesia.designsystem.components.sheet.EducationalStageSelectField
 import com.teEcclesia.designsystem.components.text.Text
 import com.teEcclesia.designsystem.components.textField.CustomTextField
-import com.teEcclesia.designsystem.components.textField.TextField
 import com.teEcclesia.designsystem.theme.theme.Theme
 import com.teEcclesia.designsystem.utils.asString
 import com.teEcclesia.identity.domain.model.UserSummary
@@ -198,7 +197,8 @@ private fun AddEditServiceSheetContent(
                             code = servant.code,
                             imageUrl = servant.imageUrl
                         ),
-                        onRemove = { listener.onRemoveServant(servant) }
+                        onRemove = { listener.onRemoveServant(servant) },
+                        onClick = { listener.onClickServant(servant) }
                     )
                 }
             }
@@ -454,6 +454,7 @@ fun AddEditServiceSheetContentPreview() = Theme {
             override fun onEndTimeSelected(time: LocalTime) {}
             override fun onConfirmSaveService() {}
             override fun onConfirmDeleteService() {}
+            override fun onClickServant(servant: ResponsibleServant) {}
         }
     )
 }

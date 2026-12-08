@@ -38,4 +38,5 @@ interface ServicesListInteractionListener {
     fun onClickService(service: ChurchService)
     fun onRefresh()
     fun onLoadMore()
+    fun onClickServant(servant: ResponsibleServant)
 }

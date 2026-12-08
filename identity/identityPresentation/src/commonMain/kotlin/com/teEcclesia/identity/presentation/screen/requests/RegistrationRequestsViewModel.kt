@@ -85,7 +85,7 @@ class RegistrationRequestsViewModel(
 
     private fun listenForHandledUsers() {
         launch {
-            getResult<String>("handledUserId", consume = true).collect { handledUserId ->
+            getResult<String>(HANDLED_USER_ID, consume = true).collect { handledUserId ->
                 if (!handledUserId.isNullOrBlank()) {
                     val updatedRequests = state.value.requests.filter { it.id != handledUserId }
                     updateState { it.copy(requests = updatedRequests) }
@@ -172,6 +172,10 @@ class RegistrationRequestsViewModel(
 
     override fun onClickBack() {
         popBackStack()
+    }
+
+    companion object {
+        const val HANDLED_USER_ID = "handledUserId"
     }
 }
 
