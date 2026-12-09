@@ -35,4 +35,6 @@ interface AdminLevelExamsInteractionListener {
     fun onConfirmDeleteBankQuestion()
     fun onDismissDeleteBankQuestion()
     fun onClickManageTopics()
+    fun onClickExportLevelExcel()
+    fun onClickImportQuestions()
 }

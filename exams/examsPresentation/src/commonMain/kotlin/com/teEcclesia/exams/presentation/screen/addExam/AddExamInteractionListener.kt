@@ -3,6 +3,7 @@ package com.teEcclesia.exams.presentation.screen.addExam
 import com.teEcclesia.exams.domain.model.AdminBankQuestionSummary
 import com.teEcclesia.exams.domain.model.AdminBlockedUser
 import com.teEcclesia.exams.domain.model.AdminExamAttendanceEvent
+import com.teEcclesia.exams.domain.model.ExamType
 import com.teEcclesia.exams.domain.model.QuestionDifficulty
 import com.teEcclesia.exams.domain.model.QuestionTopic
 import com.teEcclesia.exams.domain.model.QuestionTopicLesson
@@ -18,6 +19,7 @@ interface AddExamInteractionListener {
     fun onReload()
     fun onTitleChange(title: String)
     fun onDescriptionChange(description: String)
+    fun onExamTypeChange(examType: ExamType)
     fun onClickSelectYears()
     fun onDismissYearsSheet()
     fun onToggleYear(year: LookupResponse)
@@ -40,6 +42,7 @@ interface AddExamInteractionListener {
     fun onSelectDefaultTopic(topic: QuestionTopic?)
     fun onDismissDefaultTopicSheet()
     fun onTotalScoreChange(text: String)
+    fun onPassingScoreChange(text: String)
     fun onShuffleQuestionsChange(shuffle: Boolean)
     fun onClickAddBlueprintRule()
     fun onClickPinQuestion()

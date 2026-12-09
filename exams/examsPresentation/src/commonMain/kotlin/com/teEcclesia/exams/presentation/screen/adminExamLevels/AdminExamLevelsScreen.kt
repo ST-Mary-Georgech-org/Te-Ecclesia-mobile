@@ -30,8 +30,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.teEcclesia.designsystem.components.button.AppSegmentedControl
 import com.teEcclesia.designsystem.components.header.ScreenHeader
 import com.teEcclesia.designsystem.components.icon.Icon
+import com.teEcclesia.designsystem.components.icon.IconButton
 import com.teEcclesia.designsystem.components.indicator.PullToRefresh
 import com.teEcclesia.designsystem.components.text.Text
 import com.teEcclesia.designsystem.modifier.clickableNoRipple
@@ -47,10 +49,12 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import teecclesia.designsystem.generated.resources.Res
 import teecclesia.designsystem.generated.resources.admin_exam_levels
+import teecclesia.designsystem.generated.resources.exam_managers
 import teecclesia.designsystem.generated.resources.exams_count
 import teecclesia.designsystem.generated.resources.failed_to_load_levels
 import teecclesia.designsystem.generated.resources.ic_arrow_right
 import teecclesia.designsystem.generated.resources.ic_school
+import teecclesia.designsystem.generated.resources.ic_user_settings
 import teecclesia.designsystem.generated.resources.no_exam_levels_found
 
 @Composable
@@ -89,8 +93,29 @@ private fun AdminExamLevelsContent(
                 .navigationBarsPadding()
         ) {
             ScreenHeader(
-                title = stringResource(Res.string.admin_exam_levels)
+                title = stringResource(Res.string.admin_exam_levels),
+                trailingContent = if (state.isAdmin) {
+                    {
+                        IconButton(onClick = listener::onClickExamManagers) {
+                            Icon(
+                                painter = painterResource(Res.drawable.ic_user_settings),
+                                contentDescription = stringResource(Res.string.exam_managers),
+                                tint = Theme.colorScheme.primary
+                            )
+                        }
+                    }
+                } else null
             )
+
+            if (state.showRoleSwitcher) {
+                AppSegmentedControl(
+                    options = ExamsRoleTab.entries,
+                    selectedOption = ExamsRoleTab.MANAGE_EXAMS,
+                    onOptionSelected = listener::onSelectRoleTab,
+                    getName = ExamsRoleTab::toLabelResource,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                )
+            }
 
             when {
                 state.isLoading -> {
@@ -201,6 +226,8 @@ private fun AdminExamLevelsScreenPreview() {
             ),
             listener = object : AdminExamLevelsInteractionListener {
                 override fun onClickLevel(level: DeaconsSchoolLevelWithExamCount) = Unit
+                override fun onSelectRoleTab(tab: ExamsRoleTab) = Unit
+                override fun onClickExamManagers() = Unit
                 override fun onReload() = Unit
                 override fun onLoadMoreLevels() = Unit
             }

@@ -11,6 +11,7 @@ import com.teEcclesia.exams.domain.model.AdminExamDetail
 import com.teEcclesia.exams.domain.model.CreateBlueprintRuleParam
 import com.teEcclesia.exams.domain.model.CreateExamParam
 import com.teEcclesia.exams.domain.model.CreatePinnedQuestionParam
+import com.teEcclesia.exams.domain.model.ExamType
 import com.teEcclesia.exams.domain.model.QuestionDifficulty
 import com.teEcclesia.exams.domain.model.QuestionTopic
 import com.teEcclesia.exams.domain.model.QuestionTopicLesson
@@ -351,10 +352,12 @@ class AddExamViewModel(
                             isLoadError = false,
                             title = examDetail.title,
                             description = examDetail.description.orEmpty(),
+                            examType = examDetail.examType,
                             defaultTopic = examDetail.defaultTopicId?.let { tid ->
                                 topics.firstOrNull { it.id == tid }
                             },
                             totalScoreText = examDetail.totalScore.formatScore(),
+                            passingScoreText = examDetail.passingScore?.formatScore().orEmpty(),
                             shuffleQuestions = examDetail.shuffleQuestions,
                             selectedYears = matchedYears,
                             pendingTargetYearIds = remainingPending,
@@ -447,6 +450,11 @@ class AddExamViewModel(
 
     override fun onDescriptionChange(description: String) {
         updateState { it.copy(description = description) }
+    }
+
+    override fun onExamTypeChange(examType: ExamType) {
+        if (examId != null) return
+        updateState { it.copy(examType = examType) }
     }
 
     override fun onClickSelectYears() {
@@ -558,6 +566,13 @@ class AddExamViewModel(
         val filtered = text.filter { it.isDigit() || it == '.' }
         if (filtered.count { it == '.' } <= 1) {
             updateState { it.copy(totalScoreText = filtered) }
+        }
+    }
+
+    override fun onPassingScoreChange(text: String) {
+        val filtered = text.filter { it.isDigit() || it == '.' }
+        if (filtered.count { it == '.' } <= 1) {
+            updateState { it.copy(passingScoreText = filtered) }
         }
     }
 
@@ -1042,47 +1057,52 @@ class AddExamViewModel(
         val endDate = currentState.endDate ?: return
         val endTime = currentState.endTime ?: return
 
+        val isDirectGrade = currentState.examType == ExamType.DIRECT_GRADE
         val blueprintRules = mutableListOf<CreateBlueprintRuleParam>()
         val pinnedQuestions = mutableListOf<CreatePinnedQuestionParam>()
 
-        currentState.structureItems.forEachIndexed { index, item ->
-            val order = index + 1
-            when (item) {
-                is BlueprintRuleItem -> blueprintRules.add(
-                    CreateBlueprintRuleParam(
-                        topicId = item.topic?.id,
-                        lessonIds = item.selectedLessons.map { it.id },
-                        questionType = item.questionType,
-                        difficulty = item.difficulty,
-                        questionCount = item.questionCount,
-                        displayOrder = order
+        if (!isDirectGrade) {
+            currentState.structureItems.forEachIndexed { index, item ->
+                val order = index + 1
+                when (item) {
+                    is BlueprintRuleItem -> blueprintRules.add(
+                        CreateBlueprintRuleParam(
+                            topicId = item.topic?.id,
+                            lessonIds = item.selectedLessons.map { it.id },
+                            questionType = item.questionType,
+                            difficulty = item.difficulty,
+                            questionCount = item.questionCount,
+                            displayOrder = order
+                        )
                     )
-                )
 
-                is PinnedQuestionItem -> pinnedQuestions.add(
-                    CreatePinnedQuestionParam(
-                        questionId = item.question.id,
-                        displayOrder = order
+                    is PinnedQuestionItem -> pinnedQuestions.add(
+                        CreatePinnedQuestionParam(
+                            questionId = item.question.id,
+                            displayOrder = order
+                        )
                     )
-                )
+                }
             }
         }
 
         val param = CreateExamParam(
             levelId = levelId,
-            defaultTopicId = currentState.defaultTopic?.id,
+            defaultTopicId = if (isDirectGrade) null else currentState.defaultTopic?.id,
             targetYearIds = currentState.selectedYears.map { it.id },
             title = currentState.title.trim(),
             description = currentState.description.trim().ifEmpty { null },
             totalScore = totalScore,
-            shuffleQuestions = currentState.shuffleQuestions,
+            shuffleQuestions = if (isDirectGrade) false else currentState.shuffleQuestions,
             startAt = LocalDateTime(startDate, startTime),
             endAt = LocalDateTime(endDate, endTime),
             blueprintRules = blueprintRules,
             pinnedQuestions = pinnedQuestions,
-            blockedUserIds = currentState.blockedUsers.map { it.id },
-            minAttendancePercentage = currentState.parsedMinAttendancePercentage(),
-            attendanceEventIds = currentState.selectedAttendanceEvents.map { it.id }
+            blockedUserIds = if (isDirectGrade) emptyList() else currentState.blockedUsers.map { it.id },
+            minAttendancePercentage = if (isDirectGrade) null else currentState.parsedMinAttendancePercentage(),
+            attendanceEventIds = if (isDirectGrade) emptyList() else currentState.selectedAttendanceEvents.map { it.id },
+            examType = currentState.examType,
+            passingScore = currentState.parsedPassingScore()
         )
 
         updateState { it.copy(isSaving = true) }

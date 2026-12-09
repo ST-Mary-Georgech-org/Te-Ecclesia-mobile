@@ -4,12 +4,16 @@ import androidx.lifecycle.viewModelScope
 import com.teEcclesia.designsystem.navigation.BaseViewModel
 import com.teEcclesia.designsystem.utils.UiText
 import com.teEcclesia.designsystem.utils.getLocalizedErrorMessage
+import com.teEcclesia.exams.api.AdminExamLevelsRoute
+import com.teEcclesia.exams.api.StudentExamResultRoute
 import com.teEcclesia.exams.api.TakeExamRoute
 import com.teEcclesia.exams.domain.model.LocalExamDraft
 import com.teEcclesia.exams.domain.model.StudentExamStatus
 import com.teEcclesia.exams.domain.model.StudentExamSummary
 import com.teEcclesia.exams.domain.repository.ExamRepository
+import com.teEcclesia.exams.presentation.screen.adminExamLevels.ExamsRoleTab
 import com.teEcclesia.exams.presentation.util.toPagedData
+import com.teEcclesia.identity.domain.service.AuthorizationService
 import com.teEcclesia.shared.domain.utils.PageQuery
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -19,7 +23,8 @@ import teecclesia.designsystem.generated.resources.failed_to_load_exams
 import teecclesia.designsystem.generated.resources.failed_to_submit_exam
 
 class MyExamsViewModel(
-    private val examRepository: ExamRepository
+    private val examRepository: ExamRepository,
+    private val authorizationService: AuthorizationService
 ) : BaseViewModel<MyExamsUiState>(MyExamsUiState()),
     MyExamsInteractionListener {
 
@@ -69,9 +74,20 @@ class MyExamsViewModel(
     )
 
     init {
+        observePermissions()
         paginator.loadNextItems()
         listenForExamSubmitted()
         syncPendingSubmissions(showErrorSnackbar = false)
+    }
+
+    private fun observePermissions() {
+        viewModelScope.launch {
+            authorizationService.observeNavigationPermissions().collectLatest { permissions ->
+                updateState {
+                    it.copy(showRoleSwitcher = permissions.canManageExams && permissions.hasStudentExamsAccess)
+                }
+            }
+        }
     }
 
     private fun syncPendingSubmissions(showErrorSnackbar: Boolean) {
@@ -138,6 +154,18 @@ class MyExamsViewModel(
     override fun onClickTakeExam(exam: StudentExamSummary) {
         if (exam.status == StudentExamStatus.ACTIVE) {
             navigate(TakeExamRoute(examId = exam.id, examTitle = exam.title))
+        }
+    }
+
+    override fun onClickViewResult(exam: StudentExamSummary) {
+        if (exam.canViewDetailedReview) {
+            navigate(StudentExamResultRoute(examId = exam.id, examTitle = exam.title))
+        }
+    }
+
+    override fun onSelectRoleTab(tab: ExamsRoleTab) {
+        if (tab == ExamsRoleTab.MANAGE_EXAMS) {
+            resetTo(AdminExamLevelsRoute)
         }
     }
 
