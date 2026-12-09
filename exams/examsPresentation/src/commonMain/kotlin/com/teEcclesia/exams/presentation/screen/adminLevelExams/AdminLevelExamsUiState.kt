@@ -41,7 +41,8 @@ data class AdminLevelExamsUiState(
     val isLessonFilterSheetVisible: Boolean = false,
     val isTypeFilterSheetVisible: Boolean = false,
     val isDifficultyFilterSheetVisible: Boolean = false,
-    val questionPendingDelete: AdminBankQuestionSummary? = null
+    val questionPendingDelete: AdminBankQuestionSummary? = null,
+    val isExportingLevelExcel: Boolean = false
 )
 
 fun AdminExamStatus.toLabelResource(): StringResource {

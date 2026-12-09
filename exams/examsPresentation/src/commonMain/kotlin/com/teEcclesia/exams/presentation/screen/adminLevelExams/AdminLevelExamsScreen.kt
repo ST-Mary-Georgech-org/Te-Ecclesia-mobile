@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.teEcclesia.designsystem.components.button.AppButton
 import com.teEcclesia.designsystem.components.button.AppButtonSize
+import com.teEcclesia.designsystem.components.button.AppButtonState
 import com.teEcclesia.designsystem.components.button.AppButtonType
 import com.teEcclesia.designsystem.components.button.AppSegmentedControl
 import com.teEcclesia.designsystem.components.header.ScreenHeader
@@ -31,6 +32,7 @@ import com.teEcclesia.designsystem.theme.theme.Theme
 import com.teEcclesia.designsystem.utils.pagination.PaginationTrigger
 import com.teEcclesia.exams.domain.model.AdminBankQuestionSummary
 import com.teEcclesia.exams.domain.model.AdminExamSummary
+import com.teEcclesia.exams.domain.model.ExamType
 import com.teEcclesia.exams.domain.model.QuestionDifficulty
 import com.teEcclesia.exams.domain.model.QuestionTopic
 import com.teEcclesia.exams.domain.model.QuestionTopicLesson
@@ -59,14 +61,18 @@ import teecclesia.designsystem.generated.resources.delete
 import teecclesia.designsystem.generated.resources.delete_question_confirm_message
 import teecclesia.designsystem.generated.resources.delete_question_confirm_title
 import teecclesia.designsystem.generated.resources.edit
+import teecclesia.designsystem.generated.resources.exam_type_direct_grade
+import teecclesia.designsystem.generated.resources.export_level_excel
 import teecclesia.designsystem.generated.resources.failed_to_load_bank_questions
 import teecclesia.designsystem.generated.resources.failed_to_load_exams
+import teecclesia.designsystem.generated.resources.import_from_excel
 import teecclesia.designsystem.generated.resources.lessons
 import teecclesia.designsystem.generated.resources.no_bank_questions_found
 import teecclesia.designsystem.generated.resources.no_exams_found
 import teecclesia.designsystem.generated.resources.pending_review_count_badge
 import teecclesia.designsystem.generated.resources.preview_as_student
 import teecclesia.designsystem.generated.resources.question_points_badge
+import teecclesia.designsystem.generated.resources.results_published_badge
 import teecclesia.designsystem.generated.resources.submissions_count_badge
 import teecclesia.designsystem.generated.resources.topics
 
@@ -227,83 +233,114 @@ private fun AdminExamsTabContent(
         }
 
         else -> {
-            LazyColumn(
-                state = listState,
-                modifier = modifier.fillMaxWidth(),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                items(items = state.exams, key = { it.id }) { exam ->
-                    ExamSummaryCard(
-                        title = exam.title,
-                        description = exam.description,
-                        startAt = exam.startAt,
-                        endAt = exam.endAt,
-                        statusText = stringResource(exam.status.toLabelResource()),
-                        statusColor = exam.status.toBadgeColor(Theme.colorScheme),
-                        onClick = { listener.onClickExam(exam) },
-                        metadataContent = {
-                            FlowRow(
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                verticalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                if (!exam.defaultTopicName.isNullOrBlank()) {
-                                    ExamTagBadge(
-                                        text = exam.defaultTopicName.orEmpty(),
-                                        color = Theme.colorScheme.secondary
-                                    )
-                                }
-                                ExamTagBadge(
-                                    text = stringResource(
-                                        Res.string.question_points_badge,
-                                        exam.totalScore.formatScore()
-                                    ),
-                                    color = Theme.colorScheme.primary
-                                )
-                                ExamTagBadge(
-                                    text = stringResource(
-                                        Res.string.submissions_count_badge,
-                                        exam.submissionCount
-                                    ),
-                                    color = Theme.colorScheme.onSurfaceVariant
-                                )
-                                if (exam.pendingReviewCount > 0) {
-                                    ExamTagBadge(
-                                        text = stringResource(
-                                            Res.string.pending_review_count_badge,
-                                            exam.pendingReviewCount
-                                        ),
-                                        color = Theme.colorScheme.tertiary
-                                    )
-                                }
-                            }
-                        },
-                        actionContent = {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                AppButton(
-                                    type = AppButtonType.Secondary,
-                                    size = AppButtonSize.Small,
-                                    text = stringResource(Res.string.preview_as_student),
-                                    onClick = { listener.onClickPreviewExam(exam) },
-                                    modifier = Modifier.weight(1f)
-                                )
-                                AppButton(
-                                    type = AppButtonType.Secondary,
-                                    size = AppButtonSize.Small,
-                                    text = stringResource(Res.string.edit),
-                                    onClick = { listener.onClickEditExam(exam) },
-                                    modifier = Modifier.weight(1f)
-                                )
-                            }
-                        }
+            Column(modifier = modifier.fillMaxWidth()) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.End
+                ) {
+                    AppButton(
+                        type = AppButtonType.Secondary,
+                        size = AppButtonSize.Small,
+                        text = stringResource(Res.string.export_level_excel),
+                        state = if (state.isExportingLevelExcel) AppButtonState.Loading else AppButtonState.Enabled,
+                        onClick = listener::onClickExportLevelExcel
                     )
                 }
 
-                if (state.isLoadingMore) {
-                    item(key = "loading_more_exams") { ExamsLoadingMoreItem() }
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                    contentPadding = PaddingValues(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    items(items = state.exams, key = { it.id }) { exam ->
+                        ExamSummaryCard(
+                            title = exam.title,
+                            description = exam.description,
+                            startAt = exam.startAt,
+                            endAt = exam.endAt,
+                            statusText = stringResource(exam.status.toLabelResource()),
+                            statusColor = exam.status.toBadgeColor(Theme.colorScheme),
+                            onClick = { listener.onClickExam(exam) },
+                            metadataContent = {
+                                FlowRow(
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    if (exam.examType == ExamType.DIRECT_GRADE) {
+                                        ExamTagBadge(
+                                            text = stringResource(Res.string.exam_type_direct_grade),
+                                            color = Theme.colorScheme.secondary
+                                        )
+                                    }
+                                    if (exam.resultsPublished) {
+                                        ExamTagBadge(
+                                            text = stringResource(Res.string.results_published_badge),
+                                            color = Theme.colorScheme.primary
+                                        )
+                                    }
+                                    if (!exam.defaultTopicName.isNullOrBlank()) {
+                                        ExamTagBadge(
+                                            text = exam.defaultTopicName.orEmpty(),
+                                            color = Theme.colorScheme.secondary
+                                        )
+                                    }
+                                    ExamTagBadge(
+                                        text = stringResource(
+                                            Res.string.question_points_badge,
+                                            exam.totalScore.formatScore()
+                                        ),
+                                        color = Theme.colorScheme.primary
+                                    )
+                                    ExamTagBadge(
+                                        text = stringResource(
+                                            Res.string.submissions_count_badge,
+                                            exam.submissionCount
+                                        ),
+                                        color = Theme.colorScheme.onSurfaceVariant
+                                    )
+                                    if (exam.pendingReviewCount > 0) {
+                                        ExamTagBadge(
+                                            text = stringResource(
+                                                Res.string.pending_review_count_badge,
+                                                exam.pendingReviewCount
+                                            ),
+                                            color = Theme.colorScheme.tertiary
+                                        )
+                                    }
+                                }
+                            },
+                            actionContent = {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    if (exam.examType != ExamType.DIRECT_GRADE) {
+                                        AppButton(
+                                            type = AppButtonType.Secondary,
+                                            size = AppButtonSize.Small,
+                                            text = stringResource(Res.string.preview_as_student),
+                                            onClick = { listener.onClickPreviewExam(exam) },
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                    }
+                                    AppButton(
+                                        type = AppButtonType.Secondary,
+                                        size = AppButtonSize.Small,
+                                        text = stringResource(Res.string.edit),
+                                        onClick = { listener.onClickEditExam(exam) },
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                }
+                            }
+                        )
+                    }
+
+                    if (state.isLoadingMore) {
+                        item(key = "loading_more_exams") { ExamsLoadingMoreItem() }
+                    }
                 }
             }
         }
@@ -342,6 +379,20 @@ private fun AdminQuestionBankTabContent(
             onClickManageTopics = listener::onClickManageTopics,
             modifier = Modifier.padding(vertical = 8.dp)
         )
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.End
+        ) {
+            AppButton(
+                type = AppButtonType.Secondary,
+                size = AppButtonSize.Small,
+                text = stringResource(Res.string.import_from_excel),
+                onClick = listener::onClickImportQuestions
+            )
+        }
 
         when {
             state.isLoadingBank -> {
@@ -430,6 +481,8 @@ private fun AdminLevelExamsScreenPreview() {
                 override fun onConfirmDeleteBankQuestion() = Unit
                 override fun onDismissDeleteBankQuestion() = Unit
                 override fun onClickManageTopics() = Unit
+                override fun onClickExportLevelExcel() = Unit
+                override fun onClickImportQuestions() = Unit
             }
         )
     }

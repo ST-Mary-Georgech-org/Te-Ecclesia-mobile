@@ -86,6 +86,11 @@ class ProfileRepositoryImpl(
             responsibleStageIds = if (isKhadem) profile.khademProfile?.responsibleStages?.map { it.id } ?: emptyList() else emptyList(),
             responsibleYearIds = if (isKhadem) profile.khademProfile?.responsibleYears?.map { it.id } ?: emptyList() else emptyList()
         )
+        authorizationService.saveExamAuthorizationDetails(
+            canManageExams = if (isKhadem) profile.khademProfile?.canManageExams ?: false else false,
+            canManageAllExamLevels = if (isKhadem) profile.khademProfile?.canManageAllExamLevels ?: false else false,
+            responsibleDeaconsLevelIds = if (isKhadem) profile.khademProfile?.responsibleDeaconsSchoolLevels?.map { it.id } ?: emptyList() else emptyList()
+        )
         authorizationService.saveDeaconsSchoolDetails(
             isEnrolled = profile.deaconsSchoolRecord?.enrolled ?: false,
             hasLevel = profile.deaconsSchoolLevel != null,

@@ -34,6 +34,7 @@ import com.teEcclesia.designsystem.components.button.AppButton
 import com.teEcclesia.designsystem.components.button.AppButtonSize
 import com.teEcclesia.designsystem.components.button.AppButtonState
 import com.teEcclesia.designsystem.components.button.AppButtonType
+import com.teEcclesia.designsystem.components.button.AppSegmentedControl
 import com.teEcclesia.designsystem.components.dialog.DatePicker
 import com.teEcclesia.designsystem.components.dialog.TimePickerDialog
 import com.teEcclesia.designsystem.components.header.ScreenHeader
@@ -45,6 +46,7 @@ import com.teEcclesia.designsystem.theme.theme.Theme
 import com.teEcclesia.exams.domain.model.AdminBankQuestionSummary
 import com.teEcclesia.exams.domain.model.AdminBlockedUser
 import com.teEcclesia.exams.domain.model.AdminExamAttendanceEvent
+import com.teEcclesia.exams.domain.model.ExamType
 import com.teEcclesia.exams.domain.model.QuestionDifficulty
 import com.teEcclesia.exams.domain.model.QuestionTopic
 import com.teEcclesia.exams.domain.model.QuestionTopicLesson
@@ -61,6 +63,7 @@ import com.teEcclesia.identity.domain.model.attendance.ChurchService
 import com.teEcclesia.identity.domain.model.attendance.ServiceEventSearchItem
 import com.teEcclesia.exams.presentation.shared.components.DifficultyPickerSheet
 import com.teEcclesia.exams.presentation.shared.components.ExamSelectorField
+import com.teEcclesia.exams.presentation.shared.components.ExamTagBadge
 import com.teEcclesia.exams.presentation.shared.components.ExamsErrorState
 import com.teEcclesia.exams.presentation.shared.components.LabeledToggleRow
 import com.teEcclesia.exams.presentation.shared.components.LessonPickerSheet
@@ -83,6 +86,7 @@ import teecclesia.designsystem.generated.resources.default_exam_topic_hint
 import teecclesia.designsystem.generated.resources.edit_exam
 import teecclesia.designsystem.generated.resources.end_date_time
 import teecclesia.designsystem.generated.resources.end_time_must_be_after_start_time
+import teecclesia.designsystem.generated.resources.end_time_must_not_be_before_start_time
 import teecclesia.designsystem.generated.resources.error_exam_end_required
 import teecclesia.designsystem.generated.resources.error_exam_rules_invalid
 import teecclesia.designsystem.generated.resources.error_exam_score_invalid
@@ -91,7 +95,11 @@ import teecclesia.designsystem.generated.resources.error_exam_structure_required
 import teecclesia.designsystem.generated.resources.error_exam_title_required
 import teecclesia.designsystem.generated.resources.error_exam_years_required
 import teecclesia.designsystem.generated.resources.exam_audio_kids_scaling_notice
+import teecclesia.designsystem.generated.resources.exam_date_end_label
+import teecclesia.designsystem.generated.resources.exam_date_start_label
 import teecclesia.designsystem.generated.resources.exam_description
+import teecclesia.designsystem.generated.resources.exam_mode_label
+import teecclesia.designsystem.generated.resources.exam_passing_score_label
 import teecclesia.designsystem.generated.resources.exam_structure_title
 import teecclesia.designsystem.generated.resources.exam_summary_line
 import teecclesia.designsystem.generated.resources.exam_title
@@ -101,6 +109,7 @@ import teecclesia.designsystem.generated.resources.ic_close
 import teecclesia.designsystem.generated.resources.lessons
 import teecclesia.designsystem.generated.resources.level_label
 import teecclesia.designsystem.generated.resources.no_rules_or_pinned_hint
+import teecclesia.designsystem.generated.resources.passing_score_helper
 import teecclesia.designsystem.generated.resources.pin_bank_question
 import teecclesia.designsystem.generated.resources.save_exam
 import teecclesia.designsystem.generated.resources.select_target_years
@@ -188,6 +197,31 @@ private fun AddExamContent(
 
             Column(
                 modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    text = stringResource(Res.string.exam_mode_label),
+                    style = Theme.typography.titleMedium,
+                    color = Theme.colorScheme.onBackground
+                )
+                if (state.examId == null) {
+                    AppSegmentedControl(
+                        options = ExamType.entries,
+                        selectedOption = state.examType,
+                        onOptionSelected = listener::onExamTypeChange,
+                        getName = ExamType::toLabelResource,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                } else {
+                    ExamTagBadge(
+                        text = stringResource(state.examType.toLabelResource()),
+                        color = Theme.colorScheme.primary
+                    )
+                }
+            }
+
+            Column(
+                modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 CustomTextField(
@@ -215,11 +249,13 @@ private fun AddExamContent(
                 modifier = Modifier.fillMaxWidth()
             )
 
-            ExamSelectorField(
-                label = stringResource(Res.string.default_exam_topic),
-                value = state.defaultTopic?.name ?: stringResource(Res.string.default_exam_topic_hint),
-                onClick = listener::onClickDefaultTopic
-            )
+            if (state.examType == ExamType.ONLINE) {
+                ExamSelectorField(
+                    label = stringResource(Res.string.default_exam_topic),
+                    value = state.defaultTopic?.name ?: stringResource(Res.string.default_exam_topic_hint),
+                    onClick = listener::onClickDefaultTopic
+                )
+            }
 
             Column(
                 modifier = Modifier.fillMaxWidth(),
@@ -241,11 +277,40 @@ private fun AddExamContent(
                 }
             }
 
-            LabeledToggleRow(
-                label = stringResource(Res.string.shuffle_questions_label),
-                checked = state.shuffleQuestions,
-                onCheckedChange = listener::onShuffleQuestionsChange
-            )
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                CustomTextField(
+                    value = state.passingScoreText,
+                    onValueChange = listener::onPassingScoreChange,
+                    labelText = stringResource(Res.string.exam_passing_score_label),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    modifier = Modifier.fillMaxWidth()
+                )
+                val passingScoreError = state.passingScoreValidationError()
+                if (passingScoreError != null) {
+                    Text(
+                        text = stringResource(passingScoreError),
+                        style = Theme.typography.bodySmall,
+                        color = Theme.colorScheme.error
+                    )
+                } else {
+                    Text(
+                        text = stringResource(Res.string.passing_score_helper),
+                        style = Theme.typography.bodySmall,
+                        color = Theme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            if (state.examType == ExamType.ONLINE) {
+                LabeledToggleRow(
+                    label = stringResource(Res.string.shuffle_questions_label),
+                    checked = state.shuffleQuestions,
+                    onCheckedChange = listener::onShuffleQuestionsChange
+                )
+            }
 
             Column(
                 modifier = Modifier.fillMaxWidth(),
@@ -311,7 +376,13 @@ private fun AddExamContent(
             }
 
             ExamDateTimePickerSection(
-                title = stringResource(Res.string.start_date_time),
+                title = stringResource(
+                    if (state.examType == ExamType.DIRECT_GRADE) {
+                        Res.string.exam_date_start_label
+                    } else {
+                        Res.string.start_date_time
+                    }
+                ),
                 selectedDate = state.startDate,
                 selectedTime = state.startTime,
                 onClickDate = listener::onClickStartDate,
@@ -324,14 +395,24 @@ private fun AddExamContent(
             )
 
             ExamDateTimePickerSection(
-                title = stringResource(Res.string.end_date_time),
+                title = stringResource(
+                    if (state.examType == ExamType.DIRECT_GRADE) {
+                        Res.string.exam_date_end_label
+                    } else {
+                        Res.string.end_date_time
+                    }
+                ),
                 selectedDate = state.endDate,
                 selectedTime = state.endTime,
                 onClickDate = listener::onClickEndDate,
                 onClickTime = listener::onClickEndTime,
                 errorText = when {
-                    state.isEndBeforeOrEqualStart() -> {
+                    state.examType == ExamType.ONLINE && state.isEndBeforeOrEqualStart() -> {
                         stringResource(Res.string.end_time_must_be_after_start_time)
+                    }
+
+                    state.examType == ExamType.DIRECT_GRADE && state.isEndBeforeStart() -> {
+                        stringResource(Res.string.end_time_must_not_be_before_start_time)
                     }
 
                     state.showValidationErrors && (state.endDate == null || state.endTime == null) -> {
@@ -342,7 +423,8 @@ private fun AddExamContent(
                 }
             )
 
-            Column(
+            if (state.examType == ExamType.ONLINE) {
+                Column(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
@@ -498,6 +580,20 @@ private fun AddExamContent(
                 onClickSelectAttendanceEvents = listener::onClickSelectAttendanceEvents,
                 onRemoveAttendanceEvent = listener::onRemoveAttendanceEvent
             )
+            }
+
+            val inlineSaveError = if (state.showValidationErrors) {
+                state.firstValidationErrorResource()
+            } else {
+                state.passingScoreValidationError()
+            }
+            if (inlineSaveError != null) {
+                Text(
+                    text = stringResource(inlineSaveError),
+                    style = Theme.typography.bodySmall,
+                    color = Theme.colorScheme.error
+                )
+            }
 
             AppButton(
                 type = AppButtonType.Primary,
@@ -691,6 +787,7 @@ private fun AddExamScreenPreview() {
                 override fun onReload() = Unit
                 override fun onTitleChange(title: String) = Unit
                 override fun onDescriptionChange(description: String) = Unit
+                override fun onExamTypeChange(examType: ExamType) = Unit
                 override fun onClickSelectYears() = Unit
                 override fun onDismissYearsSheet() = Unit
                 override fun onToggleYear(year: LookupResponse) = Unit
@@ -713,6 +810,7 @@ private fun AddExamScreenPreview() {
                 override fun onSelectDefaultTopic(topic: QuestionTopic?) = Unit
                 override fun onDismissDefaultTopicSheet() = Unit
                 override fun onTotalScoreChange(text: String) = Unit
+                override fun onPassingScoreChange(text: String) = Unit
                 override fun onShuffleQuestionsChange(shuffle: Boolean) = Unit
                 override fun onClickAddBlueprintRule() = Unit
                 override fun onClickPinQuestion() = Unit

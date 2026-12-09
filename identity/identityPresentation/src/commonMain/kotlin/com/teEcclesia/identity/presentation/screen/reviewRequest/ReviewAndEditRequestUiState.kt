@@ -179,6 +179,11 @@ data class ReviewAndEditRequestUiState(
     val isServantYearEndReached: Boolean = false,
     val servantYearError: UiText? = null,
     val canApproveNewRequests: Boolean = false,
+    val canManageExams: Boolean = false,
+    val canManageAllExamLevels: Boolean = false,
+    val responsibleDeaconsSchoolLevels: List<LookupResponse> = emptyList(),
+    val isExamLevelsSheetVisible: Boolean = false,
+    val examLevelsError: UiText? = null,
     val canEditUser: Boolean = false,
     val responsibleStages: List<LookupResponse> = emptyList(),
     val isResponsibleStageSheetVisible: Boolean = false,
@@ -346,7 +351,18 @@ private fun ReviewAndEditRequestUiState.toKhademProfileRequest(): KhademProfileR
             educationalYearId = servantEducationalYear?.id,
             canApproveRequests = canApproveNewRequests,
             responsibleStageIds = responsibleStages.map { it.id },
-            responsibleYearIds = responsibleYears.map { it.id }
+            responsibleYearIds = responsibleYears.map { it.id },
+            canManageExams = if (isAdmin) canManageExams else null,
+            canManageAllExamLevels = if (isAdmin) canManageAllExamLevels else null,
+            responsibleDeaconsSchoolLevelIds = if (isAdmin) {
+                if (canManageExams && !canManageAllExamLevels) {
+                    responsibleDeaconsSchoolLevels.map { it.id }
+                } else {
+                    emptyList()
+                }
+            } else {
+                null
+            }
         )
     } else userProfile?.khademProfile?.let { old ->
         KhademProfileRequest(
@@ -354,7 +370,10 @@ private fun ReviewAndEditRequestUiState.toKhademProfileRequest(): KhademProfileR
             educationalYearId = old.educationalYear?.id,
             canApproveRequests = old.canApproveRequests,
             responsibleStageIds = old.responsibleStages.map { it.id },
-            responsibleYearIds = old.responsibleYears.map { it.id }
+            responsibleYearIds = old.responsibleYears.map { it.id },
+            canManageExams = null,
+            canManageAllExamLevels = null,
+            responsibleDeaconsSchoolLevelIds = null
         )
     }
 }

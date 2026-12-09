@@ -3,6 +3,8 @@ package com.teEcclesia.exams.presentation.screen.myExams
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,17 +24,23 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.teEcclesia.designsystem.components.button.AppButton
 import com.teEcclesia.designsystem.components.button.AppButtonType
+import com.teEcclesia.designsystem.components.button.AppSegmentedControl
 import com.teEcclesia.designsystem.components.header.ScreenHeader
 import com.teEcclesia.designsystem.components.indicator.PullToRefresh
 import com.teEcclesia.designsystem.components.text.Text
 import com.teEcclesia.designsystem.theme.theme.Theme
 import com.teEcclesia.designsystem.utils.pagination.PaginationTrigger
 import com.teEcclesia.exams.domain.model.ExamBlockReason
+import com.teEcclesia.exams.domain.model.ExamType
 import com.teEcclesia.exams.domain.model.LocalExamDraft
 import com.teEcclesia.exams.domain.model.StudentExamBlockInfo
 import com.teEcclesia.exams.domain.model.StudentExamStatus
 import com.teEcclesia.exams.domain.model.StudentExamSummary
+import com.teEcclesia.exams.domain.model.StudentResultStatus
+import com.teEcclesia.exams.presentation.screen.adminExamLevels.ExamsRoleTab
+import com.teEcclesia.exams.presentation.screen.adminExamLevels.toLabelResource
 import com.teEcclesia.exams.presentation.screen.myExams.components.PendingExamSubmissionBanner
+import com.teEcclesia.exams.presentation.screen.myExams.components.StudentExamResultSummarySection
 import com.teEcclesia.exams.presentation.shared.components.ExamSummaryCard
 import com.teEcclesia.exams.presentation.shared.components.ExamSummaryCardShimmer
 import com.teEcclesia.exams.presentation.shared.components.ExamTagBadge
@@ -46,6 +54,7 @@ import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import teecclesia.designsystem.generated.resources.Res
+import teecclesia.designsystem.generated.resources.exam_type_direct_grade
 import teecclesia.designsystem.generated.resources.failed_to_load_exams
 import teecclesia.designsystem.generated.resources.my_exams
 import teecclesia.designsystem.generated.resources.no_exams_found
@@ -60,6 +69,7 @@ fun MyExamsScreen(
     MyExamsContent(state = state, listener = viewModel)
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun MyExamsContent(
     state: MyExamsUiState,
@@ -89,6 +99,16 @@ private fun MyExamsContent(
             ScreenHeader(
                 title = stringResource(Res.string.my_exams)
             )
+
+            if (state.showRoleSwitcher) {
+                AppSegmentedControl(
+                    options = ExamsRoleTab.entries,
+                    selectedOption = ExamsRoleTab.MY_EXAMS,
+                    onOptionSelected = listener::onSelectRoleTab,
+                    getName = ExamsRoleTab::toLabelResource,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                )
+            }
 
             when {
                 state.isLoading -> {
@@ -142,16 +162,27 @@ private fun MyExamsContent(
                                 statusText = stringResource(exam.status.toLabelResource()),
                                 statusColor = exam.status.toBadgeColor(Theme.colorScheme),
                                 metadataContent = {
-                                    ExamTagBadge(
-                                        text = stringResource(
-                                            Res.string.question_points_badge,
-                                            exam.totalScore.formatScore()
-                                        ),
-                                        color = Theme.colorScheme.primary
-                                    )
+                                    FlowRow(
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        ExamTagBadge(
+                                            text = stringResource(
+                                                Res.string.question_points_badge,
+                                                exam.totalScore.formatScore()
+                                            ),
+                                            color = Theme.colorScheme.primary
+                                        )
+                                        if (exam.examType == ExamType.DIRECT_GRADE) {
+                                            ExamTagBadge(
+                                                text = stringResource(Res.string.exam_type_direct_grade),
+                                                color = Theme.colorScheme.tertiary
+                                            )
+                                        }
+                                    }
                                 },
-                                actionContent = when (exam.status) {
-                                    StudentExamStatus.ACTIVE -> {
+                                actionContent = when {
+                                    exam.status == StudentExamStatus.ACTIVE -> {
                                         {
                                             AppButton(
                                                 type = AppButtonType.Primary,
@@ -161,7 +192,7 @@ private fun MyExamsContent(
                                             )
                                         }
                                     }
-                                    StudentExamStatus.BLOCKED -> {
+                                    exam.status == StudentExamStatus.BLOCKED -> {
                                         {
                                             Text(
                                                 text = exam.blockInfo.toBlockReasonText(),
@@ -172,6 +203,14 @@ private fun MyExamsContent(
                                                     .clip(RoundedCornerShape(10.dp))
                                                     .background(Theme.colorScheme.errorContainer)
                                                     .padding(horizontal = 12.dp, vertical = 10.dp)
+                                            )
+                                        }
+                                    }
+                                    exam.resultsPublished -> {
+                                        {
+                                            StudentExamResultSummarySection(
+                                                exam = exam,
+                                                onClickViewResult = { listener.onClickViewResult(exam) }
                                             )
                                         }
                                     }
@@ -200,6 +239,8 @@ private fun MyExamsScreenEmptyPreview() {
             state = MyExamsUiState(),
             listener = object : MyExamsInteractionListener {
                 override fun onClickTakeExam(exam: StudentExamSummary) = Unit
+                override fun onClickViewResult(exam: StudentExamSummary) = Unit
+                override fun onSelectRoleTab(tab: ExamsRoleTab) = Unit
                 override fun onRetryPendingSubmission(draft: LocalExamDraft) = Unit
                 override fun onReload() = Unit
                 override fun onLoadMoreExams() = Unit
@@ -230,7 +271,16 @@ private fun MyExamsScreenWithDataPreview() {
                         ),
                         status = StudentExamStatus.ACTIVE,
                         questionCount = 1,
-                        blockInfo = null
+                        blockInfo = null,
+                        examType = ExamType.ONLINE,
+                        resultsPublished = false,
+                        resultStatus = null,
+                        earnedScore = null,
+                        maxPossibleScore = null,
+                        passingScore = null,
+                        passed = null,
+                        graderNotes = null,
+                        canViewDetailedReview = false
                     ),
                     StudentExamSummary(
                         id = 2L,
@@ -253,7 +303,16 @@ private fun MyExamsScreenWithDataPreview() {
                             actualAttendancePercentage = 50,
                             attendedEventsCount = 2,
                             requiredEventsCount = 4
-                        )
+                        ),
+                        examType = ExamType.ONLINE,
+                        resultsPublished = false,
+                        resultStatus = null,
+                        earnedScore = null,
+                        maxPossibleScore = null,
+                        passingScore = null,
+                        passed = null,
+                        graderNotes = null,
+                        canViewDetailedReview = false
                     ),
                     StudentExamSummary(
                         id = 3L,
@@ -270,7 +329,16 @@ private fun MyExamsScreenWithDataPreview() {
                         ),
                         status = StudentExamStatus.SUBMITTED,
                         questionCount = 1,
-                        blockInfo = null
+                        blockInfo = null,
+                        examType = ExamType.ONLINE,
+                        resultsPublished = true,
+                        resultStatus = StudentResultStatus.PUBLISHED,
+                        earnedScore = 18.0,
+                        maxPossibleScore = 20.0,
+                        passingScore = 10.0,
+                        passed = true,
+                        graderNotes = "Excellent work!",
+                        canViewDetailedReview = true
                     ),
                     StudentExamSummary(
                         id = 4L,
@@ -286,13 +354,24 @@ private fun MyExamsScreenWithDataPreview() {
                             time = LocalTime(15, 0)
                         ),
                         status = StudentExamStatus.MISSED,
-                        questionCount = 1,
-                        blockInfo = null
+                        questionCount = 0,
+                        blockInfo = null,
+                        examType = ExamType.DIRECT_GRADE,
+                        resultsPublished = true,
+                        resultStatus = StudentResultStatus.ABSENT,
+                        earnedScore = null,
+                        maxPossibleScore = 20.0,
+                        passingScore = 10.0,
+                        passed = null,
+                        graderNotes = null,
+                        canViewDetailedReview = false
                     )
                 )
             ),
             listener = object : MyExamsInteractionListener {
                 override fun onClickTakeExam(exam: StudentExamSummary) = Unit
+                override fun onClickViewResult(exam: StudentExamSummary) = Unit
+                override fun onSelectRoleTab(tab: ExamsRoleTab) = Unit
                 override fun onRetryPendingSubmission(draft: LocalExamDraft) = Unit
                 override fun onReload() = Unit
                 override fun onLoadMoreExams() = Unit

@@ -15,7 +15,7 @@ data class NotificationResponseDto(
     @SerialName("message")
     val message: String,
     @SerialName("type")
-    val type: NotificationType,
+    val type: String,
     @SerialName("sentAt")
     val sentAt: String,
     @SerialName("read")
@@ -28,7 +28,7 @@ fun NotificationResponseDto.toDomain() = NotificationResponse(
     id = id,
     title = title,
     message = message,
-    type = type,
+    type = NotificationType.fromStringOrDefault(type),
     sentAt = sentAt.toLocalDateTimeOrDefault(),
     isRead = isRead,
     dataPayload = dataPayload

@@ -11,7 +11,6 @@ android {
 
     defaultConfig {
         minSdk = libs.versions.android.minSdk.get().toInt()
-        consumerProguardFiles("proguard-rules.pro")
     }
 
     buildFeatures {

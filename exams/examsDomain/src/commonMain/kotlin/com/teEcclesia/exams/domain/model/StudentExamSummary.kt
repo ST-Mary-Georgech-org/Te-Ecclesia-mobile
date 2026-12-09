@@ -11,5 +11,14 @@ data class StudentExamSummary(
     val endAt: LocalDateTime,
     val status: StudentExamStatus,
     val questionCount: Int,
-    val blockInfo: StudentExamBlockInfo?
+    val blockInfo: StudentExamBlockInfo?,
+    val examType: ExamType,
+    val resultsPublished: Boolean,
+    val resultStatus: StudentResultStatus?,
+    val earnedScore: Double?,
+    val maxPossibleScore: Double?,
+    val passingScore: Double?,
+    val passed: Boolean?,
+    val graderNotes: String?,
+    val canViewDetailedReview: Boolean
 )

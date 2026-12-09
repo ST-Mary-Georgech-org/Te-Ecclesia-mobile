@@ -1,7 +1,9 @@
 package com.teEcclesia.exams.data.dataSource.remote.dto
 
+import com.teEcclesia.exams.domain.model.ExamType
 import com.teEcclesia.exams.domain.model.StudentExamStatus
 import com.teEcclesia.exams.domain.model.StudentExamSummary
+import com.teEcclesia.exams.domain.model.StudentResultStatus
 import com.teEcclesia.shared.domain.utils.toLocalDateTimeOrDefault
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -25,7 +27,25 @@ data class StudentExamSummaryDto(
     @SerialName("questionCount")
     val questionCount: Int,
     @SerialName("blockInfo")
-    val blockInfo: StudentExamBlockInfoDto? = null
+    val blockInfo: StudentExamBlockInfoDto? = null,
+    @SerialName("examType")
+    val examType: ExamType,
+    @SerialName("resultsPublished")
+    val resultsPublished: Boolean,
+    @SerialName("resultStatus")
+    val resultStatus: StudentResultStatus?,
+    @SerialName("earnedScore")
+    val earnedScore: Double?,
+    @SerialName("maxPossibleScore")
+    val maxPossibleScore: Double?,
+    @SerialName("passingScore")
+    val passingScore: Double?,
+    @SerialName("passed")
+    val passed: Boolean?,
+    @SerialName("graderNotes")
+    val graderNotes: String?,
+    @SerialName("canViewDetailedReview")
+    val canViewDetailedReview: Boolean
 )
 
 fun StudentExamSummaryDto.toDomain() = StudentExamSummary(
@@ -37,5 +57,14 @@ fun StudentExamSummaryDto.toDomain() = StudentExamSummary(
     endAt = endAt.toLocalDateTimeOrDefault(),
     status = status,
     questionCount = questionCount,
-    blockInfo = blockInfo?.toDomain()
+    blockInfo = blockInfo?.toDomain(),
+    examType = examType,
+    resultsPublished = resultsPublished,
+    resultStatus = resultStatus,
+    earnedScore = earnedScore,
+    maxPossibleScore = maxPossibleScore,
+    passingScore = passingScore,
+    passed = passed,
+    graderNotes = graderNotes?.ifEmpty { null },
+    canViewDetailedReview = canViewDetailedReview
 )

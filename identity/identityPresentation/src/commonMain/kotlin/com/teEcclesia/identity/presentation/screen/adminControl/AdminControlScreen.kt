@@ -56,6 +56,8 @@ import teecclesia.designsystem.generated.resources.attendance
 import teecclesia.designsystem.generated.resources.deletion_requests
 import teecclesia.designsystem.generated.resources.edit
 import teecclesia.designsystem.generated.resources.edit_area_suggestions
+import teecclesia.designsystem.generated.resources.exam_managers
+import teecclesia.designsystem.generated.resources.exam_managers_desc
 import teecclesia.designsystem.generated.resources.ic_arrow_right
 import teecclesia.designsystem.generated.resources.ic_bell
 import teecclesia.designsystem.generated.resources.ic_calendar
@@ -183,6 +185,13 @@ private fun AdminControlContent(
                     icon = painterResource(Res.drawable.ic_calendar),
                     title = stringResource(Res.string.manage_deacons_school_years),
                     onClick = listener::onClickManageDeaconsYears
+                )
+
+                DashboardItemRow(
+                    icon = painterResource(Res.drawable.ic_document),
+                    title = stringResource(Res.string.exam_managers),
+                    description = stringResource(Res.string.exam_managers_desc),
+                    onClick = listener::onClickExamManagers
                 )
             }
 
@@ -530,6 +539,7 @@ private fun AdminControlContentPreview() = Theme {
             override fun onClickAddUser() {}
             override fun onClickManageDeaconsLevels() {}
             override fun onClickManageDeaconsYears() {}
+            override fun onClickExamManagers() {}
             override fun onClickEditSuggestions() {}
             override fun onClickAttendance() {}
             override fun onRefresh() {}

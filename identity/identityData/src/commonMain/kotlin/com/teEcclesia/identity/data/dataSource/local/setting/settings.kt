@@ -67,6 +67,18 @@ internal var Settings.hasDeaconsSchoolYear: Boolean
     get() = getBoolean(HAS_DEACONS_SCHOOL_YEAR, false)
     set(value) = putBoolean(HAS_DEACONS_SCHOOL_YEAR, value)
 
+internal var Settings.canManageExams: Boolean
+    get() = getBoolean(CAN_MANAGE_EXAMS, false)
+    set(value) = putBoolean(CAN_MANAGE_EXAMS, value)
+
+internal var Settings.canManageAllExamLevels: Boolean
+    get() = getBoolean(CAN_MANAGE_ALL_EXAM_LEVELS, false)
+    set(value) = putBoolean(CAN_MANAGE_ALL_EXAM_LEVELS, value)
+
+internal var Settings.responsibleDeaconsLevelIds: String
+    get() = getString(RESPONSIBLE_DEACONS_LEVEL_IDS, "")
+    set(value) = putString(RESPONSIBLE_DEACONS_LEVEL_IDS, value)
+
 
 const val ACCESS_TOKEN = "access_token"
 const val REFRESH_TOKEN = "refresh_token"
@@ -84,3 +96,6 @@ const val CACHED_PROFILE_JSON = "cached_profile_json"
 const val IS_DEACONS_SCHOOL_ENROLLED = "is_deacons_school_enrolled"
 const val HAS_DEACONS_SCHOOL_LEVEL = "has_deacons_school_level"
 const val HAS_DEACONS_SCHOOL_YEAR = "has_deacons_school_year"
+const val CAN_MANAGE_EXAMS = "can_manage_exams"
+const val CAN_MANAGE_ALL_EXAM_LEVELS = "can_manage_all_exam_levels"
+const val RESPONSIBLE_DEACONS_LEVEL_IDS = "responsible_deacons_level_ids"

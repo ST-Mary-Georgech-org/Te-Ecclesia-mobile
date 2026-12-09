@@ -5,5 +5,14 @@ enum class GradingActionType {
     MANUAL_GRADE,
     MAX_SCORE_RESCALED,
     ARCHIVED,
-    UNARCHIVED
+    UNARCHIVED,
+    DIRECT_GRADE_RECORDED,
+    DIRECT_GRADE_UPDATED,
+    MARKED_ABSENT;
+
+    companion object {
+        fun fromStringOrDefault(value: String?): GradingActionType {
+            return entries.firstOrNull { it.name == value } ?: MANUAL_GRADE
+        }
+    }
 }

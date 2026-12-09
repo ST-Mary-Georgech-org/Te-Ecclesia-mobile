@@ -16,5 +16,7 @@ data class CreateExamParam(
     val pinnedQuestions: List<CreatePinnedQuestionParam>,
     val blockedUserIds: List<String>,
     val minAttendancePercentage: Int?,
-    val attendanceEventIds: List<Long>
+    val attendanceEventIds: List<Long>,
+    val examType: ExamType,
+    val passingScore: Double?
 )

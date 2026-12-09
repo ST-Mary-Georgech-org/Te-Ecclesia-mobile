@@ -6,7 +6,8 @@ import com.teEcclesia.designsystem.utils.UiText
 import com.teEcclesia.designsystem.utils.getLocalizedErrorMessage
 import com.teEcclesia.exams.api.AddEditBankQuestionRoute
 import com.teEcclesia.exams.api.AddExamRoute
-import com.teEcclesia.exams.api.AdminExamSubmissionsRoute
+import com.teEcclesia.exams.api.AdminExamInsightsRoute
+import com.teEcclesia.exams.api.AdminImportQuestionsRoute
 import com.teEcclesia.exams.api.ManageTopicsRoute
 import com.teEcclesia.exams.api.TakeExamRoute
 import com.teEcclesia.exams.domain.model.AdminBankQuestionSummary
@@ -16,7 +17,9 @@ import com.teEcclesia.exams.domain.model.QuestionTopic
 import com.teEcclesia.exams.domain.model.QuestionTopicLesson
 import com.teEcclesia.exams.domain.model.QuestionType
 import com.teEcclesia.exams.domain.repository.ExamRepository
+import com.teEcclesia.exams.presentation.screen.adminImportQuestions.AdminImportQuestionsViewModel.Companion.QUESTIONS_IMPORTED
 import com.teEcclesia.exams.presentation.screen.manageTopics.ManageTopicsViewModel.Companion.TOPICS_UPDATED
+import com.teEcclesia.exams.presentation.shared.util.ExcelFileSaver
 import com.teEcclesia.exams.presentation.util.toPagedData
 import com.teEcclesia.shared.domain.utils.PageQuery
 import kotlinx.coroutines.Job
@@ -24,7 +27,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import teecclesia.designsystem.generated.resources.Res
+import teecclesia.designsystem.generated.resources.excel_exported_successfully
 import teecclesia.designsystem.generated.resources.failed_to_delete_question
+import teecclesia.designsystem.generated.resources.failed_to_export_excel
 import teecclesia.designsystem.generated.resources.failed_to_load_bank_questions
 import teecclesia.designsystem.generated.resources.failed_to_load_exams
 import teecclesia.designsystem.generated.resources.failed_to_load_topics
@@ -218,6 +223,14 @@ class AdminLevelExamsViewModel(
                 }
             }
         }
+        viewModelScope.launch {
+            getResult<Boolean>(QUESTIONS_IMPORTED, consume = true).collectLatest { imported ->
+                if (imported == true) {
+                    loadTopics()
+                    refreshBank()
+                }
+            }
+        }
     }
 
     private fun refreshBank() {
@@ -247,7 +260,13 @@ class AdminLevelExamsViewModel(
     }
 
     override fun onClickExam(exam: AdminExamSummary) {
-        navigate(AdminExamSubmissionsRoute(examId = exam.id, examTitle = exam.title))
+        navigate(
+            AdminExamInsightsRoute(
+                examId = exam.id,
+                examTitle = exam.title,
+                examType = exam.examType.name
+            )
+        )
     }
 
     override fun onClickPreviewExam(exam: AdminExamSummary) {
@@ -409,6 +428,39 @@ class AdminLevelExamsViewModel(
     override fun onClickManageTopics() {
         updateState { it.copy(isTopicFilterSheetVisible = false) }
         navigate(ManageTopicsRoute(levelId = levelId, levelName = levelName))
+    }
+
+    override fun onClickExportLevelExcel() {
+        if (state.value.isExportingLevelExcel) return
+        updateState { it.copy(isExportingLevelExcel = true) }
+        launch(
+            block = {
+                val bytes = examRepository.exportLevelGradebookExcel(levelId = levelId, yearId = null)
+                val saved = ExcelFileSaver.saveExcelFile(
+                    suggestedName = "level-$levelId-gradebook.xlsx",
+                    bytes = bytes
+                )
+                updateState { it.copy(isExportingLevelExcel = false) }
+                if (saved) {
+                    showSnackBar(
+                        title = UiText.StringRes(Res.string.excel_exported_successfully),
+                        isSuccess = true
+                    )
+                }
+            },
+            onException = { throwable ->
+                updateState { it.copy(isExportingLevelExcel = false) }
+                showSnackBar(
+                    title = UiText.StringRes(Res.string.failed_to_export_excel),
+                    message = getLocalizedErrorMessage(throwable),
+                    isSuccess = false
+                )
+            }
+        )
+    }
+
+    override fun onClickImportQuestions() {
+        navigate(AdminImportQuestionsRoute(levelId = levelId, levelName = levelName))
     }
 
     companion object {

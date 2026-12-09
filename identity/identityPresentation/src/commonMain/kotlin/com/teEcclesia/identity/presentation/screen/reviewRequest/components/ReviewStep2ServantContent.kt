@@ -23,7 +23,10 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import com.teEcclesia.identity.presentation.screen.register.UploadTarget
 import teecclesia.designsystem.generated.resources.Res
+import teecclesia.designsystem.generated.resources.admin_exam_levels
+import teecclesia.designsystem.generated.resources.all_roles
 import teecclesia.designsystem.generated.resources.can_approve_new_requests
+import teecclesia.designsystem.generated.resources.deacons_school_level
 import teecclesia.designsystem.generated.resources.educational_stages
 import teecclesia.designsystem.generated.resources.educational_years
 import teecclesia.designsystem.generated.resources.ic_school
@@ -152,6 +155,94 @@ fun ReviewStep2ServantContent(
                     onSelectYear = listener::onToggleResponsibleYearSelection,
                     label = stringResource(Res.string.responsible_years_optional)
                 )
+
+                if (state.isAdmin) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickableNoRipple {
+                                listener.onToggleCanManageExams(!state.canManageExams)
+                            }
+                            .padding(vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Checkbox(
+                            checked = state.canManageExams,
+                            onCheckedChange = listener::onToggleCanManageExams,
+                            checkedColor = Theme.colorScheme.primary,
+                            uncheckedColor = Theme.colorScheme.outline
+                        )
+                        Text(
+                            text = stringResource(Res.string.admin_exam_levels),
+                            style = Theme.typography.bodyMedium,
+                            color = Theme.colorScheme.onSurface
+                        )
+                    }
+
+                    AnimatedVisibility(visible = state.canManageExams) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickableNoRipple {
+                                        listener.onToggleCanManageAllExamLevels(!state.canManageAllExamLevels)
+                                    }
+                                    .padding(vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                Checkbox(
+                                    checked = state.canManageAllExamLevels,
+                                    onCheckedChange = listener::onToggleCanManageAllExamLevels,
+                                    checkedColor = Theme.colorScheme.primary,
+                                    uncheckedColor = Theme.colorScheme.outline
+                                )
+                                Text(
+                                    text = stringResource(Res.string.all_roles),
+                                    style = Theme.typography.bodyMedium,
+                                    color = Theme.colorScheme.onSurface
+                                )
+                            }
+
+                            AnimatedVisibility(visible = !state.canManageAllExamLevels) {
+                                Column(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    EducationalStageSelectField(
+                                        selectedStages = state.responsibleDeaconsSchoolLevels,
+                                        educationalStages = state.deaconsSchoolLevels,
+                                        itemTitle = { it.name },
+                                        itemId = { it.id },
+                                        isSelected = { level ->
+                                            state.responsibleDeaconsSchoolLevels.any { it.id == level.id }
+                                        },
+                                        isSheetVisible = state.isExamLevelsSheetVisible,
+                                        onToggleSheet = listener::onToggleExamLevelsSheet,
+                                        onSelectStage = listener::onToggleExamLevelSelection,
+                                        label = stringResource(Res.string.deacons_school_level),
+                                        onLoadNextStages = listener::onLoadNextDeaconsLevels,
+                                        isStageLoading = state.isDeaconsLevelsLoading,
+                                        isStageLoadFailed = state.isDeaconsLevelsLoadFailed,
+                                        onRetryLoadStages = listener::onRetryLoadDeaconsLevels
+                                    )
+                                    state.examLevelsError?.let { error ->
+                                        Text(
+                                            text = error.asString(),
+                                            style = Theme.typography.labelSmall,
+                                            color = Theme.colorScheme.error,
+                                            modifier = Modifier.padding(start = 4.dp)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
 

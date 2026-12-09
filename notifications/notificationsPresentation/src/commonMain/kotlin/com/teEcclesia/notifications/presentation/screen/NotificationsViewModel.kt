@@ -153,8 +153,9 @@ class NotificationsViewModel(
         val hasUrl = !notification.dataPayload["url"].isNullOrBlank() ||
             !notification.dataPayload["link"].isNullOrBlank() ||
             !notification.dataPayload["uri"].isNullOrBlank()
+        val hasAction = !notification.dataPayload["action"].isNullOrBlank()
 
-        if (hasUrl) {
+        if (hasUrl || hasAction) {
             NotificationClickState.onNotificationClicked(notification.dataPayload)
         }
     }
