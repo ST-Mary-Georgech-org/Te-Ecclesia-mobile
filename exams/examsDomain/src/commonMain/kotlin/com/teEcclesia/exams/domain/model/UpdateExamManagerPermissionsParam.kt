@@ -1,0 +1,7 @@
+package com.teEcclesia.exams.domain.model
+
+data class UpdateExamManagerPermissionsParam(
+    val canManageExams: Boolean,
+    val canManageAllExamLevels: Boolean,
+    val responsibleDeaconsSchoolLevelIds: List<Long>
+)

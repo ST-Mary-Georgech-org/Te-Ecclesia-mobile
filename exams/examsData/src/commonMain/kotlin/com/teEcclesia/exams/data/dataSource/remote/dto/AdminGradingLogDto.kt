@@ -11,7 +11,7 @@ data class AdminGradingLogDto(
     @SerialName("id")
     val id: Long,
     @SerialName("actionType")
-    val actionType: GradingActionType,
+    val actionType: String,
     @SerialName("actorName")
     val actorName: String?,
     @SerialName("previousMaxScore")
@@ -30,7 +30,7 @@ data class AdminGradingLogDto(
 
 fun AdminGradingLogDto.toDomain() = AdminGradingLog(
     id = id,
-    actionType = actionType,
+    actionType = GradingActionType.fromStringOrDefault(actionType),
     actorName = actorName?.ifEmpty { null },
     previousMaxScore = previousMaxScore,
     newMaxScore = newMaxScore,

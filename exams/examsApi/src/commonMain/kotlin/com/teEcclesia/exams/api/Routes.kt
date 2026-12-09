@@ -54,3 +54,32 @@ data class ManageTopicsRoute(
     val levelId: Long,
     val levelName: String
 ) : NavKey
+
+@Serializable
+data object AdminExamManagersRoute : NavKey
+
+@Serializable
+data class AdminExamInsightsRoute(
+    val examId: Long,
+    val examTitle: String,
+    val examType: String
+) : NavKey
+
+@Serializable
+data class AdminImportDirectGradesRoute(
+    val examId: Long,
+    val examTitle: String,
+    val maxScore: Double
+) : NavKey
+
+@Serializable
+data class AdminImportQuestionsRoute(
+    val levelId: Long,
+    val levelName: String
+) : NavKey
+
+@Serializable
+data class StudentExamResultRoute(
+    val examId: Long,
+    val examTitle: String
+) : NavKey

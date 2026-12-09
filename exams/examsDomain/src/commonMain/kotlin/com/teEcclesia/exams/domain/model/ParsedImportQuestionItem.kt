@@ -1,0 +1,31 @@
+package com.teEcclesia.exams.domain.model
+
+data class ParsedImportQuestionItem(
+    val rowNumber: Int,
+    val topicId: Long?,
+    val topicName: String?,
+    val lessonId: Long?,
+    val lessonNumber: Int?,
+    val lessonTitle: String?,
+    val isNewTopic: Boolean,
+    val isNewLesson: Boolean,
+    val questionType: QuestionType?,
+    val difficulty: QuestionDifficulty?,
+    val questionText: String,
+    val basePoints: Double,
+    val hint: String?,
+    val isAutoGraded: Boolean,
+    val shuffleOptions: Boolean,
+    val allowPartialCredit: Boolean,
+    val correctBoolean: Boolean?,
+    val caseSensitive: Boolean,
+    val normalizeArabic: Boolean,
+    val normalizeCopticDiacritics: Boolean,
+    val allowedFileTypes: String?,
+    val maxAudioDurationSeconds: Int?,
+    val options: List<SaveBankQuestionOptionParam>,
+    val acceptedAnswers: List<SaveBankQuestionAcceptedAnswerParam>,
+    val valid: Boolean,
+    val errors: List<String>,
+    val warnings: List<String>
+)

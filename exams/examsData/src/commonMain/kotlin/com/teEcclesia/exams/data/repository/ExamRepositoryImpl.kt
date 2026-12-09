@@ -12,13 +12,24 @@ import com.teEcclesia.exams.data.dataSource.remote.dto.AdminExamSummaryDto
 import com.teEcclesia.exams.data.dataSource.remote.dto.AdminGradingLogDto
 import com.teEcclesia.exams.data.dataSource.remote.dto.AdminSubmissionDetailDto
 import com.teEcclesia.exams.data.dataSource.remote.dto.BankInventoryItemDto
+import com.teEcclesia.exams.data.dataSource.remote.dto.ConfirmQuestionImportRequestDto
+import com.teEcclesia.exams.data.dataSource.remote.dto.ConfirmQuestionImportResponseDto
 import com.teEcclesia.exams.data.dataSource.remote.dto.CreateQuestionTopicRequestDto
 import com.teEcclesia.exams.data.dataSource.remote.dto.CreateTopicLessonRequestDto
 import com.teEcclesia.exams.data.dataSource.remote.dto.DeaconsSchoolLevelExamCountDto
+import com.teEcclesia.exams.data.dataSource.remote.dto.DirectGradeImportPreviewDto
+import com.teEcclesia.exams.data.dataSource.remote.dto.ExamInsightsDto
+import com.teEcclesia.exams.data.dataSource.remote.dto.ExamManagerDto
 import com.teEcclesia.exams.data.dataSource.remote.dto.ExamMediaUploadResponseDto
+import com.teEcclesia.exams.data.dataSource.remote.dto.ExamResultReleaseStatusDto
 import com.teEcclesia.exams.data.dataSource.remote.dto.ExamSubmissionResponseDto
+import com.teEcclesia.exams.data.dataSource.remote.dto.GradebookStudentDto
+import com.teEcclesia.exams.data.dataSource.remote.dto.QuestionImportPreviewDto
 import com.teEcclesia.exams.data.dataSource.remote.dto.QuestionTopicDto
 import com.teEcclesia.exams.data.dataSource.remote.dto.QuestionTopicLessonDto
+import com.teEcclesia.exams.data.dataSource.remote.dto.SaveDirectGradesRequestDto
+import com.teEcclesia.exams.data.dataSource.remote.dto.SaveDirectGradesResponseDto
+import com.teEcclesia.exams.data.dataSource.remote.dto.StudentExamResultDetailDto
 import com.teEcclesia.exams.data.dataSource.remote.dto.StudentExamSummaryDto
 import com.teEcclesia.exams.data.dataSource.remote.dto.TakeExamDto
 import com.teEcclesia.exams.data.dataSource.remote.dto.UpdateAttemptMaxScoreRequestDto
@@ -35,22 +46,37 @@ import com.teEcclesia.exams.domain.model.AdminGradingLog
 import com.teEcclesia.exams.domain.model.AdminSubmissionDetail
 import com.teEcclesia.exams.domain.model.AdminSubmissionFilterStatus
 import com.teEcclesia.exams.domain.model.BankInventoryItem
+import com.teEcclesia.exams.domain.model.ConfirmImportQuestionItemParam
+import com.teEcclesia.exams.domain.model.ConfirmQuestionImportResult
 import com.teEcclesia.exams.domain.model.CreateExamParam
 import com.teEcclesia.exams.domain.model.DeaconsSchoolLevelWithExamCount
+import com.teEcclesia.exams.domain.model.DirectGradeEntryParam
+import com.teEcclesia.exams.domain.model.DirectGradeImportPreview
+import com.teEcclesia.exams.domain.model.ExamInsights
+import com.teEcclesia.exams.domain.model.ExamManager
 import com.teEcclesia.exams.domain.model.ExamMediaUpload
+import com.teEcclesia.exams.domain.model.ExamResultReleaseStatus
 import com.teEcclesia.exams.domain.model.ExamSubmissionResult
 import com.teEcclesia.exams.domain.model.GradeSubmissionParam
+import com.teEcclesia.exams.domain.model.GradebookSortOption
+import com.teEcclesia.exams.domain.model.GradebookStudent
+import com.teEcclesia.exams.domain.model.GradebookStudentStatus
 import com.teEcclesia.exams.domain.model.LocalExamAnswer
 import com.teEcclesia.exams.domain.model.LocalExamDraft
+import com.teEcclesia.exams.domain.model.PublishExamResultsParam
 import com.teEcclesia.exams.domain.model.QuestionDifficulty
+import com.teEcclesia.exams.domain.model.QuestionImportPreview
 import com.teEcclesia.exams.domain.model.QuestionTopic
 import com.teEcclesia.exams.domain.model.QuestionTopicLesson
 import com.teEcclesia.exams.domain.model.QuestionType
 import com.teEcclesia.exams.domain.model.SaveBankQuestionParam
+import com.teEcclesia.exams.domain.model.SaveDirectGradesResult
+import com.teEcclesia.exams.domain.model.StudentExamResultDetail
 import com.teEcclesia.exams.domain.model.StudentExamStatus
 import com.teEcclesia.exams.domain.model.StudentExamSummary
 import com.teEcclesia.exams.domain.model.SubmitExamParam
 import com.teEcclesia.exams.domain.model.TakeExam
+import com.teEcclesia.exams.domain.model.UpdateExamManagerPermissionsParam
 import com.teEcclesia.exams.domain.repository.ExamRepository
 import com.teEcclesia.shared.data.dataSource.remote.dto.BasePagedData
 import com.teEcclesia.shared.data.dataSource.remote.dto.toPagedData
@@ -65,6 +91,7 @@ import com.teEcclesia.shared.domain.utils.PagedData
 import com.teEcclesia.shared.domain.utils.getNow
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.timeout
+import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.delete
 import io.ktor.client.request.forms.MultiPartFormDataContent
 import io.ktor.client.request.forms.formData
@@ -514,6 +541,204 @@ class ExamRepositoryImpl(
         )
     }
 
+    override suspend fun getExamManagers(
+        search: String?,
+        includeAllServants: Boolean,
+        pageQuery: PageQuery
+    ): PagedData<ExamManager> {
+        return tryToExecute<BasePagedData<ExamManagerDto>> {
+            get("/api/v1/exams/admin/managers") {
+                search?.trim()?.ifEmpty { null }?.let { parameter("search", it) }
+                parameter("includeAllServants", includeAllServants)
+                parameter("page", pageQuery.page)
+                parameter("size", pageQuery.size)
+            }
+        }.toPagedData { it.toDomain() }
+    }
+
+    override suspend fun getExamManager(userId: String): ExamManager {
+        return tryToExecute<ExamManagerDto> {
+            get("/api/v1/exams/admin/managers/$userId")
+        }.toDomain()
+    }
+
+    override suspend fun updateExamManagerPermissions(
+        userId: String,
+        param: UpdateExamManagerPermissionsParam
+    ): ExamManager {
+        return tryToExecute<ExamManagerDto> {
+            put("/api/v1/exams/admin/managers/$userId") {
+                setBody(param.toDto())
+            }
+        }.toDomain()
+    }
+
+    override suspend fun saveDirectGrades(
+        examId: Long,
+        entries: List<DirectGradeEntryParam>
+    ): SaveDirectGradesResult {
+        return tryToExecute<SaveDirectGradesResponseDto> {
+            put("/api/v1/exams/admin/$examId/direct-grades") {
+                setBody(SaveDirectGradesRequestDto(entries = entries.map { it.toDto() }))
+            }
+        }.toDomain()
+    }
+
+    override suspend fun deleteDirectGrade(examId: Long, studentId: String) {
+        tryToExecute<Unit> {
+            delete("/api/v1/exams/admin/$examId/direct-grades/$studentId")
+        }
+    }
+
+    override suspend fun downloadDirectGradesImportTemplate(examId: Long): ByteArray {
+        return downloadExcelBytes("/api/v1/exams/admin/$examId/direct-grades/import-template")
+    }
+
+    override suspend fun previewDirectGradesExcelImport(
+        examId: Long,
+        fileBytes: ByteArray,
+        fileName: String
+    ): DirectGradeImportPreview {
+        return uploadExcelFile<DirectGradeImportPreviewDto>(
+            url = "/api/v1/exams/admin/$examId/direct-grades/import/preview",
+            fileBytes = fileBytes,
+            fileName = fileName
+        ).toDomain()
+    }
+
+    override suspend fun getExamInsights(examId: Long): ExamInsights {
+        return tryToExecute<ExamInsightsDto> {
+            get("/api/v1/exams/admin/$examId/insights")
+        }.toDomain()
+    }
+
+    override suspend fun getExamGradebook(
+        examId: Long,
+        status: GradebookStudentStatus?,
+        yearId: Long?,
+        search: String?,
+        sort: GradebookSortOption,
+        pageQuery: PageQuery
+    ): PagedData<GradebookStudent> {
+        return tryToExecute<BasePagedData<GradebookStudentDto>> {
+            get("/api/v1/exams/admin/$examId/gradebook") {
+                status?.let { parameter("status", it.name) }
+                yearId?.let { parameter("yearId", it) }
+                search?.trim()?.ifEmpty { null }?.let { parameter("search", it) }
+                parameter("sortBy", sort.name)
+                parameter("page", pageQuery.page)
+                parameter("size", pageQuery.size)
+            }
+        }.toPagedData { it.toDomain() }
+    }
+
+    override suspend fun exportExamExcel(examId: Long): ByteArray {
+        return downloadExcelBytes("/api/v1/exams/admin/$examId/export-excel")
+    }
+
+    override suspend fun exportLevelGradebookExcel(levelId: Long, yearId: Long?): ByteArray {
+        return downloadExcelBytes("/api/v1/exams/admin/levels/$levelId/export-excel") {
+            yearId?.let { parameter("yearId", it) }
+        }
+    }
+
+    override suspend fun publishExamResults(
+        examId: Long,
+        param: PublishExamResultsParam
+    ): ExamResultReleaseStatus {
+        return tryToExecute<ExamResultReleaseStatusDto> {
+            post("/api/v1/exams/admin/$examId/publish-results") {
+                setBody(param.toDto())
+            }
+        }.toDomain()
+    }
+
+    override suspend fun unpublishExamResults(examId: Long): ExamResultReleaseStatus {
+        return tryToExecute<ExamResultReleaseStatusDto> {
+            post("/api/v1/exams/admin/$examId/unpublish-results")
+        }.toDomain()
+    }
+
+    override suspend fun getMyExamResult(examId: Long): StudentExamResultDetail {
+        return tryToExecute<StudentExamResultDetailDto> {
+            get("/api/v1/exams/$examId/my-result")
+        }.toDomain()
+    }
+
+    override suspend fun downloadQuestionImportTemplate(levelId: Long): ByteArray {
+        return downloadExcelBytes("/api/v1/exams/admin/levels/$levelId/bank/import-template")
+    }
+
+    override suspend fun previewQuestionExcelImport(
+        levelId: Long,
+        fileBytes: ByteArray,
+        fileName: String
+    ): QuestionImportPreview {
+        return uploadExcelFile<QuestionImportPreviewDto>(
+            url = "/api/v1/exams/admin/levels/$levelId/bank/import/preview",
+            fileBytes = fileBytes,
+            fileName = fileName
+        ).toDomain()
+    }
+
+    override suspend fun confirmQuestionExcelImport(
+        levelId: Long,
+        items: List<ConfirmImportQuestionItemParam>
+    ): ConfirmQuestionImportResult {
+        return tryToExecute<ConfirmQuestionImportResponseDto> {
+            post("/api/v1/exams/admin/levels/$levelId/bank/import/confirm") {
+                setBody(ConfirmQuestionImportRequestDto(items = items.map { it.toDto() }))
+            }
+        }.toDomain()
+    }
+
+    private suspend fun downloadExcelBytes(
+        url: String,
+        configure: HttpRequestBuilder.() -> Unit = {}
+    ): ByteArray {
+        return tryToExecute {
+            get(url) {
+                timeout {
+                    requestTimeoutMillis = MEDIA_TRANSFER_TIMEOUT_MS
+                    socketTimeoutMillis = MEDIA_TRANSFER_TIMEOUT_MS
+                }
+                configure()
+            }
+        }
+    }
+
+    private suspend inline fun <reified T> uploadExcelFile(
+        url: String,
+        fileBytes: ByteArray,
+        fileName: String
+    ): T {
+        return tryToExecute {
+            post(url) {
+                timeout {
+                    requestTimeoutMillis = MEDIA_TRANSFER_TIMEOUT_MS
+                    socketTimeoutMillis = MEDIA_TRANSFER_TIMEOUT_MS
+                }
+                setBody(
+                    MultiPartFormDataContent(
+                        formData {
+                            append(
+                                key = "file",
+                                value = fileBytes,
+                                headers = Headers.build {
+                                    append(
+                                        HttpHeaders.ContentDisposition,
+                                        "filename=\"$fileName\""
+                                    )
+                                    append(HttpHeaders.ContentType, MIME_XLSX)
+                                }
+                            )
+                        }
+                    )
+                )
+            }
+        }
+    }
+
     private suspend fun uploadExamMedia(
         url: String,
         bytes: ByteArray,
@@ -565,6 +790,7 @@ class ExamRepositoryImpl(
         const val FLAVOR_KIDS = "KIDS"
         const val FLAVOR_ADULTS = "ADULTS"
         const val MIME_IMAGE_JPEG = "image/jpeg"
+        const val MIME_XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
         const val DEFAULT_IMAGE_NAME = "image"
         const val MEDIA_TRANSFER_TIMEOUT_MS = 120_000L
     }
