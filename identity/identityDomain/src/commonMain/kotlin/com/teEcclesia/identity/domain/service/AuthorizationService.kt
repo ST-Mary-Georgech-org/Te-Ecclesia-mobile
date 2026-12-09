@@ -64,6 +64,29 @@ class AuthorizationService(private val authenticationRepository: AuthenticationR
         authenticationRepository.saveKhademAuthorizationDetails(stageId, yearId, responsibleStageIds, responsibleYearIds)
     }
 
+    fun saveExamAuthorizationDetails(
+        canManageExams: Boolean,
+        canManageAllExamLevels: Boolean,
+        responsibleDeaconsLevelIds: List<Long>
+    ) {
+        authenticationRepository.saveExamAuthorizationDetails(
+            canManageExams = canManageExams,
+            canManageAllExamLevels = canManageAllExamLevels,
+            responsibleDeaconsLevelIds = responsibleDeaconsLevelIds
+        )
+    }
+
+    fun canManageExams(): Boolean {
+        val role = getUserRole()
+        return role == UserRole.ADMIN || (role == UserRole.KHADEM && authenticationRepository.canManageExams())
+    }
+
+    fun canManageAllExamLevels(): Boolean =
+        getUserRole() == UserRole.ADMIN || authenticationRepository.canManageAllExamLevels()
+
+    fun getResponsibleDeaconsLevelIds(): List<Long> =
+        authenticationRepository.getResponsibleDeaconsLevelIds()
+
     fun saveDeaconsSchoolDetails(isEnrolled: Boolean, hasLevel: Boolean, hasYear: Boolean) {
         authenticationRepository.saveDeaconsSchoolDetails(isEnrolled, hasLevel, hasYear)
     }

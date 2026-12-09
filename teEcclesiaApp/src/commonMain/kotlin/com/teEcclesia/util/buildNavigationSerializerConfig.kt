@@ -4,11 +4,17 @@ import androidx.navigation3.runtime.NavKey
 import androidx.savedstate.serialization.SavedStateConfiguration
 import com.teEcclesia.exams.api.AddEditBankQuestionRoute
 import com.teEcclesia.exams.api.AddExamRoute
+import com.teEcclesia.exams.api.AdminExamInsightsRoute
 import com.teEcclesia.exams.api.AdminExamLevelsRoute
+import com.teEcclesia.exams.api.AdminExamManagersRoute
 import com.teEcclesia.exams.api.AdminExamSubmissionsRoute
 import com.teEcclesia.exams.api.AdminGradeSubmissionRoute
+import com.teEcclesia.exams.api.AdminImportDirectGradesRoute
+import com.teEcclesia.exams.api.AdminImportQuestionsRoute
 import com.teEcclesia.exams.api.AdminLevelExamsRoute
+import com.teEcclesia.exams.api.ManageTopicsRoute
 import com.teEcclesia.exams.api.MyExamsRoute
+import com.teEcclesia.exams.api.StudentExamResultRoute
 import com.teEcclesia.exams.api.TakeExamRoute
 import com.teEcclesia.home.api.HomeRoute
 import com.teEcclesia.identity.api.LoginRoute
@@ -84,6 +90,12 @@ fun buildNavigationSerializerConfig(): SavedStateConfiguration = SavedStateConfi
             subclass(AdminGradeSubmissionRoute::class, AdminGradeSubmissionRoute.serializer())
             subclass(MyExamsRoute::class, MyExamsRoute.serializer())
             subclass(TakeExamRoute::class, TakeExamRoute.serializer())
+            subclass(ManageTopicsRoute::class, ManageTopicsRoute.serializer())
+            subclass(AdminExamManagersRoute::class, AdminExamManagersRoute.serializer())
+            subclass(AdminExamInsightsRoute::class, AdminExamInsightsRoute.serializer())
+            subclass(AdminImportDirectGradesRoute::class, AdminImportDirectGradesRoute.serializer())
+            subclass(AdminImportQuestionsRoute::class, AdminImportQuestionsRoute.serializer())
+            subclass(StudentExamResultRoute::class, StudentExamResultRoute.serializer())
         }
     }
 }

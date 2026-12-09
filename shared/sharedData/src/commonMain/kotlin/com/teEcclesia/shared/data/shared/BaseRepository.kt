@@ -1,5 +1,6 @@
 package com.teEcclesia.shared.data.shared
 
+import com.teEcclesia.shared.data.dataSource.remote.dto.ApiErrorStatus
 import com.teEcclesia.shared.data.dataSource.remote.dto.ErrorResponse
 import com.teEcclesia.shared.data.dataSource.remote.dto.IncompleteProfileResponse
 import com.teEcclesia.shared.domain.exception.AccountDeletedException
@@ -11,6 +12,7 @@ import com.teEcclesia.shared.domain.exception.InvalidCredentialsException
 import com.teEcclesia.shared.domain.exception.InvalidRequestException
 import com.teEcclesia.shared.domain.exception.NoNetworkException
 import com.teEcclesia.shared.domain.exception.PaymentRequiredException
+import com.teEcclesia.shared.domain.exception.PermissionDeniedException
 import com.teEcclesia.shared.domain.exception.PhoneNotVerifiedException
 import com.teEcclesia.shared.domain.exception.ServerErrorException
 import com.teEcclesia.shared.domain.exception.TooManyRequestsException
@@ -55,7 +57,7 @@ abstract class BaseRepository(val client: HttpClient) : KoinComponent {
             if (!isAuthEndpoint) {
                 if (status == HttpStatusCode.Unauthorized) {
                     sessionManager.onSessionExpired(serverMessage)
-                } else if (status == HttpStatusCode.Forbidden) {
+                } else if (status == HttpStatusCode.Forbidden && errorResponse?.status == ApiErrorStatus.ACCOUNT_BLOCKED) {
                     sessionManager.onUserBlocked(serverMessage)
                 }
             }
@@ -78,7 +80,13 @@ abstract class BaseRepository(val client: HttpClient) : KoinComponent {
                 status == HttpStatusCode.PaymentRequired -> PaymentRequiredException(message = serverMessage)
                 status == HttpStatusCode.Unauthorized -> UnAuthorizedException(message = serverMessage)
                 status == HttpStatusCode.NotFound -> InvalidCredentialsException(message = serverMessage)
-                status == HttpStatusCode.Forbidden -> UserIsBlockedException(message = serverMessage)
+                status == HttpStatusCode.Forbidden -> {
+                    if (errorResponse?.status == ApiErrorStatus.ACCOUNT_BLOCKED) {
+                        UserIsBlockedException(message = serverMessage)
+                    } else {
+                        PermissionDeniedException(message = serverMessage)
+                    }
+                }
                 status == HttpStatusCode.TooManyRequests -> TooManyRequestsException(message = serverMessage)
                 status == HttpStatusCode.Conflict -> UsernameOrPhoneNumberAlreadyExistsException(message = serverMessage)
                 status == HttpStatusCode.BadRequest -> InvalidRequestException(serverMessage)

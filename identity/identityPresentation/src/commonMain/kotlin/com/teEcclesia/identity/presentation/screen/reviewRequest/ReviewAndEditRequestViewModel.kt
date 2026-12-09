@@ -386,6 +386,9 @@ class ReviewAndEditRequestViewModel(
                         servantEducationalStage = profile.khademProfile?.educationalStage,
                         servantEducationalYear = profile.khademProfile?.educationalYear,
                         canApproveNewRequests = profile.khademProfile?.canApproveRequests ?: false,
+                        canManageExams = profile.khademProfile?.canManageExams ?: false,
+                        canManageAllExamLevels = profile.khademProfile?.canManageAllExamLevels ?: false,
+                        responsibleDeaconsSchoolLevels = profile.khademProfile?.responsibleDeaconsSchoolLevels ?: emptyList(),
                         responsibleStages = profile.khademProfile?.responsibleStages ?: emptyList(),
                         responsibleYears = profile.khademProfile?.responsibleYears ?: emptyList(),
                         isStageEndReached = false,
@@ -620,11 +623,15 @@ class ReviewAndEditRequestViewModel(
             UserRole.KHADEM -> {
                 val stageErr = if (s.servantEducationalStage == null) UiText.StringRes(Res.string.field_required) else null
                 val yearErr = if (s.servantEducationalStage?.subItems?.isNotEmpty() == true && s.servantEducationalYear == null) UiText.StringRes(Res.string.field_required) else null
-                val hasError = listOfNotNull(stageErr, yearErr, rankErr, bishopNameErr, ordinationPlaceErr, ordinationYearErr).isNotEmpty()
+                val examLevelsErr = if (s.isAdmin && s.canManageExams && !s.canManageAllExamLevels && s.responsibleDeaconsSchoolLevels.isEmpty()) {
+                    UiText.StringRes(Res.string.field_required)
+                } else null
+                val hasError = listOfNotNull(stageErr, yearErr, examLevelsErr, rankErr, bishopNameErr, ordinationPlaceErr, ordinationYearErr).isNotEmpty()
                 updateState {
                     it.copy(
                         stageError = stageErr,
                         yearError = yearErr,
+                        examLevelsError = examLevelsErr,
                         rankError = rankErr,
                         bishopNameError = bishopNameErr,
                         ordinationPlaceError = ordinationPlaceErr,
@@ -1531,6 +1538,46 @@ class ReviewAndEditRequestViewModel(
 
     override fun onToggleCanApproveNewRequests(canApprove: Boolean) {
         updateState { it.copy(canApproveNewRequests = canApprove) }
+    }
+
+    override fun onToggleCanManageExams(canManage: Boolean) {
+        if (!state.value.isAdmin) return
+        updateState {
+            it.copy(
+                canManageExams = canManage,
+                examLevelsError = if (!canManage) null else it.examLevelsError
+            )
+        }
+    }
+
+    override fun onToggleCanManageAllExamLevels(allLevels: Boolean) {
+        if (!state.value.isAdmin) return
+        updateState {
+            it.copy(
+                canManageAllExamLevels = allLevels,
+                examLevelsError = if (allLevels) null else it.examLevelsError
+            )
+        }
+    }
+
+    override fun onToggleExamLevelSelection(level: LookupResponse) {
+        if (!state.value.isAdmin) return
+        updateState { current ->
+            val list = current.responsibleDeaconsSchoolLevels
+            val updated = if (list.any { it.id == level.id }) list.filterNot { it.id == level.id } else list + level
+            current.copy(
+                responsibleDeaconsSchoolLevels = updated,
+                examLevelsError = if (updated.isNotEmpty()) null else current.examLevelsError
+            )
+        }
+    }
+
+    override fun onToggleExamLevelsSheet(visible: Boolean) {
+        if (!state.value.isAdmin && visible) return
+        updateState { it.copy(isExamLevelsSheetVisible = visible) }
+        if (visible && state.value.deaconsSchoolLevels.isEmpty()) {
+            deaconsLevelsPaginator.loadNextItems()
+        }
     }
 
     override fun onToggleResponsibleStageSelection(stage: LookupResponse) {

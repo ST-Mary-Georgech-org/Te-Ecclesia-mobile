@@ -451,6 +451,10 @@ private fun ReviewStep1ContentPreview() = Theme {
         override fun onToggleServantYearSelection(year: LookupResponse) {}
         override fun onToggleServantYearSheet(visible: Boolean) {}
         override fun onToggleCanApproveNewRequests(canApprove: Boolean) {}
+        override fun onToggleCanManageExams(canManage: Boolean) {}
+        override fun onToggleCanManageAllExamLevels(allLevels: Boolean) {}
+        override fun onToggleExamLevelSelection(level: LookupResponse) {}
+        override fun onToggleExamLevelsSheet(visible: Boolean) {}
         override fun onToggleResponsibleStageSelection(stage: LookupResponse) {}
         override fun onToggleResponsibleStageSheet(visible: Boolean) {}
         override fun onToggleResponsibleYearSelection(year: LookupResponse) {}
