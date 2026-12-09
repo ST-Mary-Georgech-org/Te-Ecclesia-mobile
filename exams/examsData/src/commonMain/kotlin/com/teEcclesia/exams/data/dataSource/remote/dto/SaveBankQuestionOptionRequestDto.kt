@@ -28,3 +28,12 @@ fun SaveBankQuestionOptionParam.toDto() = SaveBankQuestionOptionRequestDto(
     correctOrder = correctOrder,
     isCorrect = isCorrect
 )
+
+fun SaveBankQuestionOptionRequestDto.toDomain() = SaveBankQuestionOptionParam(
+    optionText = optionText,
+    imageUrl = imageUrl?.ifEmpty { null },
+    matchText = matchText?.ifEmpty { null },
+    displayOrder = displayOrder,
+    correctOrder = correctOrder,
+    isCorrect = isCorrect
+)

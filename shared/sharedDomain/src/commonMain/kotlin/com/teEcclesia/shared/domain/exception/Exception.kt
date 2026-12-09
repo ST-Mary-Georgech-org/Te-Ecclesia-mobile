@@ -35,3 +35,5 @@ class EmailNotVerifiedException(message: String?) : BaseException(message ?: "ا
 class AccountPendingApprovalException(val token: String? = null, val refreshToken: String? = null, message: String?) : BaseException(message ?: "الحساب في انتظار الموافقة")
 
 class AccountDeletedException(message: String?) : BaseException(message ?: "تم حذف الحساب ويمكن إعادة تفعيله")
+
+class PermissionDeniedException(message: String?) : BaseException(message ?: "ليس لديك صلاحية تنفيذ هذا الإجراء")

@@ -1,6 +1,7 @@
 package com.teEcclesia.exams.data.dataSource.remote.dto
 
 import com.teEcclesia.exams.domain.model.CreateExamParam
+import com.teEcclesia.exams.domain.model.ExamType
 import com.teEcclesia.shared.domain.utils.toUtcInstant
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -34,7 +35,11 @@ data class CreateExamRequestDto(
     @SerialName("minAttendancePercentage")
     val minAttendancePercentage: Int?,
     @SerialName("attendanceEventIds")
-    val attendanceEventIds: List<Long>
+    val attendanceEventIds: List<Long>,
+    @SerialName("examType")
+    val examType: ExamType,
+    @SerialName("passingScore")
+    val passingScore: Double?
 )
 
 fun CreateExamParam.toDto() = CreateExamRequestDto(
@@ -51,5 +56,7 @@ fun CreateExamParam.toDto() = CreateExamRequestDto(
     pinnedQuestions = pinnedQuestions.map { it.toDto() },
     blockedUserIds = blockedUserIds,
     minAttendancePercentage = minAttendancePercentage,
-    attendanceEventIds = attendanceEventIds
+    attendanceEventIds = attendanceEventIds,
+    examType = examType,
+    passingScore = passingScore
 )

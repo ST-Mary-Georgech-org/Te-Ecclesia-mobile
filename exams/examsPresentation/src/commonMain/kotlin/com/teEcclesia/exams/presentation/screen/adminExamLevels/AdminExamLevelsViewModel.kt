@@ -1,18 +1,25 @@
 package com.teEcclesia.exams.presentation.screen.adminExamLevels
 
+import androidx.lifecycle.viewModelScope
 import com.teEcclesia.designsystem.navigation.BaseViewModel
 import com.teEcclesia.designsystem.utils.UiText
 import com.teEcclesia.designsystem.utils.getLocalizedErrorMessage
+import com.teEcclesia.exams.api.AdminExamManagersRoute
 import com.teEcclesia.exams.api.AdminLevelExamsRoute
+import com.teEcclesia.exams.api.MyExamsRoute
 import com.teEcclesia.exams.domain.model.DeaconsSchoolLevelWithExamCount
 import com.teEcclesia.exams.domain.repository.ExamRepository
 import com.teEcclesia.exams.presentation.util.toPagedData
+import com.teEcclesia.identity.domain.service.AuthorizationService
 import com.teEcclesia.shared.domain.utils.PageQuery
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 import teecclesia.designsystem.generated.resources.Res
 import teecclesia.designsystem.generated.resources.failed_to_load_levels
 
 class AdminExamLevelsViewModel(
-    private val examRepository: ExamRepository
+    private val examRepository: ExamRepository,
+    private val authorizationService: AuthorizationService
 ) : BaseViewModel<AdminExamLevelsUiState>(AdminExamLevelsUiState()),
     AdminExamLevelsInteractionListener {
 
@@ -62,7 +69,21 @@ class AdminExamLevelsViewModel(
     )
 
     init {
+        observePermissions()
         loadLevels()
+    }
+
+    private fun observePermissions() {
+        viewModelScope.launch {
+            authorizationService.observeNavigationPermissions().collectLatest { permissions ->
+                updateState {
+                    it.copy(
+                        isAdmin = permissions.isAdmin,
+                        showRoleSwitcher = permissions.canManageExams && permissions.hasStudentExamsAccess
+                    )
+                }
+            }
+        }
     }
 
     private fun loadLevels() {
@@ -71,6 +92,16 @@ class AdminExamLevelsViewModel(
 
     override fun onClickLevel(level: DeaconsSchoolLevelWithExamCount) {
         navigate(AdminLevelExamsRoute(levelId = level.id, levelName = level.name))
+    }
+
+    override fun onSelectRoleTab(tab: ExamsRoleTab) {
+        if (tab == ExamsRoleTab.MY_EXAMS) {
+            resetTo(MyExamsRoute)
+        }
+    }
+
+    override fun onClickExamManagers() {
+        navigate(AdminExamManagersRoute)
     }
 
     override fun onReload() {

@@ -127,7 +127,7 @@ fun BoxScope.AppBottomNavigationBar(
                     }
 
                     if (permissions.hasExamsAccess) {
-                        val targetRoute = if (permissions.isAdmin) AdminExamLevelsRoute else MyExamsRoute
+                        val targetRoute = if (permissions.canManageExams) AdminExamLevelsRoute else MyExamsRoute
                         bottomNavigationItem(
                             selectedIcon = painterResource(Res.drawable.ic_school),
                             notSelectedIcon = painterResource(Res.drawable.ic_school),
@@ -183,7 +183,7 @@ private fun getBottomNavRoutes(permissions: NavigationPermissions): List<NavKey>
     if (permissions.hasAttendanceAccess && !permissions.isAdmin) items.add(AttendanceServicesRoute)
     if (permissions.hasRequestsAccess) items.add(RegistrationRequestsRoute)
     if (permissions.hasExamsAccess) {
-        if (permissions.isAdmin) items.add(AdminExamLevelsRoute) else items.add(MyExamsRoute)
+        if (permissions.canManageExams) items.add(AdminExamLevelsRoute) else items.add(MyExamsRoute)
     }
     if (!permissions.isAdmin) items.add(MyAttendanceRoute)
     items.add(ProfileRoute)
@@ -195,5 +195,14 @@ private fun getSelectedNavigationIndex(
     permissions: NavigationPermissions
 ): Int {
     val items = getBottomNavRoutes(permissions)
-    return items.indexOfFirst { it::class == route?.let { r -> r::class } }
+    val effectiveRoute = if (
+        permissions.canManageExams &&
+        permissions.hasStudentExamsAccess &&
+        route is MyExamsRoute
+    ) {
+        AdminExamLevelsRoute
+    } else {
+        route
+    }
+    return items.indexOfFirst { it::class == effectiveRoute?.let { r -> r::class } }
 }

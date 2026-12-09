@@ -24,7 +24,10 @@ import teecclesia.designsystem.generated.resources.filter_graded
 import teecclesia.designsystem.generated.resources.filter_pending_review
 import teecclesia.designsystem.generated.resources.grading_action_archived
 import teecclesia.designsystem.generated.resources.grading_action_auto_graded
+import teecclesia.designsystem.generated.resources.grading_action_direct_grade_recorded
+import teecclesia.designsystem.generated.resources.grading_action_direct_grade_updated
 import teecclesia.designsystem.generated.resources.grading_action_manual_grade
+import teecclesia.designsystem.generated.resources.grading_action_marked_absent
 import teecclesia.designsystem.generated.resources.grading_action_max_score_rescaled
 import teecclesia.designsystem.generated.resources.grading_action_unarchived
 import teecclesia.designsystem.generated.resources.lesson_number_only
@@ -224,6 +227,9 @@ fun GradingActionType.toLabelResource(): StringResource {
         GradingActionType.MAX_SCORE_RESCALED -> Res.string.grading_action_max_score_rescaled
         GradingActionType.ARCHIVED -> Res.string.grading_action_archived
         GradingActionType.UNARCHIVED -> Res.string.grading_action_unarchived
+        GradingActionType.DIRECT_GRADE_RECORDED -> Res.string.grading_action_direct_grade_recorded
+        GradingActionType.DIRECT_GRADE_UPDATED -> Res.string.grading_action_direct_grade_updated
+        GradingActionType.MARKED_ABSENT -> Res.string.grading_action_marked_absent
     }
 }
 
@@ -234,6 +240,9 @@ fun GradingActionType.toBadgeColor(colorScheme: ColorScheme): Color {
         GradingActionType.MAX_SCORE_RESCALED -> colorScheme.tertiary
         GradingActionType.ARCHIVED -> colorScheme.error
         GradingActionType.UNARCHIVED -> colorScheme.primary
+        GradingActionType.DIRECT_GRADE_RECORDED -> colorScheme.secondary
+        GradingActionType.DIRECT_GRADE_UPDATED -> colorScheme.secondary
+        GradingActionType.MARKED_ABSENT -> colorScheme.error
     }
 }
 

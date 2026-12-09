@@ -9,20 +9,35 @@ import com.teEcclesia.exams.domain.model.AdminGradingLog
 import com.teEcclesia.exams.domain.model.AdminSubmissionDetail
 import com.teEcclesia.exams.domain.model.AdminSubmissionFilterStatus
 import com.teEcclesia.exams.domain.model.BankInventoryItem
+import com.teEcclesia.exams.domain.model.ConfirmImportQuestionItemParam
+import com.teEcclesia.exams.domain.model.ConfirmQuestionImportResult
 import com.teEcclesia.exams.domain.model.CreateExamParam
 import com.teEcclesia.exams.domain.model.DeaconsSchoolLevelWithExamCount
+import com.teEcclesia.exams.domain.model.DirectGradeEntryParam
+import com.teEcclesia.exams.domain.model.DirectGradeImportPreview
+import com.teEcclesia.exams.domain.model.ExamInsights
+import com.teEcclesia.exams.domain.model.ExamManager
 import com.teEcclesia.exams.domain.model.ExamMediaUpload
+import com.teEcclesia.exams.domain.model.ExamResultReleaseStatus
 import com.teEcclesia.exams.domain.model.ExamSubmissionResult
 import com.teEcclesia.exams.domain.model.GradeSubmissionParam
+import com.teEcclesia.exams.domain.model.GradebookSortOption
+import com.teEcclesia.exams.domain.model.GradebookStudent
+import com.teEcclesia.exams.domain.model.GradebookStudentStatus
 import com.teEcclesia.exams.domain.model.LocalExamDraft
+import com.teEcclesia.exams.domain.model.PublishExamResultsParam
 import com.teEcclesia.exams.domain.model.QuestionDifficulty
+import com.teEcclesia.exams.domain.model.QuestionImportPreview
 import com.teEcclesia.exams.domain.model.QuestionTopic
 import com.teEcclesia.exams.domain.model.QuestionTopicLesson
 import com.teEcclesia.exams.domain.model.QuestionType
 import com.teEcclesia.exams.domain.model.SaveBankQuestionParam
+import com.teEcclesia.exams.domain.model.SaveDirectGradesResult
+import com.teEcclesia.exams.domain.model.StudentExamResultDetail
 import com.teEcclesia.exams.domain.model.StudentExamSummary
 import com.teEcclesia.exams.domain.model.SubmitExamParam
 import com.teEcclesia.exams.domain.model.TakeExam
+import com.teEcclesia.exams.domain.model.UpdateExamManagerPermissionsParam
 import com.teEcclesia.shared.domain.utils.PageQuery
 import com.teEcclesia.shared.domain.utils.PagedData
 
@@ -118,4 +133,69 @@ interface ExamRepository {
         fileName: String,
         bytes: ByteArray
     ): String
+
+    suspend fun getExamManagers(
+        search: String?,
+        includeAllServants: Boolean,
+        pageQuery: PageQuery
+    ): PagedData<ExamManager>
+
+    suspend fun getExamManager(userId: String): ExamManager
+
+    suspend fun updateExamManagerPermissions(
+        userId: String,
+        param: UpdateExamManagerPermissionsParam
+    ): ExamManager
+
+    suspend fun saveDirectGrades(
+        examId: Long,
+        entries: List<DirectGradeEntryParam>
+    ): SaveDirectGradesResult
+
+    suspend fun deleteDirectGrade(examId: Long, studentId: String)
+
+    suspend fun downloadDirectGradesImportTemplate(examId: Long): ByteArray
+
+    suspend fun previewDirectGradesExcelImport(
+        examId: Long,
+        fileBytes: ByteArray,
+        fileName: String
+    ): DirectGradeImportPreview
+
+    suspend fun getExamInsights(examId: Long): ExamInsights
+
+    suspend fun getExamGradebook(
+        examId: Long,
+        status: GradebookStudentStatus?,
+        yearId: Long?,
+        search: String?,
+        sort: GradebookSortOption,
+        pageQuery: PageQuery
+    ): PagedData<GradebookStudent>
+
+    suspend fun exportExamExcel(examId: Long): ByteArray
+
+    suspend fun exportLevelGradebookExcel(levelId: Long, yearId: Long?): ByteArray
+
+    suspend fun publishExamResults(
+        examId: Long,
+        param: PublishExamResultsParam
+    ): ExamResultReleaseStatus
+
+    suspend fun unpublishExamResults(examId: Long): ExamResultReleaseStatus
+
+    suspend fun getMyExamResult(examId: Long): StudentExamResultDetail
+
+    suspend fun downloadQuestionImportTemplate(levelId: Long): ByteArray
+
+    suspend fun previewQuestionExcelImport(
+        levelId: Long,
+        fileBytes: ByteArray,
+        fileName: String
+    ): QuestionImportPreview
+
+    suspend fun confirmQuestionExcelImport(
+        levelId: Long,
+        items: List<ConfirmImportQuestionItemParam>
+    ): ConfirmQuestionImportResult
 }

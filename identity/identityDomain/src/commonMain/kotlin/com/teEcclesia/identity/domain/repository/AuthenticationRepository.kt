@@ -32,6 +32,10 @@ interface AuthenticationRepository {
     fun getResponsibleStageIds(): List<Long>
     fun getResponsibleYearIds(): List<Long>
     fun saveKhademAuthorizationDetails(stageId: Long?, yearId: Long?, responsibleStageIds: List<Long>, responsibleYearIds: List<Long>)
+    fun saveExamAuthorizationDetails(canManageExams: Boolean, canManageAllExamLevels: Boolean, responsibleDeaconsLevelIds: List<Long>)
+    fun canManageExams(): Boolean
+    fun canManageAllExamLevels(): Boolean
+    fun getResponsibleDeaconsLevelIds(): List<Long>
     fun saveDeaconsSchoolDetails(isEnrolled: Boolean, hasLevel: Boolean, hasYear: Boolean)
     fun isDeaconsSchoolEnrolled(): Boolean
     suspend fun updateDeviceToken(deviceToken: String)

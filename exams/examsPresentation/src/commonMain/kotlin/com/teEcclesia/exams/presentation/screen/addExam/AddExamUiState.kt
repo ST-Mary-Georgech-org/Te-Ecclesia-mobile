@@ -4,9 +4,12 @@ import com.teEcclesia.exams.domain.model.AdminBankQuestionSummary
 import com.teEcclesia.exams.domain.model.AdminBlockedUser
 import com.teEcclesia.exams.domain.model.AdminExamAttendanceEvent
 import com.teEcclesia.exams.domain.model.BankInventoryItem
+import com.teEcclesia.exams.domain.model.ExamType
 import com.teEcclesia.exams.domain.model.QuestionDifficulty
 import com.teEcclesia.exams.domain.model.QuestionTopic
 import com.teEcclesia.exams.domain.model.QuestionType
+import com.teEcclesia.exams.domain.validation.ExamFormValidationError
+import com.teEcclesia.exams.domain.validation.ExamFormValidator
 import com.teEcclesia.identity.domain.model.attendance.ChurchService
 import com.teEcclesia.identity.domain.model.attendance.ServiceEventSearchItem
 import com.teEcclesia.lookups.domain.model.LookupResponse
@@ -16,6 +19,7 @@ import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.StringResource
 import teecclesia.designsystem.generated.resources.Res
 import teecclesia.designsystem.generated.resources.end_time_must_be_after_start_time
+import teecclesia.designsystem.generated.resources.end_time_must_not_be_before_start_time
 import teecclesia.designsystem.generated.resources.error_exam_attendance_events_required
 import teecclesia.designsystem.generated.resources.error_exam_attendance_percentage_invalid
 import teecclesia.designsystem.generated.resources.error_exam_attendance_percentage_required
@@ -26,6 +30,10 @@ import teecclesia.designsystem.generated.resources.error_exam_start_required
 import teecclesia.designsystem.generated.resources.error_exam_structure_required
 import teecclesia.designsystem.generated.resources.error_exam_title_required
 import teecclesia.designsystem.generated.resources.error_exam_years_required
+import teecclesia.designsystem.generated.resources.error_passing_score_invalid_format
+import teecclesia.designsystem.generated.resources.error_passing_score_out_of_range
+import teecclesia.designsystem.generated.resources.exam_type_direct_grade
+import teecclesia.designsystem.generated.resources.exam_type_online
 
 private data class InventoryBucketKey(
     val topicId: Long?,
@@ -51,6 +59,7 @@ data class AddExamUiState(
     val pendingTargetYearIds: List<Long> = emptyList(),
     val title: String = "",
     val description: String = "",
+    val examType: ExamType = ExamType.ONLINE,
     val selectedYears: List<LookupResponse> = emptyList(),
     val availableYears: List<LookupResponse> = emptyList(),
     val isYearsSheetVisible: Boolean = false,
@@ -71,6 +80,7 @@ data class AddExamUiState(
     val bankInventory: List<BankInventoryItem> = emptyList(),
     val isLoadingInventory: Boolean = true,
     val totalScoreText: String = "20",
+    val passingScoreText: String = "",
     val shuffleQuestions: Boolean = true,
     val structureItems: List<ExamStructureItem> = emptyList(),
     val editingRuleLocalId: Int? = null,
@@ -134,7 +144,37 @@ fun AddExamUiState.attendanceBlockingValidationError(): StringResource? {
 }
 
 fun AddExamUiState.parsedTotalScore(): Double? {
-    return totalScoreText.toDoubleOrNull()?.takeIf { it > 0.0 }
+    return totalScoreText.trim().toDoubleOrNull()?.takeIf { it > 0.0 }
+}
+
+fun AddExamUiState.parsedPassingScore(): Double? {
+    val trimmed = passingScoreText.trim()
+    if (trimmed.isEmpty()) return null
+    val total = parsedTotalScore() ?: return null
+    if (ExamFormValidator.validatePassingScore(trimmed, total) != null) return null
+    return trimmed.toDoubleOrNull()
+}
+
+fun AddExamUiState.passingScoreValidationError(): StringResource? {
+    val total = parsedTotalScore() ?: return null
+    return when (ExamFormValidator.validatePassingScore(passingScoreText, total)) {
+        ExamFormValidationError.INVALID_PASSING_SCORE_FORMAT -> {
+            Res.string.error_passing_score_invalid_format
+        }
+
+        ExamFormValidationError.PASSING_SCORE_OUT_OF_RANGE -> {
+            Res.string.error_passing_score_out_of_range
+        }
+
+        else -> null
+    }
+}
+
+fun ExamType.toLabelResource(): StringResource {
+    return when (this) {
+        ExamType.ONLINE -> Res.string.exam_type_online
+        ExamType.DIRECT_GRADE -> Res.string.exam_type_direct_grade
+    }
 }
 
 fun AddExamUiState.totalRandomQuestions(): Int {
@@ -264,22 +304,34 @@ fun AddExamUiState.hasInvalidRules(): Boolean {
 }
 
 fun AddExamUiState.firstValidationErrorResource(): StringResource? {
+    val titleError = ExamFormValidator.validateTitle(title)
+    val yearsError = ExamFormValidator.validateTargetYears(selectedYears.map { it.id })
     return when {
-        title.isBlank() -> Res.string.error_exam_title_required
-        selectedYears.isEmpty() -> Res.string.error_exam_years_required
+        titleError != null -> Res.string.error_exam_title_required
+        yearsError != null -> Res.string.error_exam_years_required
         parsedTotalScore() == null -> Res.string.error_exam_score_invalid
+        passingScoreValidationError() != null -> passingScoreValidationError()
         startDate == null || startTime == null -> Res.string.error_exam_start_required
         endDate == null || endTime == null -> Res.string.error_exam_end_required
-        isEndBeforeOrEqualStart() -> Res.string.end_time_must_be_after_start_time
-        structureItems.isEmpty() -> Res.string.error_exam_structure_required
-        hasInvalidRules() -> Res.string.error_exam_rules_invalid
-        attendanceBlockingValidationError() != null -> attendanceBlockingValidationError()
+        examType == ExamType.ONLINE && isEndBeforeOrEqualStart() -> Res.string.end_time_must_be_after_start_time
+        examType == ExamType.DIRECT_GRADE && isEndBeforeStart() -> Res.string.end_time_must_not_be_before_start_time
+        examType == ExamType.ONLINE && structureItems.isEmpty() -> Res.string.error_exam_structure_required
+        examType == ExamType.ONLINE && hasInvalidRules() -> Res.string.error_exam_rules_invalid
+        examType == ExamType.ONLINE && attendanceBlockingValidationError() != null -> attendanceBlockingValidationError()
         else -> null
     }
 }
 
 fun AddExamUiState.isSaveEnabled(): Boolean {
     return firstValidationErrorResource() == null && !isSaving
+}
+
+fun AddExamUiState.isEndBeforeStart(): Boolean {
+    val sDate = startDate ?: return false
+    val sTime = startTime ?: return false
+    val eDate = endDate ?: return false
+    val eTime = endTime ?: return false
+    return LocalDateTime(eDate, eTime) < LocalDateTime(sDate, sTime)
 }
 
 fun AddExamUiState.isEndBeforeOrEqualStart(): Boolean {

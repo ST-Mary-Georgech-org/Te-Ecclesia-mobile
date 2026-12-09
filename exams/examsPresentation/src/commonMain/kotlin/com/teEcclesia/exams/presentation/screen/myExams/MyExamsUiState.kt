@@ -23,6 +23,7 @@ data class MyExamsUiState(
     val exams: List<StudentExamSummary> = emptyList(),
     val pendingDrafts: List<LocalExamDraft> = emptyList(),
     val retryingAttemptIds: Set<String> = emptySet(),
+    val showRoleSwitcher: Boolean = false,
     val isLoading: Boolean = false,
     val isRefreshing: Boolean = false,
     val isLoadingMore: Boolean = false,

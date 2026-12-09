@@ -16,3 +16,8 @@ fun SaveBankQuestionAcceptedAnswerParam.toDto() = SaveBankQuestionAcceptedAnswer
     blankIndex = blankIndex,
     acceptedText = acceptedText
 )
+
+fun SaveBankQuestionAcceptedAnswerRequestDto.toDomain() = SaveBankQuestionAcceptedAnswerParam(
+    blankIndex = blankIndex,
+    acceptedText = acceptedText
+)

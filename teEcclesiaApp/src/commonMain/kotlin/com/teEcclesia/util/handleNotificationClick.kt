@@ -3,6 +3,8 @@ package com.teEcclesia.util
 import com.mmk.kmpnotifier.notification.PayloadData
 import com.teEcclesia.AppEnvironment
 import com.teEcclesia.designsystem.navigation.effector.Effector
+import com.teEcclesia.exams.api.MyExamsRoute
+import com.teEcclesia.exams.api.StudentExamResultRoute
 import com.teEcclesia.identity.api.ProfileRoute
 import com.teEcclesia.identity.api.RegistrationRequestsRoute
 import com.teEcclesia.identity.api.ReviewAndEditRequestRoute
@@ -24,9 +26,27 @@ fun handleNotificationClick(
 
     val typeStr = data["type"] as? String
     val type = typeStr?.let { NotificationType.fromStringOrDefault(it) }
+    val action = data["action"] as? String
 
     coroutineScope.launch(exceptionHandler) {
         when {
+            action == "EXAM_RESULT" -> {
+                val examId = (data["examId"] as? String)?.toLongOrNull()
+                    ?: (data["examId"] as? Number)?.toLong()
+                val examTitle = (data["examTitle"] as? String).orEmpty()
+                if (examId != null) {
+                    effector.resetTo(
+                        listOf(
+                            MyExamsRoute,
+                            StudentExamResultRoute(examId = examId, examTitle = examTitle)
+                        ),
+                        forceNavigate = true
+                    )
+                } else {
+                    effector.resetTo(MyExamsRoute, forceNavigate = true)
+                }
+            }
+
             type == NotificationType.REVIEW -> {
                 val id = (data["id"] ?: data["request_id"] ?: data["requestId"]) as? String
                 if (id != null) {

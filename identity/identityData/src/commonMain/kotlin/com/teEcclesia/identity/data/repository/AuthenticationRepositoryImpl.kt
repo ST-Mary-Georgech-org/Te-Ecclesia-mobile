@@ -3,12 +3,15 @@ package com.teEcclesia.identity.data.repository
 import com.russhwolf.settings.Settings
 import com.teEcclesia.identity.data.dataSource.local.setting.accessToken
 import com.teEcclesia.identity.data.dataSource.local.setting.canApproveRequests
+import com.teEcclesia.identity.data.dataSource.local.setting.canManageAllExamLevels
+import com.teEcclesia.identity.data.dataSource.local.setting.canManageExams
 import com.teEcclesia.identity.data.dataSource.local.setting.hasDeaconsSchoolLevel
 import com.teEcclesia.identity.data.dataSource.local.setting.hasDeaconsSchoolYear
 import com.teEcclesia.identity.data.dataSource.local.setting.isDeaconsSchoolEnrolled
 import com.teEcclesia.identity.data.dataSource.local.setting.khademStageId
 import com.teEcclesia.identity.data.dataSource.local.setting.khademYearId
 import com.teEcclesia.identity.data.dataSource.local.setting.refreshToken
+import com.teEcclesia.identity.data.dataSource.local.setting.responsibleDeaconsLevelIds
 import com.teEcclesia.identity.data.dataSource.local.setting.responsibleStageIds
 import com.teEcclesia.identity.data.dataSource.local.setting.responsibleYearIds
 import com.teEcclesia.identity.data.dataSource.local.setting.userRole
@@ -58,12 +61,15 @@ class AuthenticationRepositoryImpl(
         val role =
             if (roleStr.isBlank()) null else runCatching { UserRole.valueOf(roleStr) }.getOrNull()
         val canApprove = settings.canApproveRequests
-        val hasDeaconExams = settings.isDeaconsSchoolEnrolled && settings.hasDeaconsSchoolLevel && settings.hasDeaconsSchoolYear
+        val canManageExams = role == UserRole.ADMIN || (role == UserRole.KHADEM && settings.canManageExams)
+        val hasStudentExamsAccess = settings.isDeaconsSchoolEnrolled && settings.hasDeaconsSchoolLevel && settings.hasDeaconsSchoolYear
         return NavigationPermissions(
             isAdmin = role == UserRole.ADMIN,
             hasRequestsAccess = role == UserRole.ADMIN || (role == UserRole.KHADEM && canApprove),
             hasAttendanceAccess = role == UserRole.ADMIN || role == UserRole.KHADEM,
-            hasExamsAccess = role == UserRole.ADMIN || hasDeaconExams
+            canManageExams = canManageExams,
+            hasStudentExamsAccess = hasStudentExamsAccess,
+            hasExamsAccess = canManageExams || hasStudentExamsAccess
         )
     }
 
@@ -230,6 +236,9 @@ class AuthenticationRepositoryImpl(
         settings.isDeaconsSchoolEnrolled = false
         settings.hasDeaconsSchoolLevel = false
         settings.hasDeaconsSchoolYear = false
+        settings.canManageExams = false
+        settings.canManageAllExamLevels = false
+        settings.responsibleDeaconsLevelIds = ""
         settingsRepository.clearCachedProfile()
         updateRequestsAccess()
     }
@@ -302,6 +311,27 @@ class AuthenticationRepositoryImpl(
         settings.khademYearId = yearId ?: -1L
         settings.responsibleStageIds = responsibleStageIds.joinToString(",")
         settings.responsibleYearIds = responsibleYearIds.joinToString(",")
+    }
+
+    override fun saveExamAuthorizationDetails(
+        canManageExams: Boolean,
+        canManageAllExamLevels: Boolean,
+        responsibleDeaconsLevelIds: List<Long>
+    ) {
+        settings.canManageExams = canManageExams
+        settings.canManageAllExamLevels = canManageAllExamLevels
+        settings.responsibleDeaconsLevelIds = responsibleDeaconsLevelIds.joinToString(",")
+        updateRequestsAccess()
+    }
+
+    override fun canManageExams(): Boolean = settings.canManageExams
+
+    override fun canManageAllExamLevels(): Boolean = settings.canManageAllExamLevels
+
+    override fun getResponsibleDeaconsLevelIds(): List<Long> {
+        val str = settings.responsibleDeaconsLevelIds
+        if (str.isBlank()) return emptyList()
+        return str.split(",").mapNotNull { it.trim().toLongOrNull() }
     }
 
     override fun getCanApproveRequests(): Boolean {

@@ -14,6 +14,7 @@ kotlin {
                 implementation(projects.identity.identityApi)
                 implementation(projects.lookups.lookupsDomain)
                 implementation(projects.home.homeApi)
+                implementation(projects.exams.examsApi)
                 implementation(projects.notifications.notificationsApi)
                 implementation(projects.notifications.notificationsDomain)
                 implementation(projects.shared.sharedDomain)

@@ -2,6 +2,7 @@ package com.teEcclesia.identity.presentation.screen.adminControl
 
 import com.teEcclesia.designsystem.navigation.BaseViewModel
 import com.teEcclesia.designsystem.utils.UiText
+import com.teEcclesia.exams.api.AdminExamManagersRoute
 import com.teEcclesia.identity.api.AcademicYearSettingsRoute
 import com.teEcclesia.identity.api.AddUserRoute
 import com.teEcclesia.identity.api.AttendanceServicesRoute
@@ -114,6 +115,10 @@ class AdminControlViewModel(
 
     override fun onClickManageDeaconsYears() {
         navigate(DeaconsSchoolYearsSettingsRoute)
+    }
+
+    override fun onClickExamManagers() {
+        navigate(AdminExamManagersRoute)
     }
 
     override fun onClickEditSuggestions() {
