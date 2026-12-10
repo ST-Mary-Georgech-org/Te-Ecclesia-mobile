@@ -30,6 +30,8 @@ data class AdminExamDetailDto(
     val examType: ExamType,
     @SerialName("shuffleQuestions")
     val shuffleQuestions: Boolean,
+    @SerialName("showQuestionPoints")
+    val showQuestionPoints: Boolean = false,
     @SerialName("targetYearIds")
     val targetYearIds: List<Long>,
     @SerialName("startAt")
@@ -69,6 +71,7 @@ fun AdminExamDetailDto.toDomain() = AdminExamDetail(
     passingScore = passingScore,
     examType = examType,
     shuffleQuestions = shuffleQuestions,
+    showQuestionPoints = showQuestionPoints,
     targetYearIds = targetYearIds,
     startAt = startAt.toLocalDateTimeOrDefault(),
     endAt = endAt.toLocalDateTimeOrDefault(),

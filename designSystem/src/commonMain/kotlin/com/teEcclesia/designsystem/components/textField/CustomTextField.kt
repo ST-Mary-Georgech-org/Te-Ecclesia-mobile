@@ -279,8 +279,12 @@ fun CustomTextField(
                 val newText = newTfv.text
                 val hasEmoji = !allowEmojis && EMOJI_REGEX.containsMatchIn(newText)
                 if (newText.length <= maxChars && !hasEmoji) {
-                    pendingTextFieldValue = newTfv
-                    onValueChange(newText)
+                    if (newText == textFieldValueState.text) {
+                        textFieldValueState = newTfv
+                    } else {
+                        pendingTextFieldValue = newTfv
+                        onValueChange(newText)
+                    }
                 }
             },
             enabled = enabled,

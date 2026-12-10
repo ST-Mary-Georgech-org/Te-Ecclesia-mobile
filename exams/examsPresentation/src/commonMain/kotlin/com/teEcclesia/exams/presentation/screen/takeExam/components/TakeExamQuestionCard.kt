@@ -91,13 +91,16 @@ fun TakeExamQuestionCard(
                 style = Theme.typography.titleSmall,
                 color = Theme.colorScheme.primary
             )
-            ExamTagBadge(
-                text = stringResource(
-                    Res.string.question_points_badge,
-                    question.scaledPoints.formatScore()
-                ),
-                color = Theme.colorScheme.primary
-            )
+            val scaledPoints = question.scaledPoints
+            if (scaledPoints != null) {
+                ExamTagBadge(
+                    text = stringResource(
+                        Res.string.question_points_badge,
+                        scaledPoints.formatScore()
+                    ),
+                    color = Theme.colorScheme.primary
+                )
+            }
         }
 
         if (question.questionType != QuestionType.FILL_IN_THE_BLANK) {

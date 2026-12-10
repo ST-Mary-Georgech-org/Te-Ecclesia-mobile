@@ -359,6 +359,7 @@ class AddExamViewModel(
                             totalScoreText = examDetail.totalScore.formatScore(),
                             passingScoreText = examDetail.passingScore?.formatScore().orEmpty(),
                             shuffleQuestions = examDetail.shuffleQuestions,
+                            showQuestionPoints = examDetail.showQuestionPoints,
                             selectedYears = matchedYears,
                             pendingTargetYearIds = remainingPending,
                             startDate = examDetail.startAt.date,
@@ -578,6 +579,10 @@ class AddExamViewModel(
 
     override fun onShuffleQuestionsChange(shuffle: Boolean) {
         updateState { it.copy(shuffleQuestions = shuffle) }
+    }
+
+    override fun onShowQuestionPointsChange(show: Boolean) {
+        updateState { it.copy(showQuestionPoints = show) }
     }
 
     override fun onClickAddBlueprintRule() {
@@ -1094,6 +1099,7 @@ class AddExamViewModel(
             description = currentState.description.trim().ifEmpty { null },
             totalScore = totalScore,
             shuffleQuestions = if (isDirectGrade) false else currentState.shuffleQuestions,
+            showQuestionPoints = if (isDirectGrade) false else currentState.showQuestionPoints,
             startAt = LocalDateTime(startDate, startTime),
             endAt = LocalDateTime(endDate, endTime),
             blueprintRules = blueprintRules,
