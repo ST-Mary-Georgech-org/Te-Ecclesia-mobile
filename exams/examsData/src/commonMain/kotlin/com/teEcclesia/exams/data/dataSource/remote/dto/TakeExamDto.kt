@@ -18,6 +18,8 @@ data class TakeExamDto(
     val description: String?,
     @SerialName("totalScore")
     val totalScore: Double,
+    @SerialName("showQuestionPoints")
+    val showQuestionPoints: Boolean = false,
     @SerialName("startAt")
     val startAt: String,
     @SerialName("endAt")
@@ -32,6 +34,7 @@ fun TakeExamDto.toDomain() = TakeExam(
     title = title,
     description = description?.ifEmpty { null },
     totalScore = totalScore,
+    showQuestionPoints = showQuestionPoints,
     startAt = startAt.toLocalDateTimeOrDefault(),
     endAt = endAt.toLocalDateTimeOrDefault(),
     questions = questions.map { it.toDomain() }
@@ -43,6 +46,7 @@ fun TakeExam.toDto() = TakeExamDto(
     title = title,
     description = description,
     totalScore = totalScore,
+    showQuestionPoints = showQuestionPoints,
     startAt = startAt.toUtcInstant().toString(),
     endAt = endAt.toUtcInstant().toString(),
     questions = questions.map { it.toDto() }

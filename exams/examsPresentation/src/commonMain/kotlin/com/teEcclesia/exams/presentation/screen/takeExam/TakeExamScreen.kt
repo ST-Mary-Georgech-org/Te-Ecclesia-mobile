@@ -589,6 +589,7 @@ private fun TakeExamScreenPreview() {
                     title = "امتحان الطقس",
                     description = "أجب عن جميع الأسئلة التالية",
                     totalScore = 20.0,
+                    showQuestionPoints = true,
                     startAt = LocalDateTime(2026, 10, 31, 10, 0),
                     endAt = LocalDateTime(2026, 10, 31, 22, 0),
                     questions = listOf(

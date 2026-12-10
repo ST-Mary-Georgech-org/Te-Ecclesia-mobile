@@ -22,6 +22,8 @@ data class CreateExamRequestDto(
     val totalScore: Double,
     @SerialName("shuffleQuestions")
     val shuffleQuestions: Boolean,
+    @SerialName("showQuestionPoints")
+    val showQuestionPoints: Boolean,
     @SerialName("startAt")
     val startAt: String,
     @SerialName("endAt")
@@ -50,6 +52,7 @@ fun CreateExamParam.toDto() = CreateExamRequestDto(
     description = description?.ifEmpty { null },
     totalScore = totalScore,
     shuffleQuestions = shuffleQuestions,
+    showQuestionPoints = showQuestionPoints,
     startAt = startAt.toUtcInstant().toString(),
     endAt = endAt.toUtcInstant().toString(),
     blueprintRules = blueprintRules.map { it.toDto() },

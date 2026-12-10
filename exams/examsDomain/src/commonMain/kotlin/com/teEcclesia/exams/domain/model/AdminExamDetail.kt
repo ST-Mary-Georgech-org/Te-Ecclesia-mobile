@@ -13,6 +13,7 @@ data class AdminExamDetail(
     val passingScore: Double?,
     val examType: ExamType,
     val shuffleQuestions: Boolean,
+    val showQuestionPoints: Boolean,
     val targetYearIds: List<Long>,
     val startAt: LocalDateTime,
     val endAt: LocalDateTime,

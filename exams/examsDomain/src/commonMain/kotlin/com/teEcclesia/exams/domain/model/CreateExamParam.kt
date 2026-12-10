@@ -10,6 +10,7 @@ data class CreateExamParam(
     val description: String?,
     val totalScore: Double,
     val shuffleQuestions: Boolean,
+    val showQuestionPoints: Boolean,
     val startAt: LocalDateTime,
     val endAt: LocalDateTime,
     val blueprintRules: List<CreateBlueprintRuleParam>,

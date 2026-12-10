@@ -8,6 +8,7 @@ data class TakeExam(
     val title: String,
     val description: String?,
     val totalScore: Double,
+    val showQuestionPoints: Boolean,
     val startAt: LocalDateTime,
     val endAt: LocalDateTime,
     val questions: List<TakeExamQuestion>
