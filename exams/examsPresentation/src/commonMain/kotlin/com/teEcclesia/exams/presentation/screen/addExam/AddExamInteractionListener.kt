@@ -44,6 +44,7 @@ interface AddExamInteractionListener {
     fun onTotalScoreChange(text: String)
     fun onPassingScoreChange(text: String)
     fun onShuffleQuestionsChange(shuffle: Boolean)
+    fun onShowQuestionPointsChange(show: Boolean)
     fun onClickAddBlueprintRule()
     fun onClickPinQuestion()
     fun onMoveStructureItemUp(localId: Int)

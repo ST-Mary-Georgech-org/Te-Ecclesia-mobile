@@ -16,7 +16,7 @@ data class TakeExamQuestionDto(
     @SerialName("questionOrder")
     val questionOrder: Int,
     @SerialName("scaledPoints")
-    val scaledPoints: Double,
+    val scaledPoints: Double? = null,
     @SerialName("hint")
     val hint: String?,
     @SerialName("imageUrl")

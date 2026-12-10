@@ -5,7 +5,7 @@ data class TakeExamQuestion(
     val questionType: QuestionType,
     val questionText: String,
     val questionOrder: Int,
-    val scaledPoints: Double,
+    val scaledPoints: Double?,
     val hint: String?,
     val imageUrl: String?,
     val options: List<TakeExamOption>,

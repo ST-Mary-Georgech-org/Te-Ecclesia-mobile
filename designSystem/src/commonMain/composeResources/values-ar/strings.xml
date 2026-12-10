@@ -684,6 +684,7 @@
 
     <string name="exam_total_score_label">الدرجة النهائية للامتحان</string>
     <string name="shuffle_questions_label">خلط جميع الأسئلة عشوائياً لكل طالب</string>
+    <string name="show_question_points_label">إظهار درجات الأسئلة</string>
     <string name="exam_structure_title">تكوين أسئلة الامتحان</string>
     <string name="add_blueprint_rule">قاعدة سحب عشوائي</string>
     <string name="pin_bank_question">تثبيت سؤال</string>

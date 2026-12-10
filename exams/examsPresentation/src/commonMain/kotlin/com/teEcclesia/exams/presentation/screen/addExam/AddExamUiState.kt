@@ -82,6 +82,7 @@ data class AddExamUiState(
     val totalScoreText: String = "20",
     val passingScoreText: String = "",
     val shuffleQuestions: Boolean = true,
+    val showQuestionPoints: Boolean = false,
     val structureItems: List<ExamStructureItem> = emptyList(),
     val editingRuleLocalId: Int? = null,
     val isRuleTopicSheetVisible: Boolean = false,

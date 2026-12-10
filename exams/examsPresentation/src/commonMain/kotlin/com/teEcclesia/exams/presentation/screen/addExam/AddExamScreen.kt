@@ -114,6 +114,7 @@ import teecclesia.designsystem.generated.resources.pin_bank_question
 import teecclesia.designsystem.generated.resources.save_exam
 import teecclesia.designsystem.generated.resources.select_target_years
 import teecclesia.designsystem.generated.resources.shuffle_questions_label
+import teecclesia.designsystem.generated.resources.show_question_points_label
 import teecclesia.designsystem.generated.resources.start_date_time
 import teecclesia.designsystem.generated.resources.target_deacons_years
 import teecclesia.designsystem.generated.resources.topics
@@ -309,6 +310,11 @@ private fun AddExamContent(
                     label = stringResource(Res.string.shuffle_questions_label),
                     checked = state.shuffleQuestions,
                     onCheckedChange = listener::onShuffleQuestionsChange
+                )
+                LabeledToggleRow(
+                    label = stringResource(Res.string.show_question_points_label),
+                    checked = state.showQuestionPoints,
+                    onCheckedChange = listener::onShowQuestionPointsChange
                 )
             }
 
@@ -812,6 +818,7 @@ private fun AddExamScreenPreview() {
                 override fun onTotalScoreChange(text: String) = Unit
                 override fun onPassingScoreChange(text: String) = Unit
                 override fun onShuffleQuestionsChange(shuffle: Boolean) = Unit
+                override fun onShowQuestionPointsChange(show: Boolean) = Unit
                 override fun onClickAddBlueprintRule() = Unit
                 override fun onClickPinQuestion() = Unit
                 override fun onMoveStructureItemUp(localId: Int) = Unit

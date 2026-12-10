@@ -684,6 +684,7 @@
 
     <string name="exam_total_score_label">Exam Total Score</string>
     <string name="shuffle_questions_label">Shuffle all questions for each student</string>
+    <string name="show_question_points_label">Show question points</string>
     <string name="exam_structure_title">Exam Questions Setup</string>
     <string name="add_blueprint_rule">Add Random Rule</string>
     <string name="pin_bank_question">Pin Question</string>
