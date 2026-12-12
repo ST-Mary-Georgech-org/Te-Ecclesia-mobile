@@ -1545,6 +1545,8 @@ class ReviewAndEditRequestViewModel(
         updateState {
             it.copy(
                 canManageExams = canManage,
+                canManageAllExamLevels = if (!canManage) false else it.canManageAllExamLevels,
+                responsibleDeaconsSchoolLevels = if (!canManage) emptyList() else it.responsibleDeaconsSchoolLevels,
                 examLevelsError = if (!canManage) null else it.examLevelsError
             )
         }

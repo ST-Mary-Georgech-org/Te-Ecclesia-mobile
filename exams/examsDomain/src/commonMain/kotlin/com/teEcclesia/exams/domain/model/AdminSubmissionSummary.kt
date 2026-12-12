@@ -15,5 +15,8 @@ data class AdminSubmissionSummary(
     val maxPossibleScore: Double,
     val pendingManualQuestionsCount: Int,
     val appFlavor: AppFlavor,
-    val submissionReason: ExamSubmissionReason
+    val submissionReason: ExamSubmissionReason,
+    val examResourceUrl: String?,
+    val resourceLinkOpenedAt: LocalDateTime?,
+    val resourceLinkCopiedAt: LocalDateTime?
 )

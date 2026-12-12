@@ -35,15 +35,19 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalTextToolbar
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.text.style.TextOverflow
 import com.teEcclesia.designsystem.components.copticKeyboard.CopticKeyboard
 import com.teEcclesia.designsystem.components.copticKeyboard.CopticKeyboardToggleChip
 import com.teEcclesia.designsystem.components.copticKeyboard.DisablePlatformSoftwareKeyboard
@@ -59,6 +63,7 @@ import com.teEcclesia.designsystem.components.header.ScreenHeader
 import com.teEcclesia.designsystem.components.icon.Icon
 import com.teEcclesia.designsystem.components.indicator.LinearProgressIndicator
 import com.teEcclesia.designsystem.components.text.Text
+import com.teEcclesia.designsystem.createClipEntry
 import com.teEcclesia.designsystem.theme.theme.Theme
 import com.teEcclesia.exams.domain.model.QuestionType
 import com.teEcclesia.exams.domain.model.TakeExam
@@ -73,6 +78,7 @@ import com.teEcclesia.exams.presentation.security.PlatformExamGuard
 import com.teEcclesia.exams.presentation.shared.components.ExamConfirmDialog
 import com.teEcclesia.exams.presentation.shared.components.ExamsErrorState
 import com.teEcclesia.exams.presentation.shared.components.TakeExamShimmer
+import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDateTime
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -83,6 +89,9 @@ import teecclesia.designsystem.generated.resources.confirm_exit_exam_action
 import teecclesia.designsystem.generated.resources.confirm_exit_exam_message
 import teecclesia.designsystem.generated.resources.confirm_exit_exam_title
 import teecclesia.designsystem.generated.resources.exam_progress
+import teecclesia.designsystem.generated.resources.exam_resource_copy
+import teecclesia.designsystem.generated.resources.exam_resource_default_title
+import teecclesia.designsystem.generated.resources.exam_resource_open
 import teecclesia.designsystem.generated.resources.exam_time_expired
 import teecclesia.designsystem.generated.resources.failed_to_load_exams
 import teecclesia.designsystem.generated.resources.ic_clock
@@ -109,6 +118,8 @@ fun TakeExamScreen(
 
     PlatformExamGuard(
         enabled = state.isGuardActive(),
+        preserveClipboardOnNextFocus = state.preserveClipboardOnNextFocus,
+        onClipboardPreservedConsumed = viewModel::onClipboardPreservedConsumed,
         onBackPressed = {
             if (state.isCopticKeyboardEnabled) {
                 viewModel.onDismissCopticKeyboard()
@@ -307,6 +318,9 @@ private fun TakeExamContent(
                 )
 
                 val isCopticEnabled = state.isCopticKeyboardEnabled
+                val uriHandler = LocalUriHandler.current
+                val clipboard = LocalClipboard.current
+                val scope = rememberCoroutineScope()
                 DisablePlatformSoftwareKeyboard(disabled = isCopticEnabled) {
                     Column(
                         modifier = Modifier
@@ -315,6 +329,64 @@ private fun TakeExamContent(
                             .padding(horizontal = 16.dp, vertical = 8.dp),
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
+                    val resourceUrl = exam.resourceUrl
+                    if (!resourceUrl.isNullOrBlank()) {
+                        val resourceTitle = exam.resourceLabel?.takeIf { it.isNotBlank() }
+                            ?: stringResource(Res.string.exam_resource_default_title)
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(Theme.colorScheme.surface)
+                                .border(1.dp, Theme.colorScheme.outlineVariant, RoundedCornerShape(12.dp))
+                                .padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text(
+                                text = resourceTitle,
+                                style = Theme.typography.titleSmall,
+                                color = Theme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = resourceUrl,
+                                style = Theme.typography.bodySmall,
+                                color = Theme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                AppButton(
+                                    type = AppButtonType.Primary,
+                                    text = stringResource(Res.string.exam_resource_open),
+                                    onClick = {
+                                        listener.onOpenResourceUrl()
+                                        uriHandler.openUri(resourceUrl)
+                                    },
+                                    modifier = Modifier.weight(1f)
+                                )
+                                AppButton(
+                                    text = stringResource(Res.string.exam_resource_copy),
+                                    type = AppButtonType.Secondary,
+                                    onClick = {
+                                        scope.launch {
+                                            clipboard.setClipEntry(
+                                                clipEntry = createClipEntry(
+                                                    text = resourceUrl,
+                                                    label = resourceTitle
+                                                )
+                                            )
+                                            listener.onCopyResourceUrlSuccess()
+                                        }
+                                    },
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                        }
+                    }
+
                     val description = exam.description
                     if (!description.isNullOrBlank()) {
                         Box(
@@ -592,6 +664,11 @@ private fun TakeExamScreenPreview() {
                     showQuestionPoints = true,
                     startAt = LocalDateTime(2026, 10, 31, 10, 0),
                     endAt = LocalDateTime(2026, 10, 31, 22, 0),
+                    durationMinutes = null,
+                    startedAt = null,
+                    effectiveEndAt = LocalDateTime(2026, 10, 31, 22, 0),
+                    resourceUrl = null,
+                    resourceLabel = null,
                     questions = listOf(
                         TakeExamQuestion(
                             id = 1L,
@@ -625,6 +702,9 @@ private fun TakeExamScreenPreview() {
                 override fun onDismissExitConfirmDialog() = Unit
                 override fun onReturnedFromBackground() = Unit
                 override fun onScreenshotDetected() = Unit
+                override fun onOpenResourceUrl() = Unit
+                override fun onCopyResourceUrlSuccess() = Unit
+                override fun onClipboardPreservedConsumed() = Unit
                 override fun onReload() = Unit
                 override fun onToggleHint(questionId: Long) = Unit
                 override fun onClickZoomImage(url: String) = Unit

@@ -208,6 +208,7 @@ private fun AddEditEventSheetPreview() = Theme {
             override fun onClickEvent(event: ServiceEvent) {}
             override fun onRefresh() {}
             override fun onLoadMore() {}
+            override fun onClickExportAttendance() {}
         }
     )
 }

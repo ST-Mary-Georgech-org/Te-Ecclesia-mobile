@@ -54,6 +54,7 @@ import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import teecclesia.designsystem.generated.resources.Res
+import teecclesia.designsystem.generated.resources.exam_duration_badge
 import teecclesia.designsystem.generated.resources.exam_type_direct_grade
 import teecclesia.designsystem.generated.resources.failed_to_load_exams
 import teecclesia.designsystem.generated.resources.my_exams
@@ -158,7 +159,7 @@ private fun MyExamsContent(
                                 title = exam.title,
                                 description = exam.description,
                                 startAt = exam.startAt,
-                                endAt = exam.endAt,
+                                endAt = exam.attemptEffectiveEndAt ?: exam.endAt,
                                 statusText = stringResource(exam.status.toLabelResource()),
                                 statusColor = exam.status.toBadgeColor(Theme.colorScheme),
                                 metadataContent = {
@@ -179,10 +180,16 @@ private fun MyExamsContent(
                                                 color = Theme.colorScheme.tertiary
                                             )
                                         }
+                                        exam.durationMinutes?.let { minutes ->
+                                            ExamTagBadge(
+                                                text = stringResource(Res.string.exam_duration_badge, minutes),
+                                                color = Theme.colorScheme.secondary
+                                            )
+                                        }
                                     }
                                 },
                                 actionContent = when {
-                                    exam.status == StudentExamStatus.ACTIVE -> {
+                                    exam.isResumableOrActive() -> {
                                         {
                                             AppButton(
                                                 type = AppButtonType.Primary,
@@ -280,7 +287,9 @@ private fun MyExamsScreenWithDataPreview() {
                         passingScore = null,
                         passed = null,
                         graderNotes = null,
-                        canViewDetailedReview = false
+                        canViewDetailedReview = false,
+                        durationMinutes = 45,
+                        attemptEffectiveEndAt = null
                     ),
                     StudentExamSummary(
                         id = 2L,
@@ -312,7 +321,9 @@ private fun MyExamsScreenWithDataPreview() {
                         passingScore = null,
                         passed = null,
                         graderNotes = null,
-                        canViewDetailedReview = false
+                        canViewDetailedReview = false,
+                        durationMinutes = null,
+                        attemptEffectiveEndAt = null
                     ),
                     StudentExamSummary(
                         id = 3L,
@@ -338,7 +349,9 @@ private fun MyExamsScreenWithDataPreview() {
                         passingScore = 10.0,
                         passed = true,
                         graderNotes = "Excellent work!",
-                        canViewDetailedReview = true
+                        canViewDetailedReview = true,
+                        durationMinutes = null,
+                        attemptEffectiveEndAt = null
                     ),
                     StudentExamSummary(
                         id = 4L,
@@ -364,7 +377,9 @@ private fun MyExamsScreenWithDataPreview() {
                         passingScore = 10.0,
                         passed = null,
                         graderNotes = null,
-                        canViewDetailedReview = false
+                        canViewDetailedReview = false,
+                        durationMinutes = null,
+                        attemptEffectiveEndAt = null
                     )
                 )
             ),

@@ -48,7 +48,13 @@ data class AdminExamSummaryDto(
     @SerialName("submissionCount")
     val submissionCount: Int,
     @SerialName("pendingReviewCount")
-    val pendingReviewCount: Int
+    val pendingReviewCount: Int,
+    @SerialName("durationMinutes")
+    val durationMinutes: Int? = null,
+    @SerialName("resourceUrl")
+    val resourceUrl: String? = null,
+    @SerialName("resourceLabel")
+    val resourceLabel: String? = null
 )
 
 fun AdminExamSummaryDto.toDomain() = AdminExamSummary(
@@ -71,5 +77,8 @@ fun AdminExamSummaryDto.toDomain() = AdminExamSummary(
     resultsPublishedAt = resultsPublishedAt?.toLocalDateTimeOrDefault(),
     questionCount = questionCount,
     submissionCount = submissionCount,
-    pendingReviewCount = pendingReviewCount
+    pendingReviewCount = pendingReviewCount,
+    durationMinutes = durationMinutes,
+    resourceUrl = resourceUrl?.ifEmpty { null },
+    resourceLabel = resourceLabel?.ifEmpty { null }
 )

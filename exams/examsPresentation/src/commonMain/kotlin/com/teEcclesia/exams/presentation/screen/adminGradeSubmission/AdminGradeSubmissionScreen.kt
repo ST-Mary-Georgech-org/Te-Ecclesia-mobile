@@ -56,6 +56,11 @@ import teecclesia.designsystem.generated.resources.confirm_unarchive_submission_
 import teecclesia.designsystem.generated.resources.confirm_unarchive_submission_title
 import teecclesia.designsystem.generated.resources.current_total_score
 import teecclesia.designsystem.generated.resources.edit_max_score
+import teecclesia.designsystem.generated.resources.exam_resource_copied_label
+import teecclesia.designsystem.generated.resources.exam_resource_no
+import teecclesia.designsystem.generated.resources.exam_resource_opened_label
+import teecclesia.designsystem.generated.resources.exam_resource_tracking_title
+import teecclesia.designsystem.generated.resources.exam_resource_yes_at
 import teecclesia.designsystem.generated.resources.failed_to_load_submissions
 import teecclesia.designsystem.generated.resources.filter_needs_review_only
 import teecclesia.designsystem.generated.resources.grade_submission_title
@@ -183,6 +188,87 @@ private fun AdminGradeSubmissionContent(
                                 style = Theme.typography.labelLarge,
                                 color = reasonColor
                             )
+                        }
+                    }
+
+                    if (detail.examResourceUrl != null || detail.resourceLinkOpenedAt != null || detail.resourceLinkCopiedAt != null) {
+                        val isNeitherOpenedNorCopied =
+                            detail.resourceLinkOpenedAt == null && detail.resourceLinkCopiedAt == null
+                        val cardBackground = if (isNeitherOpenedNorCopied) {
+                            Theme.colorScheme.errorContainer
+                        } else {
+                            Theme.colorScheme.surfaceVariant
+                        }
+                        val titleColor = if (isNeitherOpenedNorCopied) {
+                            Theme.colorScheme.error
+                        } else {
+                            Theme.colorScheme.onSurface
+                        }
+                        val openedText = detail.resourceLinkOpenedAt?.let { openedAt ->
+                            stringResource(Res.string.exam_resource_yes_at, openedAt.format())
+                        } ?: stringResource(Res.string.exam_resource_no)
+                        val copiedText = detail.resourceLinkCopiedAt?.let { copiedAt ->
+                            stringResource(Res.string.exam_resource_yes_at, copiedAt.format())
+                        } ?: stringResource(Res.string.exam_resource_no)
+                        val cardModifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(cardBackground)
+                            .let { base ->
+                                if (isNeitherOpenedNorCopied) {
+                                    base.border(1.dp, Theme.colorScheme.error, RoundedCornerShape(10.dp))
+                                } else {
+                                    base
+                                }
+                            }
+                            .padding(12.dp)
+                        Column(
+                            modifier = cardModifier,
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Text(
+                                text = stringResource(Res.string.exam_resource_tracking_title),
+                                style = Theme.typography.labelLarge,
+                                color = titleColor
+                            )
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "${stringResource(Res.string.exam_resource_opened_label)}:",
+                                    style = Theme.typography.bodySmall,
+                                    color = Theme.colorScheme.onSurfaceVariant
+                                )
+                                Text(
+                                    text = openedText,
+                                    style = Theme.typography.bodySmall,
+                                    color = if (detail.resourceLinkOpenedAt == null) {
+                                        Theme.colorScheme.error
+                                    } else {
+                                        Theme.colorScheme.onSurfaceVariant
+                                    }
+                                )
+                            }
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "${stringResource(Res.string.exam_resource_copied_label)}:",
+                                    style = Theme.typography.bodySmall,
+                                    color = Theme.colorScheme.onSurfaceVariant
+                                )
+                                Text(
+                                    text = copiedText,
+                                    style = Theme.typography.bodySmall,
+                                    color = if (detail.resourceLinkCopiedAt == null) {
+                                        Theme.colorScheme.error
+                                    } else {
+                                        Theme.colorScheme.onSurfaceVariant
+                                    }
+                                )
+                            }
                         }
                     }
 

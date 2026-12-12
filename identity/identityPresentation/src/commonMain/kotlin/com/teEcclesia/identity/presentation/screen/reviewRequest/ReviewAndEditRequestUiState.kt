@@ -9,6 +9,7 @@ import com.teEcclesia.shared.domain.model.UserRole
 import com.teEcclesia.shared.domain.model.SafeByteArray
 import com.teEcclesia.identity.domain.model.UserSummary
 import com.teEcclesia.identity.domain.model.DeaconsSchoolStatus
+import com.teEcclesia.identity.domain.model.AdminKhademProfileRequest
 import com.teEcclesia.identity.domain.model.DeaconsSchoolRecordRequest
 import com.teEcclesia.identity.presentation.screen.register.UploadTarget
 import com.teEcclesia.identity.presentation.shared.model.FamilyScanTarget
@@ -281,6 +282,7 @@ fun ReviewAndEditRequestUiState.toRegisterRequest(): RegisterRequest {
         ordinationProfile = toOrdinationProfileRequest(),
         makhdoomProfile = toMakhdoomProfileRequest(),
         khademProfile = toKhademProfileRequest(),
+        adminKhademProfile = toAdminKhademProfileRequest(),
         parentProfile = toParentProfileRequest(),
         kahenProfile = toKahenProfileRequest(),
         deaconsSchoolRecord = if (selectedRole == UserRole.MAKHDOOM && isAdmin) {
@@ -351,18 +353,7 @@ private fun ReviewAndEditRequestUiState.toKhademProfileRequest(): KhademProfileR
             educationalYearId = servantEducationalYear?.id,
             canApproveRequests = canApproveNewRequests,
             responsibleStageIds = responsibleStages.map { it.id },
-            responsibleYearIds = responsibleYears.map { it.id },
-            canManageExams = if (isAdmin) canManageExams else null,
-            canManageAllExamLevels = if (isAdmin) canManageAllExamLevels else null,
-            responsibleDeaconsSchoolLevelIds = if (isAdmin) {
-                if (canManageExams && !canManageAllExamLevels) {
-                    responsibleDeaconsSchoolLevels.map { it.id }
-                } else {
-                    emptyList()
-                }
-            } else {
-                null
-            }
+            responsibleYearIds = responsibleYears.map { it.id }
         )
     } else userProfile?.khademProfile?.let { old ->
         KhademProfileRequest(
@@ -370,12 +361,22 @@ private fun ReviewAndEditRequestUiState.toKhademProfileRequest(): KhademProfileR
             educationalYearId = old.educationalYear?.id,
             canApproveRequests = old.canApproveRequests,
             responsibleStageIds = old.responsibleStages.map { it.id },
-            responsibleYearIds = old.responsibleYears.map { it.id },
-            canManageExams = null,
-            canManageAllExamLevels = null,
-            responsibleDeaconsSchoolLevelIds = null
+            responsibleYearIds = old.responsibleYears.map { it.id }
         )
     }
+}
+
+private fun ReviewAndEditRequestUiState.toAdminKhademProfileRequest(): AdminKhademProfileRequest? {
+    if (!isAdmin || selectedRole != UserRole.KHADEM) return null
+    return AdminKhademProfileRequest(
+        canManageExams = canManageExams,
+        canManageAllExamLevels = canManageAllExamLevels,
+        responsibleDeaconsSchoolLevelIds = if (canManageExams && !canManageAllExamLevels) {
+            responsibleDeaconsSchoolLevels.map { it.id }
+        } else {
+            emptyList()
+        }
+    )
 }
 
 private fun ReviewAndEditRequestUiState.toParentProfileRequest(): ParentProfileRequest? {

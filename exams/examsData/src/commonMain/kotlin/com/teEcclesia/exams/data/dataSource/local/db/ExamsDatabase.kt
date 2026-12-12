@@ -7,7 +7,7 @@ import androidx.room.TypeConverters
 
 @Database(
     entities = [ExamDraftEntity::class],
-    version = 1
+    version = 2
 )
 @TypeConverters(ExamTypeConverters::class)
 @ConstructedBy(ExamsDatabaseConstructor::class)

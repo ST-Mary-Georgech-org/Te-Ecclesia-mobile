@@ -167,7 +167,9 @@ private fun StudentExamResultSummarySectionPreview() {
                 passingScore = 10.0,
                 passed = true,
                 graderNotes = "Well done! Great performance on Coptic responses.",
-                canViewDetailedReview = true
+                canViewDetailedReview = true,
+                durationMinutes = null,
+                attemptEffectiveEndAt = null
             ),
             onClickViewResult = {}
         )

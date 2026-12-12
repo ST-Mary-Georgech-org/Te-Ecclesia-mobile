@@ -2,6 +2,7 @@ package com.teEcclesia.identity.data.repository
 
 import com.teEcclesia.identity.data.model.attendance.AddAttendeeDto
 import com.teEcclesia.identity.data.model.attendance.AttendeeUserPreviewDto
+import com.teEcclesia.identity.data.model.attendance.toDto
 import com.teEcclesia.identity.data.model.attendance.ChurchServiceDto
 import com.teEcclesia.identity.data.model.attendance.CreateEventDto
 import com.teEcclesia.identity.data.model.attendance.CreateRepeatedEventDto
@@ -13,6 +14,7 @@ import com.teEcclesia.identity.data.model.attendance.ServiceRepeatedEventDto
 import com.teEcclesia.identity.data.model.attendance.UserAttendanceHistoryDto
 import com.teEcclesia.identity.data.model.attendance.toCreateRepeatedEventDto
 import com.teEcclesia.identity.data.model.attendance.toDomain
+import com.teEcclesia.identity.domain.model.attendance.AttendanceExportParam
 import com.teEcclesia.identity.domain.model.attendance.AttendeeUserPreview
 import com.teEcclesia.identity.domain.model.attendance.ChurchService
 import com.teEcclesia.identity.domain.model.attendance.EventAttendee
@@ -28,6 +30,7 @@ import com.teEcclesia.shared.data.shared.BaseRepository
 import com.teEcclesia.shared.domain.utils.PageQuery
 import com.teEcclesia.shared.domain.utils.PagedData
 import io.ktor.client.HttpClient
+import io.ktor.client.plugins.timeout
 import io.ktor.client.request.delete
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
@@ -119,12 +122,14 @@ class AttendanceRepositoryImpl(
         serviceId: Long?,
         fromDate: LocalDate?,
         toDate: LocalDate?,
+        managedOnly: Boolean,
         pageQuery: PageQuery
     ): PagedData<ServiceEventSearchItem> {
         val response = tryToExecute<BasePagedData<ServiceEventSearchItemDto>> {
             get("/api/v1/attendance/events/search") {
                 parameter("page", pageQuery.page)
                 parameter("size", pageQuery.size)
+                parameter("managedOnly", managedOnly)
                 query?.trim()?.takeIf { it.isNotEmpty() }?.let { parameter("query", it) }
                 if (serviceId != null) {
                     parameter("serviceId", serviceId)
@@ -138,6 +143,19 @@ class AttendanceRepositoryImpl(
             }
         }
         return response.toPagedData { it.toDomain() }
+    }
+
+    override suspend fun exportAttendanceExcel(param: AttendanceExportParam): ByteArray {
+        return tryToExecute {
+            post("/api/v1/attendance/export-excel") {
+                timeout {
+                    requestTimeoutMillis = EXPORT_TIMEOUT_MS
+                    socketTimeoutMillis = EXPORT_TIMEOUT_MS
+                }
+                contentType(ContentType.Application.Json)
+                setBody(param.toDto())
+            }
+        }
     }
 
     override suspend fun createEvent(
@@ -301,6 +319,10 @@ class AttendanceRepositoryImpl(
             }
         }
         return response.toPagedData { it.toDomain() }
+    }
+
+    private companion object {
+        const val EXPORT_TIMEOUT_MS = 120_000L
     }
 }
 

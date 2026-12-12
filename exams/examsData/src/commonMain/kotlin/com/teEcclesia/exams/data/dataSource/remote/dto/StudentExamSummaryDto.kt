@@ -45,7 +45,11 @@ data class StudentExamSummaryDto(
     @SerialName("graderNotes")
     val graderNotes: String?,
     @SerialName("canViewDetailedReview")
-    val canViewDetailedReview: Boolean
+    val canViewDetailedReview: Boolean,
+    @SerialName("durationMinutes")
+    val durationMinutes: Int? = null,
+    @SerialName("attemptEffectiveEndAt")
+    val attemptEffectiveEndAt: String? = null
 )
 
 fun StudentExamSummaryDto.toDomain() = StudentExamSummary(
@@ -66,5 +70,7 @@ fun StudentExamSummaryDto.toDomain() = StudentExamSummary(
     passingScore = passingScore,
     passed = passed,
     graderNotes = graderNotes?.ifEmpty { null },
-    canViewDetailedReview = canViewDetailedReview
+    canViewDetailedReview = canViewDetailedReview,
+    durationMinutes = durationMinutes,
+    attemptEffectiveEndAt = attemptEffectiveEndAt?.ifEmpty { null }?.toLocalDateTimeOrDefault()
 )

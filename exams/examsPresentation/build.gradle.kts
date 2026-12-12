@@ -5,6 +5,7 @@ plugins {
 kotlin {
     android {
         namespace = "com.teEcclesia.exams.presentation"
+        withHostTest {}
     }
 
     sourceSets {
@@ -25,6 +26,12 @@ kotlin {
         androidMain {
             dependencies {
                 implementation(libs.androidx.activity.compose)
+            }
+        }
+        commonTest {
+            dependencies {
+                implementation(libs.kotlin.test)
+                implementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:${libs.versions.kotlinx.coroutines.test.get()}")
             }
         }
     }

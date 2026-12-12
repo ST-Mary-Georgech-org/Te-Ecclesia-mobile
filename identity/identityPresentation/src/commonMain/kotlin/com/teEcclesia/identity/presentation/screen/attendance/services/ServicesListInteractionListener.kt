@@ -39,4 +39,5 @@ interface ServicesListInteractionListener {
     fun onRefresh()
     fun onLoadMore()
     fun onClickServant(servant: ResponsibleServant)
+    fun onClickExportAttendance()
 }

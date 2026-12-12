@@ -20,5 +20,7 @@ data class StudentExamSummary(
     val passingScore: Double?,
     val passed: Boolean?,
     val graderNotes: String?,
-    val canViewDetailedReview: Boolean
+    val canViewDetailedReview: Boolean,
+    val durationMinutes: Int?,
+    val attemptEffectiveEndAt: LocalDateTime?
 )

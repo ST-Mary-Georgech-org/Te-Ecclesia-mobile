@@ -17,5 +17,8 @@ data class GradebookStudent(
     val graderNotes: String?,
     val submittedAt: LocalDateTime?,
     val gradedAt: LocalDateTime?,
-    val gradedByName: String?
+    val gradedByName: String?,
+    val examResourceUrl: String?,
+    val resourceLinkOpenedAt: LocalDateTime?,
+    val resourceLinkCopiedAt: LocalDateTime?
 )

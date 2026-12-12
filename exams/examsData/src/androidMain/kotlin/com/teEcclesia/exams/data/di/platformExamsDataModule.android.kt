@@ -5,6 +5,7 @@ import androidx.room.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.teEcclesia.exams.data.dataSource.local.AndroidExamLocalFileStorage
 import com.teEcclesia.exams.data.dataSource.local.ExamLocalFileStorage
+import com.teEcclesia.exams.data.dataSource.local.db.EXAMS_MIGRATION_1_2
 import com.teEcclesia.exams.data.dataSource.local.db.ExamsDatabase
 import kotlinx.coroutines.Dispatchers
 import org.koin.core.module.Module
@@ -21,6 +22,7 @@ actual val platformExamsDataModule: Module = module {
         )
             .setDriver(BundledSQLiteDriver())
             .setQueryCoroutineContext(Dispatchers.IO)
+            .addMigrations(EXAMS_MIGRATION_1_2)
             .fallbackToDestructiveMigration(dropAllTables = true)
             .build()
     }

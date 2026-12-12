@@ -13,6 +13,7 @@ import com.teEcclesia.identity.domain.repository.RegisterRepository
 import com.teEcclesia.identity.domain.repository.ResetPasswordRepository
 import com.teEcclesia.identity.domain.repository.SettingsRepository
 import com.teEcclesia.identity.domain.service.AuthorizationService
+import com.teEcclesia.shared.domain.config.AppFlavorConfig
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import org.koin.core.module.dsl.singleOf
@@ -22,6 +23,7 @@ import org.koin.dsl.module
 
 private const val COIL_CLIENT = "CoilClient"
 private const val BASE_URL = "baseUrl"
+private const val APP_VERSION = "appVersion"
 private const val IDENTITY_SCOPE = "IdentityScope"
 
 val identityDataModule = module {
@@ -39,6 +41,8 @@ val identityDataModule = module {
             baseUrl = get<String>(named(BASE_URL)),
             authorizationService = { get<AuthorizationService>() },
             settingsRepository = { get<SettingsRepository>() },
+            appVersion = get<String>(named(APP_VERSION)),
+            isKidsVersion = get<AppFlavorConfig>().isKidsVersion,
             isDebug = getOrNull(named("isDebug")) ?: false
         )
     }

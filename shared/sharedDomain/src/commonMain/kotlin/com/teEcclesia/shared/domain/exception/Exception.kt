@@ -37,3 +37,5 @@ class AccountPendingApprovalException(val token: String? = null, val refreshToke
 class AccountDeletedException(message: String?) : BaseException(message ?: "تم حذف الحساب ويمكن إعادة تفعيله")
 
 class PermissionDeniedException(message: String?) : BaseException(message ?: "ليس لديك صلاحية تنفيذ هذا الإجراء")
+
+class ForceUpdateException(val minVersion: String?, message: String?) : BaseException(message ?: "يرجى تحديث التطبيق للمتابعة")

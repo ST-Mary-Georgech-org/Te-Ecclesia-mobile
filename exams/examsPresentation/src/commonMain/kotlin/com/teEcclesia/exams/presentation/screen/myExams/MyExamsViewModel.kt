@@ -8,7 +8,6 @@ import com.teEcclesia.exams.api.AdminExamLevelsRoute
 import com.teEcclesia.exams.api.StudentExamResultRoute
 import com.teEcclesia.exams.api.TakeExamRoute
 import com.teEcclesia.exams.domain.model.LocalExamDraft
-import com.teEcclesia.exams.domain.model.StudentExamStatus
 import com.teEcclesia.exams.domain.model.StudentExamSummary
 import com.teEcclesia.exams.domain.repository.ExamRepository
 import com.teEcclesia.exams.presentation.screen.adminExamLevels.ExamsRoleTab
@@ -152,7 +151,7 @@ class MyExamsViewModel(
     }
 
     override fun onClickTakeExam(exam: StudentExamSummary) {
-        if (exam.status == StudentExamStatus.ACTIVE) {
+        if (exam.isResumableOrActive()) {
             navigate(TakeExamRoute(examId = exam.id, examTitle = exam.title))
         }
     }

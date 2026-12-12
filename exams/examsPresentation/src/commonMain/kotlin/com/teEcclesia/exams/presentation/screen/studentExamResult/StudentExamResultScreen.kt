@@ -117,7 +117,8 @@ private fun StudentExamResultContent(
                     if (detail.questions.isEmpty()) {
                         item(key = "empty_questions") {
                             ExamsEmptyState(
-                                message = stringResource(Res.string.no_result_questions_available)
+                                message = stringResource(Res.string.no_result_questions_available),
+                                scrollable = false
                             )
                         }
                     } else {

@@ -32,6 +32,7 @@ data class RegisterRequest(
     val makhdoomProfile: MakhdoomProfileRequest? = null,
     val parentProfile: ParentProfileRequest? = null,
     val khademProfile: KhademProfileRequest? = null,
+    val adminKhademProfile: AdminKhademProfileRequest? = null,
     val kahenProfile: KahenProfileRequest? = null,
     val deaconsSchoolRecord: DeaconsSchoolRecordRequest? = null
 )

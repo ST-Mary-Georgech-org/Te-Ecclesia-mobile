@@ -36,6 +36,9 @@ import org.jetbrains.compose.resources.stringResource
 import teecclesia.designsystem.generated.resources.Res
 import teecclesia.designsystem.generated.resources.auto_score_prefix
 import teecclesia.designsystem.generated.resources.badge_kids_version
+import teecclesia.designsystem.generated.resources.exam_resource_copied_badge
+import teecclesia.designsystem.generated.resources.exam_resource_not_opened_badge
+import teecclesia.designsystem.generated.resources.exam_resource_opened_badge
 import teecclesia.designsystem.generated.resources.pending_questions_count
 import teecclesia.designsystem.generated.resources.score_out_of
 
@@ -126,6 +129,30 @@ fun SubmissionSummaryCard(
                     color = submission.submissionReason.toBadgeColor(Theme.colorScheme)
                 )
             }
+
+            if (submission.examResourceUrl != null &&
+                submission.resourceLinkOpenedAt == null &&
+                submission.resourceLinkCopiedAt == null
+            ) {
+                ExamTagBadge(
+                    text = stringResource(Res.string.exam_resource_not_opened_badge),
+                    color = Theme.colorScheme.error
+                )
+            }
+
+            if (submission.resourceLinkOpenedAt != null) {
+                ExamTagBadge(
+                    text = stringResource(Res.string.exam_resource_opened_badge),
+                    color = Theme.colorScheme.secondary
+                )
+            }
+
+            if (submission.resourceLinkCopiedAt != null) {
+                ExamTagBadge(
+                    text = stringResource(Res.string.exam_resource_copied_badge),
+                    color = Theme.colorScheme.tertiary
+                )
+            }
         }
     }
 }
@@ -148,7 +175,10 @@ private fun SubmissionSummaryCardPreview() {
                 maxPossibleScore = 20.0,
                 pendingManualQuestionsCount = 2,
                 appFlavor = AppFlavor.ADULTS,
-                submissionReason = ExamSubmissionReason.NORMAL
+                submissionReason = ExamSubmissionReason.NORMAL,
+                examResourceUrl = null,
+                resourceLinkOpenedAt = null,
+                resourceLinkCopiedAt = null
             ),
             onClick = {}
         )

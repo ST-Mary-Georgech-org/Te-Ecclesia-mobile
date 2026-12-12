@@ -19,5 +19,8 @@ data class CreateExamParam(
     val minAttendancePercentage: Int?,
     val attendanceEventIds: List<Long>,
     val examType: ExamType,
-    val passingScore: Double?
+    val passingScore: Double?,
+    val durationMinutes: Int?,
+    val resourceUrl: String?,
+    val resourceLabel: String?
 )

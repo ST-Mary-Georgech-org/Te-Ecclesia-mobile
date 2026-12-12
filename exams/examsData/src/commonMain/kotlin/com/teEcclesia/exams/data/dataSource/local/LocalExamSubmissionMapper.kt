@@ -20,7 +20,9 @@ fun LocalExamDraft.toSubmitExamParam(
     return SubmitExamParam(
         answers = answerParams,
         submissionReason = pendingSubmissionReason ?: ExamSubmissionReason.NORMAL,
-        submittedAt = pendingSubmittedAt
+        submittedAt = pendingSubmittedAt,
+        resourceLinkOpenedAt = resourceLinkOpenedAt,
+        resourceLinkCopiedAt = resourceLinkCopiedAt
     )
 }
 

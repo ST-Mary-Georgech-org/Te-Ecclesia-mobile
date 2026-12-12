@@ -31,6 +31,7 @@ import com.teEcclesia.exams.domain.model.QuestionImportPreview
 import com.teEcclesia.exams.domain.model.QuestionTopic
 import com.teEcclesia.exams.domain.model.QuestionTopicLesson
 import com.teEcclesia.exams.domain.model.QuestionType
+import com.teEcclesia.exams.domain.model.ResourceLinkInteractionType
 import com.teEcclesia.exams.domain.model.SaveBankQuestionParam
 import com.teEcclesia.exams.domain.model.SaveDirectGradesResult
 import com.teEcclesia.exams.domain.model.StudentExamResultDetail
@@ -40,6 +41,7 @@ import com.teEcclesia.exams.domain.model.TakeExam
 import com.teEcclesia.exams.domain.model.UpdateExamManagerPermissionsParam
 import com.teEcclesia.shared.domain.utils.PageQuery
 import com.teEcclesia.shared.domain.utils.PagedData
+import kotlinx.datetime.LocalDateTime
 
 interface ExamRepository {
     suspend fun getTopics(levelId: Long): List<QuestionTopic>
@@ -120,6 +122,11 @@ interface ExamRepository {
     ): ExamMediaUpload
 
     suspend fun submitExam(examId: Long, param: SubmitExamParam): ExamSubmissionResult
+    suspend fun recordResourceLinkInteraction(
+        examId: Long,
+        interactionType: ResourceLinkInteractionType,
+        occurredAt: LocalDateTime?
+    )
     suspend fun downloadFileBytes(url: String): ByteArray
     suspend fun getLocalExamDraft(examId: Long): LocalExamDraft?
     suspend fun getPendingSubmissionDrafts(): List<LocalExamDraft>

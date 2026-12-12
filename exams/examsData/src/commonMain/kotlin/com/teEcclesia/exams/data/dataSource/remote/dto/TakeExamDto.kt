@@ -24,6 +24,16 @@ data class TakeExamDto(
     val startAt: String,
     @SerialName("endAt")
     val endAt: String,
+    @SerialName("durationMinutes")
+    val durationMinutes: Int? = null,
+    @SerialName("startedAt")
+    val startedAt: String? = null,
+    @SerialName("effectiveEndAt")
+    val effectiveEndAt: String? = null,
+    @SerialName("resourceUrl")
+    val resourceUrl: String? = null,
+    @SerialName("resourceLabel")
+    val resourceLabel: String? = null,
     @SerialName("questions")
     val questions: List<TakeExamQuestionDto>
 )
@@ -37,6 +47,11 @@ fun TakeExamDto.toDomain() = TakeExam(
     showQuestionPoints = showQuestionPoints,
     startAt = startAt.toLocalDateTimeOrDefault(),
     endAt = endAt.toLocalDateTimeOrDefault(),
+    durationMinutes = durationMinutes,
+    startedAt = startedAt?.ifEmpty { null }?.toLocalDateTimeOrDefault(),
+    effectiveEndAt = effectiveEndAt?.ifEmpty { null }?.toLocalDateTimeOrDefault() ?: endAt.toLocalDateTimeOrDefault(),
+    resourceUrl = resourceUrl?.ifEmpty { null },
+    resourceLabel = resourceLabel?.ifEmpty { null },
     questions = questions.map { it.toDomain() }
 )
 
@@ -49,5 +64,10 @@ fun TakeExam.toDto() = TakeExamDto(
     showQuestionPoints = showQuestionPoints,
     startAt = startAt.toUtcInstant().toString(),
     endAt = endAt.toUtcInstant().toString(),
+    durationMinutes = durationMinutes,
+    startedAt = startedAt?.toUtcInstant()?.toString(),
+    effectiveEndAt = effectiveEndAt.toUtcInstant().toString(),
+    resourceUrl = resourceUrl,
+    resourceLabel = resourceLabel,
     questions = questions.map { it.toDto() }
 )

@@ -12,5 +12,7 @@ data class LocalExamDraft(
     val status: LocalExamDraftStatus,
     val pendingSubmissionReason: ExamSubmissionReason?,
     val pendingSubmittedAt: LocalDateTime?,
+    val resourceLinkOpenedAt: LocalDateTime?,
+    val resourceLinkCopiedAt: LocalDateTime?,
     val lastUpdatedAt: LocalDateTime
 )

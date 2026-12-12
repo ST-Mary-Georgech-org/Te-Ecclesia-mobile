@@ -22,5 +22,8 @@ data class AdminSubmissionDetail(
     val archivedAt: LocalDateTime?,
     val archivedByName: String?,
     val submissionReason: ExamSubmissionReason,
+    val examResourceUrl: String?,
+    val resourceLinkOpenedAt: LocalDateTime?,
+    val resourceLinkCopiedAt: LocalDateTime?,
     val answers: List<AdminSubmissionAnswerDetail>
 )

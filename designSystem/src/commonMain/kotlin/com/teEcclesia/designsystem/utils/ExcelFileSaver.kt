@@ -1,4 +1,4 @@
-package com.teEcclesia.exams.presentation.shared.util
+package com.teEcclesia.designsystem.utils
 
 import io.github.vinceglb.filekit.FileKit
 import io.github.vinceglb.filekit.dialogs.openFileSaver
