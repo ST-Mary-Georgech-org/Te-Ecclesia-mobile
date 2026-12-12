@@ -6,6 +6,7 @@ data class EventsListUiState(
     val serviceId: Long = 0,
     val serviceName: String = "",
     val isResponsible: Boolean = false,
+    val isAdmin: Boolean = false,
     val isLoading: Boolean = false,
     val isRefreshing: Boolean = false,
     val isPagingLoading: Boolean = false,

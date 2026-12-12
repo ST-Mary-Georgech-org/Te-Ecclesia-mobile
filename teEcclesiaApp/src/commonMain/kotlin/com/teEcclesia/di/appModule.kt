@@ -7,10 +7,12 @@ import com.teEcclesia.designsystem.navigation.SnackBarManager
 import com.teEcclesia.designsystem.navigation.effector.Effector
 import com.teEcclesia.designsystem.navigation.effector.EffectorImpl
 import com.teEcclesia.designsystem.navigation.getDispatcherProvider
+import com.teEcclesia.forceUpdate.ForceUpdateViewModel
 import com.teEcclesia.manager.SessionManagerImpl
 import com.teEcclesia.shared.domain.manager.SessionManager
 import com.teEcclesia.shared.domain.config.AppFlavorConfig
 import org.koin.core.module.dsl.singleOf
+import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.core.qualifier.named
 import org.koin.dsl.bind
@@ -30,6 +32,13 @@ val appModule = module {
     single { SnackBarManager() }
     single { getDispatcherProvider() }
     viewModelOf(::MainEntryViewModel)
+    viewModel { (minVersion: String?) ->
+        ForceUpdateViewModel(
+            minVersion = minVersion,
+            currentVersion = get(named(APP_VERSION)),
+            appFlavorConfig = get()
+        )
+    }
     singleOf(::EffectorImpl) bind Effector::class
     singleOf(::SessionManagerImpl) bind SessionManager::class
     singleOf(::ResultStore)

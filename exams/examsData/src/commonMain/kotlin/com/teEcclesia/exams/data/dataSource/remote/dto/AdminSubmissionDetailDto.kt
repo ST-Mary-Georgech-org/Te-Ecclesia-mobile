@@ -48,6 +48,12 @@ data class AdminSubmissionDetailDto(
     val archivedByName: String?,
     @SerialName("submissionReason")
     val submissionReason: ExamSubmissionReason,
+    @SerialName("examResourceUrl")
+    val examResourceUrl: String? = null,
+    @SerialName("resourceLinkOpenedAt")
+    val resourceLinkOpenedAt: String? = null,
+    @SerialName("resourceLinkCopiedAt")
+    val resourceLinkCopiedAt: String? = null,
     @SerialName("answers")
     val answers: List<AdminSubmissionAnswerDetailDto>
 )
@@ -72,5 +78,8 @@ fun AdminSubmissionDetailDto.toDomain() = AdminSubmissionDetail(
     archivedAt = archivedAt?.ifEmpty { null }?.toLocalDateTimeOrDefault(),
     archivedByName = archivedByName?.ifEmpty { null },
     submissionReason = submissionReason,
+    examResourceUrl = examResourceUrl?.ifEmpty { null },
+    resourceLinkOpenedAt = resourceLinkOpenedAt?.ifEmpty { null }?.toLocalDateTimeOrDefault(),
+    resourceLinkCopiedAt = resourceLinkCopiedAt?.ifEmpty { null }?.toLocalDateTimeOrDefault(),
     answers = answers.map { it.toDomain() }
 )

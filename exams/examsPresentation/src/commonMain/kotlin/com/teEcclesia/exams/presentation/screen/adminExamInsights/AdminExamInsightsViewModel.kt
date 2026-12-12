@@ -21,7 +21,7 @@ import com.teEcclesia.exams.domain.repository.ExamRepository
 import com.teEcclesia.exams.domain.validation.DirectGradeValidator
 import com.teEcclesia.exams.presentation.screen.adminExamSubmissions.AdminExamSubmissionsViewModel.Companion.SUBMISSION_GRADED
 import com.teEcclesia.exams.presentation.shared.mapper.formatScore
-import com.teEcclesia.exams.presentation.shared.util.ExcelFileSaver
+import com.teEcclesia.designsystem.utils.ExcelFileSaver
 import com.teEcclesia.exams.presentation.util.toPagedData
 import com.teEcclesia.lookups.domain.model.LookupResponse
 import com.teEcclesia.lookups.domain.repository.LookupRepository

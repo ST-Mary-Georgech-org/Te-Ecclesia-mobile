@@ -8,6 +8,7 @@ import com.teEcclesia.exams.domain.model.LocalExamDraft
 import com.teEcclesia.exams.domain.model.StudentExamBlockInfo
 import com.teEcclesia.exams.domain.model.StudentExamStatus
 import com.teEcclesia.exams.domain.model.StudentExamSummary
+import com.teEcclesia.shared.domain.utils.getNow
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import teecclesia.designsystem.generated.resources.Res
@@ -62,5 +63,13 @@ fun StudentExamBlockInfo?.toBlockReasonText(): String {
         actualAttendancePercentage ?: 0,
         requiredAttendancePercentage ?: 0
     )
+}
+
+fun StudentExamSummary.isResumableOrActive(): Boolean {
+    if (status == StudentExamStatus.ACTIVE) return true
+    val effectiveEnd = attemptEffectiveEndAt ?: return false
+    return status != StudentExamStatus.SUBMITTED &&
+        status != StudentExamStatus.BLOCKED &&
+        getNow() <= effectiveEnd
 }
 

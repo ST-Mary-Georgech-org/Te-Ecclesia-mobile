@@ -20,5 +20,7 @@ data class ExamDraftEntity(
     val status: LocalExamDraftStatus,
     val pendingSubmissionReason: ExamSubmissionReason?,
     val pendingSubmittedAt: String?,
+    val resourceLinkOpenedAt: String?,
+    val resourceLinkCopiedAt: String?,
     val lastUpdatedAt: String
 )

@@ -5,6 +5,7 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import com.teEcclesia.identity.api.AddUserRoute
 import com.teEcclesia.identity.api.AttendanceEventsRoute
+import com.teEcclesia.identity.api.AttendanceExportRoute
 import com.teEcclesia.identity.api.AttendanceRegisterRoute
 import com.teEcclesia.identity.api.AttendanceServicesRoute
 import com.teEcclesia.identity.api.AttendanceHistoryRoute
@@ -33,6 +34,7 @@ import com.teEcclesia.identity.presentation.screen.areaSuggestion.AreaSuggestion
 import com.teEcclesia.identity.presentation.screen.deaconsLevelsSettings.DeaconsSchoolLevelsSettingsScreen
 import com.teEcclesia.identity.presentation.screen.deaconsYearsSettings.DeaconsSchoolYearsSettingsScreen
 import com.teEcclesia.identity.presentation.screen.attendance.events.EventsListScreen
+import com.teEcclesia.identity.presentation.screen.attendance.export.AttendanceExportScreen
 import com.teEcclesia.identity.presentation.screen.attendance.history.AttendanceHistoryScreen
 import com.teEcclesia.identity.presentation.screen.attendance.myAttendance.MyAttendanceScreen
 import com.teEcclesia.identity.presentation.screen.attendance.register.AttendanceRegisterScreen
@@ -103,6 +105,12 @@ class IdentityFeatureApiImpl : IdentityFeatureApi {
                     serviceId = route.serviceId,
                     serviceName = route.serviceName,
                     isResponsible = route.isResponsible
+                )
+            }
+            entry<AttendanceExportRoute> { route ->
+                AttendanceExportScreen(
+                    preselectedServiceId = route.preselectedServiceId,
+                    preselectedServiceName = route.preselectedServiceName
                 )
             }
             entry<AttendanceRegisterRoute> { route ->

@@ -22,6 +22,8 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 @Composable
 actual fun PlatformExamGuard(
     enabled: Boolean,
+    preserveClipboardOnNextFocus: Boolean,
+    onClipboardPreservedConsumed: () -> Unit,
     onBackPressed: () -> Unit,
     onReturnedFromBackground: () -> Unit,
     onScreenshotDetected: () -> Unit
@@ -29,6 +31,8 @@ actual fun PlatformExamGuard(
     val context = LocalContext.current
     val activity = remember(context) { context.findActivity() }
     val lifecycleOwner = LocalLifecycleOwner.current
+    val currentPreserveClipboard by rememberUpdatedState(preserveClipboardOnNextFocus)
+    val currentOnClipboardPreservedConsumed by rememberUpdatedState(onClipboardPreservedConsumed)
     val currentOnBackPressed by rememberUpdatedState(onBackPressed)
     val currentOnReturnedFromBackground by rememberUpdatedState(onReturnedFromBackground)
 
@@ -47,11 +51,19 @@ actual fun PlatformExamGuard(
         if (!enabled || decorView == null) return@DisposableEffect onDispose {}
 
         val listener = ViewTreeObserver.OnWindowFocusChangeListener { hasFocus ->
-            if (hasFocus) clearSystemClipboard(context)
+            if (hasFocus) {
+                if (currentPreserveClipboard) {
+                    currentOnClipboardPreservedConsumed()
+                } else {
+                    clearSystemClipboard(context)
+                }
+            }
         }
         decorView.viewTreeObserver.addOnWindowFocusChangeListener(listener)
 
-        if (decorView.hasWindowFocus()) clearSystemClipboard(context)
+        if (decorView.hasWindowFocus() && !currentPreserveClipboard) {
+            clearSystemClipboard(context)
+        }
 
         onDispose {
             decorView.viewTreeObserver.removeOnWindowFocusChangeListener(listener)

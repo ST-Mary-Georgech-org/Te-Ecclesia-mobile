@@ -11,6 +11,7 @@ import com.teEcclesia.exams.domain.model.LocalPendingMedia
 import com.teEcclesia.designsystem.components.copticKeyboard.appendCopticText
 import com.teEcclesia.designsystem.components.copticKeyboard.backspaceCopticText
 import com.teEcclesia.exams.domain.model.QuestionType
+import com.teEcclesia.exams.domain.model.ResourceLinkInteractionType
 import com.teEcclesia.exams.domain.model.TakeExam
 import com.teEcclesia.exams.domain.model.TakeExamQuestion
 import com.teEcclesia.exams.domain.repository.ExamRepository
@@ -46,6 +47,7 @@ import teecclesia.designsystem.generated.resources.exam_leave_warning_message
 import teecclesia.designsystem.generated.resources.exam_leave_warning_title
 import teecclesia.designsystem.generated.resources.exam_media_staged_offline_message
 import teecclesia.designsystem.generated.resources.exam_media_staged_offline_title
+import teecclesia.designsystem.generated.resources.exam_resource_link_copied
 import teecclesia.designsystem.generated.resources.exam_saved_locally_pending_sync
 import teecclesia.designsystem.generated.resources.exam_screenshot_warning_message
 import teecclesia.designsystem.generated.resources.exam_screenshot_warning_title
@@ -101,7 +103,7 @@ class TakeExamViewModel(
                             isError = false
                         )
                     }
-                    startCountdown(exam.endAt)
+                    startCountdown(exam.effectiveEndAt)
                     return@launch
                 }
 
@@ -122,7 +124,7 @@ class TakeExamViewModel(
                         )
                     }
                     persistCurrentDraft(isSessionActive = true)
-                    startCountdown(exam.endAt)
+                    startCountdown(exam.effectiveEndAt)
                 }
             },
             onException = { throwable ->
@@ -154,6 +156,8 @@ class TakeExamViewModel(
                 answers = restoredAnswers,
                 leaveCount = draft.backgroundLeaveCount,
                 killCount = draft.killCount,
+                resourceLinkOpenedAt = draft.resourceLinkOpenedAt,
+                resourceLinkCopiedAt = draft.resourceLinkCopiedAt,
                 isLoading = false,
                 isError = false
             )
@@ -164,20 +168,20 @@ class TakeExamViewModel(
             return
         }
 
-        if (getNow() > exam.endAt) {
+        if (getNow() > exam.effectiveEndAt) {
             showSnackBar(
                 title = UiText.StringRes(Res.string.exam_auto_submitted_due_to_time_expired),
                 isSuccess = false,
                 duration = WARNING_SNACKBAR_DURATION_MS
             )
-            submitExam(reason = ExamSubmissionReason.TIME_EXPIRED, recordedAt = exam.endAt)
+            submitExam(reason = ExamSubmissionReason.TIME_EXPIRED, recordedAt = exam.effectiveEndAt)
             return
         }
 
         if (draft.isSessionActive) {
             val nextKillCount = draft.killCount + 1
-            updateState { it.copy(killCount = nextKillCount) }
             if (nextKillCount >= MAX_KILL_COUNT) {
+                updateState { it.copy(killCount = nextKillCount) }
                 showSnackBar(
                     title = UiText.StringRes(Res.string.exam_auto_submitted_due_to_kill),
                     isSuccess = false,
@@ -186,6 +190,8 @@ class TakeExamViewModel(
                 submitExam(reason = ExamSubmissionReason.REPEATED_APP_KILL, recordedAt = getNow())
                 return
             } else {
+                val reshuffledExam = reshuffleExamQuestions(exam)
+                updateState { it.copy(killCount = nextKillCount, exam = reshuffledExam) }
                 showSnackBar(
                     title = UiText.StringRes(Res.string.exam_leave_warning_title),
                     message = UiText.StringRes(Res.string.exam_kill_warning_message),
@@ -196,7 +202,7 @@ class TakeExamViewModel(
         }
 
         persistCurrentDraft(isSessionActive = true)
-        startCountdown(exam.endAt)
+        startCountdown(exam.effectiveEndAt)
     }
 
     @OptIn(ExperimentalTime::class)
@@ -244,12 +250,21 @@ class TakeExamViewModel(
 
     override fun onReturnedFromBackground() {
         val current = state.value
+        if (current.isOpeningResourceUrl) {
+            updateState { it.copy(isOpeningResourceUrl = false) }
+            return
+        }
         if (current.isPickingMedia || !current.isGuardActive()) return
 
         val nextLeaveCount = current.leaveCount + 1
-        updateState { it.copy(leaveCount = nextLeaveCount) }
 
         if (nextLeaveCount < MAX_LEAVE_COUNT) {
+            updateState {
+                it.copy(
+                    leaveCount = nextLeaveCount,
+                    exam = it.exam?.let(::reshuffleExamQuestions)
+                )
+            }
             launch {
                 persistCurrentDraft(isSessionActive = true)
                 val warningMessage = getString(
@@ -265,6 +280,7 @@ class TakeExamViewModel(
                 )
             }
         } else {
+            updateState { it.copy(leaveCount = nextLeaveCount) }
             showSnackBar(
                 title = UiText.StringRes(Res.string.exam_auto_submitted_due_to_leaving),
                 isSuccess = false,
@@ -272,6 +288,70 @@ class TakeExamViewModel(
             )
             submitExam(reason = ExamSubmissionReason.REPEATED_BACKGROUNDING)
         }
+    }
+
+    override fun onOpenResourceUrl() {
+        val current = state.value
+        val currentExam = current.exam ?: return
+        if (currentExam.resourceUrl.isNullOrBlank() || current.isPreview) return
+        updateState { it.copy(isOpeningResourceUrl = true) }
+        if (current.resourceLinkOpenedAt == null) {
+            val now = getNow()
+            updateState { it.copy(resourceLinkOpenedAt = now) }
+            recordSilentResourceInteraction(ResourceLinkInteractionType.OPENED, now)
+        }
+    }
+
+    override fun onCopyResourceUrlSuccess() {
+        val current = state.value
+        val currentExam = current.exam ?: return
+        if (currentExam.resourceUrl.isNullOrBlank()) return
+        updateState { it.copy(preserveClipboardOnNextFocus = true) }
+        showSnackBar(
+            title = UiText.StringRes(Res.string.exam_resource_link_copied),
+            isSuccess = true
+        )
+        if (!current.isPreview && current.resourceLinkCopiedAt == null) {
+            val now = getNow()
+            updateState { it.copy(resourceLinkCopiedAt = now) }
+            recordSilentResourceInteraction(ResourceLinkInteractionType.COPIED, now)
+        }
+    }
+
+    override fun onClipboardPreservedConsumed() {
+        updateState { it.copy(preserveClipboardOnNextFocus = false) }
+    }
+
+    private fun recordSilentResourceInteraction(
+        interactionType: ResourceLinkInteractionType,
+        occurredAt: LocalDateTime
+    ) {
+        launch(
+            block = {
+                persistCurrentDraft(isSessionActive = true)
+                examRepository.recordResourceLinkInteraction(
+                    examId = examId,
+                    interactionType = interactionType,
+                    occurredAt = occurredAt
+                )
+            },
+            onException = {}
+        )
+    }
+
+    private fun reshuffleExamQuestions(exam: TakeExam): TakeExam {
+        if (exam.questions.size <= 1) return exam
+        val originalIds = exam.questions.map { it.id }
+        var shuffled = exam.questions.shuffled()
+        var attempts = 0
+        while (shuffled.map { it.id } == originalIds && attempts < MAX_SHUFFLE_RETRIES) {
+            shuffled = exam.questions.shuffled()
+            attempts++
+        }
+        if (shuffled.map { it.id } == originalIds) {
+            shuffled = exam.questions.reversed()
+        }
+        return exam.copy(questions = shuffled)
     }
 
     override fun onScreenshotDetected() {
@@ -972,6 +1052,7 @@ class TakeExamViewModel(
         const val TICKER_INTERVAL_MS = 1000L
         const val MAX_LEAVE_COUNT = 3
         const val MAX_KILL_COUNT = 2
+        const val MAX_SHUFFLE_RETRIES = 5
         const val WARNING_SNACKBAR_DURATION_MS = 3000L
         const val MAX_SINGLE_INPUT_CHARS = 20
         const val MAX_SINGLE_LINE_CHARS = 150

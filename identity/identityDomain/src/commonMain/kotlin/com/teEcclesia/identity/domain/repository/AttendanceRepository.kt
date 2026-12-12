@@ -1,5 +1,6 @@
 package com.teEcclesia.identity.domain.repository
 
+import com.teEcclesia.identity.domain.model.attendance.AttendanceExportParam
 import com.teEcclesia.identity.domain.model.attendance.AttendeeUserPreview
 import com.teEcclesia.identity.domain.model.attendance.ChurchService
 import com.teEcclesia.identity.domain.model.attendance.EventAttendee
@@ -36,8 +37,11 @@ interface AttendanceRepository {
         serviceId: Long?,
         fromDate: LocalDate?,
         toDate: LocalDate?,
+        managedOnly: Boolean,
         pageQuery: PageQuery
     ): PagedData<ServiceEventSearchItem>
+
+    suspend fun exportAttendanceExcel(param: AttendanceExportParam): ByteArray
     suspend fun createEvent(
         serviceId: Long,
         name: String?,

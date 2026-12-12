@@ -15,13 +15,7 @@ data class KhademProfileRequestDto(
     @SerialName("responsibleStageIds")
     val responsibleStageIds: List<Long> = emptyList(),
     @SerialName("responsibleYearIds")
-    val responsibleYearIds: List<Long> = emptyList(),
-    @SerialName("canManageExams")
-    val canManageExams: Boolean? = null,
-    @SerialName("canManageAllExamLevels")
-    val canManageAllExamLevels: Boolean? = null,
-    @SerialName("responsibleDeaconsSchoolLevelIds")
-    val responsibleDeaconsSchoolLevelIds: List<Long>? = null
+    val responsibleYearIds: List<Long> = emptyList()
 )
 
 fun KhademProfileRequest.toDto() = KhademProfileRequestDto(
@@ -29,8 +23,5 @@ fun KhademProfileRequest.toDto() = KhademProfileRequestDto(
     educationalYearId = educationalYearId,
     canApproveRequests = canApproveRequests,
     responsibleStageIds = responsibleStageIds,
-    responsibleYearIds = responsibleYearIds,
-    canManageExams = canManageExams,
-    canManageAllExamLevels = canManageAllExamLevels,
-    responsibleDeaconsSchoolLevelIds = responsibleDeaconsSchoolLevelIds
+    responsibleYearIds = responsibleYearIds
 )

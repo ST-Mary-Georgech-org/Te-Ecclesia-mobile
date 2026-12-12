@@ -5,6 +5,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -28,10 +30,14 @@ import com.teEcclesia.exams.presentation.shared.mapper.formatScore
 import org.jetbrains.compose.resources.stringResource
 import teecclesia.designsystem.generated.resources.Res
 import teecclesia.designsystem.generated.resources.absent_badge
+import teecclesia.designsystem.generated.resources.exam_resource_copied_badge
+import teecclesia.designsystem.generated.resources.exam_resource_not_opened_badge
+import teecclesia.designsystem.generated.resources.exam_resource_opened_badge
 import teecclesia.designsystem.generated.resources.pending_batch_save_badge
 import teecclesia.designsystem.generated.resources.result_status_failed
 import teecclesia.designsystem.generated.resources.result_status_passed
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun GradebookStudentCard(
     student: GradebookStudent,
@@ -114,9 +120,9 @@ fun GradebookStudentCard(
             }
         }
 
-        Row(
+        FlowRow(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             ExamTagBadge(
                 text = stringResource(student.status.toLabelResource()),
@@ -135,6 +141,30 @@ fun GradebookStudentCard(
                         if (passed) Res.string.result_status_passed else Res.string.result_status_failed
                     ),
                     color = if (passed) Theme.colorScheme.secondary else Theme.colorScheme.error
+                )
+            }
+
+            if (student.examResourceUrl != null &&
+                student.resourceLinkOpenedAt == null &&
+                student.resourceLinkCopiedAt == null
+            ) {
+                ExamTagBadge(
+                    text = stringResource(Res.string.exam_resource_not_opened_badge),
+                    color = Theme.colorScheme.error
+                )
+            }
+
+            if (student.resourceLinkOpenedAt != null) {
+                ExamTagBadge(
+                    text = stringResource(Res.string.exam_resource_opened_badge),
+                    color = Theme.colorScheme.secondary
+                )
+            }
+
+            if (student.resourceLinkCopiedAt != null) {
+                ExamTagBadge(
+                    text = stringResource(Res.string.exam_resource_copied_badge),
+                    color = Theme.colorScheme.tertiary
                 )
             }
         }
@@ -172,7 +202,10 @@ private fun GradebookStudentCardPreview() {
                 graderNotes = "أداء ممتاز",
                 submittedAt = null,
                 gradedAt = null,
-                gradedByName = "أ. مينا"
+                gradedByName = "أ. مينا",
+                examResourceUrl = null,
+                resourceLinkOpenedAt = null,
+                resourceLinkCopiedAt = null
             ),
             pendingEdit = null,
             onClick = {}

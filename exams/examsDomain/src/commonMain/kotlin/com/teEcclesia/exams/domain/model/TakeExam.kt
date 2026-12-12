@@ -11,5 +11,10 @@ data class TakeExam(
     val showQuestionPoints: Boolean,
     val startAt: LocalDateTime,
     val endAt: LocalDateTime,
+    val durationMinutes: Int?,
+    val startedAt: LocalDateTime?,
+    val effectiveEndAt: LocalDateTime,
+    val resourceUrl: String?,
+    val resourceLabel: String?,
     val questions: List<TakeExamQuestion>
 )

@@ -38,7 +38,13 @@ data class GradebookStudentDto(
     @SerialName("gradedAt")
     val gradedAt: String?,
     @SerialName("gradedByName")
-    val gradedByName: String?
+    val gradedByName: String?,
+    @SerialName("examResourceUrl")
+    val examResourceUrl: String? = null,
+    @SerialName("resourceLinkOpenedAt")
+    val resourceLinkOpenedAt: String? = null,
+    @SerialName("resourceLinkCopiedAt")
+    val resourceLinkCopiedAt: String? = null
 )
 
 fun GradebookStudentDto.toDomain() = GradebookStudent(
@@ -56,5 +62,8 @@ fun GradebookStudentDto.toDomain() = GradebookStudent(
     graderNotes = graderNotes?.ifEmpty { null },
     submittedAt = submittedAt?.ifEmpty { null }?.toLocalDateTimeOrDefault(),
     gradedAt = gradedAt?.ifEmpty { null }?.toLocalDateTimeOrDefault(),
-    gradedByName = gradedByName?.ifEmpty { null }
+    gradedByName = gradedByName?.ifEmpty { null },
+    examResourceUrl = examResourceUrl?.ifEmpty { null },
+    resourceLinkOpenedAt = resourceLinkOpenedAt?.ifEmpty { null }?.toLocalDateTimeOrDefault(),
+    resourceLinkCopiedAt = resourceLinkCopiedAt?.ifEmpty { null }?.toLocalDateTimeOrDefault()
 )

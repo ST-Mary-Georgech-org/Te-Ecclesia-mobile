@@ -35,7 +35,13 @@ data class AdminSubmissionSummaryDto(
     @SerialName("appFlavor")
     val appFlavor: AppFlavor,
     @SerialName("submissionReason")
-    val submissionReason: ExamSubmissionReason
+    val submissionReason: ExamSubmissionReason,
+    @SerialName("examResourceUrl")
+    val examResourceUrl: String? = null,
+    @SerialName("resourceLinkOpenedAt")
+    val resourceLinkOpenedAt: String? = null,
+    @SerialName("resourceLinkCopiedAt")
+    val resourceLinkCopiedAt: String? = null
 )
 
 fun AdminSubmissionSummaryDto.toDomain() = AdminSubmissionSummary(
@@ -51,5 +57,8 @@ fun AdminSubmissionSummaryDto.toDomain() = AdminSubmissionSummary(
     maxPossibleScore = maxPossibleScore,
     pendingManualQuestionsCount = pendingManualQuestionsCount,
     appFlavor = appFlavor,
-    submissionReason = submissionReason
+    submissionReason = submissionReason,
+    examResourceUrl = examResourceUrl?.ifEmpty { null },
+    resourceLinkOpenedAt = resourceLinkOpenedAt?.ifEmpty { null }?.toLocalDateTimeOrDefault(),
+    resourceLinkCopiedAt = resourceLinkCopiedAt?.ifEmpty { null }?.toLocalDateTimeOrDefault()
 )

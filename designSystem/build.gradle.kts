@@ -32,6 +32,8 @@ kotlin {
 
                 implementation(libs.koin.core)
                 implementation(projects.logging)
+                implementation(libs.filekit.core)
+                implementation(libs.filekit.dialogs)
 
                 implementation(libs.qr.kit)
                 implementation(libs.easydocumentscanner.compose)

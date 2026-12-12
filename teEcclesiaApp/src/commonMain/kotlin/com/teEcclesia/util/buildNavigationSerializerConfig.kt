@@ -17,6 +17,7 @@ import com.teEcclesia.exams.api.MyExamsRoute
 import com.teEcclesia.exams.api.StudentExamResultRoute
 import com.teEcclesia.exams.api.TakeExamRoute
 import com.teEcclesia.home.api.HomeRoute
+import com.teEcclesia.identity.api.ForceUpdateRoute
 import com.teEcclesia.identity.api.LoginRoute
 import com.teEcclesia.identity.api.AdminControlRoute
 import com.teEcclesia.identity.api.ProfileRoute
@@ -25,6 +26,7 @@ import com.teEcclesia.identity.api.SignUpRoute
 import com.teEcclesia.identity.api.VerifyPhoneRoute
 import com.teEcclesia.identity.api.AddUserRoute
 import com.teEcclesia.identity.api.AttendanceEventsRoute
+import com.teEcclesia.identity.api.AttendanceExportRoute
 import com.teEcclesia.identity.api.AttendanceRegisterRoute
 import com.teEcclesia.identity.api.AttendanceServicesRoute
 import com.teEcclesia.identity.api.AttendanceHistoryRoute
@@ -72,6 +74,7 @@ fun buildNavigationSerializerConfig(): SavedStateConfiguration = SavedStateConfi
             subclass(VerifyEmailResetPasswordRoute::class, VerifyEmailResetPasswordRoute.serializer())
             subclass(CreateNewPasswordRoute::class, CreateNewPasswordRoute.serializer())
             subclass(AttendanceEventsRoute::class, AttendanceEventsRoute.serializer())
+            subclass(AttendanceExportRoute::class, AttendanceExportRoute.serializer())
             subclass(AttendanceServicesRoute::class, AttendanceServicesRoute.serializer())
             subclass(AttendanceRegisterRoute::class, AttendanceRegisterRoute.serializer())
             subclass(EditUserRoute::class, EditUserRoute.serializer())
@@ -96,6 +99,7 @@ fun buildNavigationSerializerConfig(): SavedStateConfiguration = SavedStateConfi
             subclass(AdminImportDirectGradesRoute::class, AdminImportDirectGradesRoute.serializer())
             subclass(AdminImportQuestionsRoute::class, AdminImportQuestionsRoute.serializer())
             subclass(StudentExamResultRoute::class, StudentExamResultRoute.serializer())
+            subclass(ForceUpdateRoute::class, ForceUpdateRoute.serializer())
         }
     }
 }

@@ -24,10 +24,14 @@ import platform.UIKit.UIWindowScene
 @Composable
 actual fun PlatformExamGuard(
     enabled: Boolean,
+    preserveClipboardOnNextFocus: Boolean,
+    onClipboardPreservedConsumed: () -> Unit,
     onBackPressed: () -> Unit,
     onReturnedFromBackground: () -> Unit,
     onScreenshotDetected: () -> Unit
 ) {
+    val currentPreserveClipboard by rememberUpdatedState(preserveClipboardOnNextFocus)
+    val currentOnClipboardPreservedConsumed by rememberUpdatedState(onClipboardPreservedConsumed)
     val currentOnReturnedFromBackground by rememberUpdatedState(onReturnedFromBackground)
     val currentOnScreenshotDetected by rememberUpdatedState(onScreenshotDetected)
 
@@ -73,7 +77,11 @@ actual fun PlatformExamGuard(
             privacyOverlay = null
             if (wasBackgrounded) {
                 wasBackgrounded = false
-                clearSystemClipboard()
+                if (currentPreserveClipboard) {
+                    currentOnClipboardPreservedConsumed()
+                } else {
+                    clearSystemClipboard()
+                }
                 currentOnReturnedFromBackground()
             }
         }

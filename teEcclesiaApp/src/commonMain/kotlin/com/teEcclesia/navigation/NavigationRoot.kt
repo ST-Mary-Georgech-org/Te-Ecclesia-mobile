@@ -12,12 +12,15 @@ import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDe
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.scene.DialogSceneStrategy
 import androidx.navigation3.ui.NavDisplay
 import com.teEcclesia.designsystem.theme.theme.Theme
 import com.teEcclesia.exams.api.ExamsFeatureApi
+import com.teEcclesia.forceUpdate.ForceUpdateScreen
 import com.teEcclesia.home.api.HomeFeatureApi
+import com.teEcclesia.identity.api.ForceUpdateRoute
 import com.teEcclesia.identity.api.IdentityFeatureApi
 import com.teEcclesia.notifications.api.NotificationsFeatureApi
 import org.koin.compose.koinInject
@@ -55,7 +58,12 @@ fun NavigationRoot(
             fadeIn() togetherWith fadeOut()
         },
         entryProvider = remember {
-            identityFeatureApi() + homeFeatureApi() + notificationsFeatureApi() + examsFeatureApi()
+            val appEntryProvider = entryProvider<NavKey> {
+                entry<ForceUpdateRoute> { key ->
+                    ForceUpdateScreen(minVersion = key.minVersion)
+                }
+            }
+            appEntryProvider + identityFeatureApi() + homeFeatureApi() + notificationsFeatureApi() + examsFeatureApi()
         },
     )
 }

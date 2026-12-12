@@ -5,6 +5,7 @@ plugins {
 kotlin {
     android {
         namespace = "com.teEcclesia.identity.presentation"
+        withHostTest {}
     }
     sourceSets {
         commonMain {
@@ -22,6 +23,12 @@ kotlin {
                 implementation(libs.filekit.dialogs)
                 implementation(libs.filekit.core)
                 implementation(libs.qr.kit)
+            }
+        }
+        commonTest {
+            dependencies {
+                implementation(libs.kotlin.test)
+                implementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:${libs.versions.kotlinx.coroutines.test.get()}")
             }
         }
     }

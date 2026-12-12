@@ -27,6 +27,7 @@ import com.teEcclesia.exams.data.dataSource.remote.dto.GradebookStudentDto
 import com.teEcclesia.exams.data.dataSource.remote.dto.QuestionImportPreviewDto
 import com.teEcclesia.exams.data.dataSource.remote.dto.QuestionTopicDto
 import com.teEcclesia.exams.data.dataSource.remote.dto.QuestionTopicLessonDto
+import com.teEcclesia.exams.data.dataSource.remote.dto.RecordResourceInteractionRequestDto
 import com.teEcclesia.exams.data.dataSource.remote.dto.SaveDirectGradesRequestDto
 import com.teEcclesia.exams.data.dataSource.remote.dto.SaveDirectGradesResponseDto
 import com.teEcclesia.exams.data.dataSource.remote.dto.StudentExamResultDetailDto
@@ -69,6 +70,7 @@ import com.teEcclesia.exams.domain.model.QuestionImportPreview
 import com.teEcclesia.exams.domain.model.QuestionTopic
 import com.teEcclesia.exams.domain.model.QuestionTopicLesson
 import com.teEcclesia.exams.domain.model.QuestionType
+import com.teEcclesia.exams.domain.model.ResourceLinkInteractionType
 import com.teEcclesia.exams.domain.model.SaveBankQuestionParam
 import com.teEcclesia.exams.domain.model.SaveDirectGradesResult
 import com.teEcclesia.exams.domain.model.StudentExamResultDetail
@@ -89,6 +91,8 @@ import com.teEcclesia.shared.domain.exception.UsernameOrPhoneNumberAlreadyExists
 import com.teEcclesia.shared.domain.utils.PageQuery
 import com.teEcclesia.shared.domain.utils.PagedData
 import com.teEcclesia.shared.domain.utils.getNow
+import com.teEcclesia.shared.domain.utils.toUtcInstant
+import kotlinx.datetime.LocalDateTime
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.timeout
 import io.ktor.client.request.HttpRequestBuilder
@@ -444,6 +448,23 @@ class ExamRepositoryImpl(
                 setBody(param.toDto())
             }
         }.toDomain()
+    }
+
+    override suspend fun recordResourceLinkInteraction(
+        examId: Long,
+        interactionType: ResourceLinkInteractionType,
+        occurredAt: LocalDateTime?
+    ) {
+        tryToExecute<Unit> {
+            post("/api/v1/exams/$examId/resource-interaction") {
+                setBody(
+                    RecordResourceInteractionRequestDto(
+                        interactionType = interactionType,
+                        occurredAt = occurredAt?.toUtcInstant()?.toString()
+                    )
+                )
+            }
+        }
     }
 
     override suspend fun downloadFileBytes(url: String): ByteArray {

@@ -32,6 +32,8 @@ import teecclesia.designsystem.generated.resources.error_exam_title_required
 import teecclesia.designsystem.generated.resources.error_exam_years_required
 import teecclesia.designsystem.generated.resources.error_passing_score_invalid_format
 import teecclesia.designsystem.generated.resources.error_passing_score_out_of_range
+import teecclesia.designsystem.generated.resources.exam_duration_minutes_invalid
+import teecclesia.designsystem.generated.resources.exam_resource_url_invalid
 import teecclesia.designsystem.generated.resources.exam_type_direct_grade
 import teecclesia.designsystem.generated.resources.exam_type_online
 
@@ -70,6 +72,9 @@ data class AddExamUiState(
     val startTime: LocalTime? = null,
     val endDate: LocalDate? = null,
     val endTime: LocalTime? = null,
+    val durationMinutesText: String = "",
+    val resourceUrlText: String = "",
+    val resourceLabelText: String = "",
     val isStartDatePickerVisible: Boolean = false,
     val isStartTimePickerVisible: Boolean = false,
     val isEndDatePickerVisible: Boolean = false,
@@ -167,6 +172,30 @@ fun AddExamUiState.passingScoreValidationError(): StringResource? {
             Res.string.error_passing_score_out_of_range
         }
 
+        else -> null
+    }
+}
+
+fun AddExamUiState.parsedDurationMinutes(): Int? {
+    if (examType != ExamType.ONLINE) return null
+    val trimmed = durationMinutesText.trim()
+    if (trimmed.isEmpty()) return null
+    if (ExamFormValidator.validateDurationMinutes(trimmed) != null) return null
+    return trimmed.toIntOrNull()
+}
+
+fun AddExamUiState.durationMinutesValidationError(): StringResource? {
+    if (examType != ExamType.ONLINE) return null
+    return when (ExamFormValidator.validateDurationMinutes(durationMinutesText)) {
+        ExamFormValidationError.INVALID_DURATION_MINUTES -> Res.string.exam_duration_minutes_invalid
+        else -> null
+    }
+}
+
+fun AddExamUiState.resourceUrlValidationError(): StringResource? {
+    if (examType != ExamType.ONLINE) return null
+    return when (ExamFormValidator.validateResourceUrl(resourceUrlText)) {
+        ExamFormValidationError.INVALID_RESOURCE_URL -> Res.string.exam_resource_url_invalid
         else -> null
     }
 }
@@ -316,6 +345,8 @@ fun AddExamUiState.firstValidationErrorResource(): StringResource? {
         endDate == null || endTime == null -> Res.string.error_exam_end_required
         examType == ExamType.ONLINE && isEndBeforeOrEqualStart() -> Res.string.end_time_must_be_after_start_time
         examType == ExamType.DIRECT_GRADE && isEndBeforeStart() -> Res.string.end_time_must_not_be_before_start_time
+        examType == ExamType.ONLINE && durationMinutesValidationError() != null -> durationMinutesValidationError()
+        examType == ExamType.ONLINE && resourceUrlValidationError() != null -> resourceUrlValidationError()
         examType == ExamType.ONLINE && structureItems.isEmpty() -> Res.string.error_exam_structure_required
         examType == ExamType.ONLINE && hasInvalidRules() -> Res.string.error_exam_rules_invalid
         examType == ExamType.ONLINE && attendanceBlockingValidationError() != null -> attendanceBlockingValidationError()

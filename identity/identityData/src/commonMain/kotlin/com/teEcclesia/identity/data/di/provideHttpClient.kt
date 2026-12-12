@@ -11,6 +11,7 @@ import com.teEcclesia.identity.domain.service.AuthorizationService
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpRequestRetry
 import io.ktor.client.plugins.HttpTimeout
+import io.ktor.client.plugins.ResponseException
 import io.ktor.client.plugins.auth.Auth
 import io.ktor.client.plugins.auth.providers.BearerTokens
 import io.ktor.client.plugins.auth.providers.bearer
@@ -19,12 +20,15 @@ import io.ktor.client.plugins.defaultRequest
 import io.ktor.client.plugins.logging.LogLevel
 import io.ktor.client.plugins.logging.Logger
 import io.ktor.client.plugins.logging.Logging
+import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.accept
+import io.ktor.client.request.header
 import io.ktor.http.ContentType
 import io.ktor.http.HttpMethod
 import io.ktor.http.contentType
 import io.ktor.http.encodedPath
 import io.ktor.serialization.kotlinx.json.json
+import com.teEcclesia.shared.domain.exception.ForceUpdateException
 import com.teEcclesia.shared.domain.exception.UnAuthorizedException
 import com.teEcclesia.shared.domain.exception.UserIsBlockedException
 import kotlinx.serialization.json.Json
@@ -33,6 +37,8 @@ internal fun provideHttpClient(
     baseUrl: String,
     authorizationService: suspend () -> AuthorizationService,
     settingsRepository: () -> SettingsRepository,
+    appVersion: String,
+    isKidsVersion: Boolean,
     isDebug: Boolean = false
 ): HttpClient {
 
@@ -48,6 +54,8 @@ internal fun provideHttpClient(
             url(baseUrl)
             contentType(ContentType.Application.Json)
             accept(ContentType.Application.Json)
+            header("X-App-Version", appVersion)
+            header("X-App-Type", if (isKidsVersion) "KIDS" else "ADULTS")
         }
 
         install(languageThemeInterceptor(settingsRepository))
@@ -124,6 +132,8 @@ internal fun provideHttpClient(
                         null
                     } catch (_: UserIsBlockedException) {
                         null
+                    } catch (_: ForceUpdateException) {
+                        null
                     }
                 }
                 sendWithoutRequest { request ->
@@ -139,8 +149,8 @@ internal fun provideHttpClient(
         }
         install(HttpRequestRetry) {
             maxRetries = 2
-            retryOnExceptionIf(maxRetries = 2) { request, _ ->
-                request.method in listOf(HttpMethod.Get, HttpMethod.Head, HttpMethod.Options)
+            retryOnExceptionIf(maxRetries = 2) { request, cause ->
+                shouldRetryRequest(request, cause)
             }
             exponentialDelay()
         }
@@ -156,12 +166,18 @@ internal fun provideCoilClient(): HttpClient {
         }
         install(HttpRequestRetry) {
             maxRetries = 2
-            retryOnExceptionIf(maxRetries = 2) { request, _ ->
-                request.method in listOf(HttpMethod.Get, HttpMethod.Head, HttpMethod.Options)
+            retryOnExceptionIf(maxRetries = 2) { request, cause ->
+                shouldRetryRequest(request, cause)
             }
             exponentialDelay()
         }
     }
+}
+
+private fun shouldRetryRequest(request: HttpRequestBuilder, cause: Throwable): Boolean {
+    val isForceUpdate = (cause is ResponseException && cause.response.status.value == 426) ||
+        cause is ForceUpdateException
+    return !isForceUpdate && request.method in listOf(HttpMethod.Get, HttpMethod.Head, HttpMethod.Options)
 }
 
 const val NETWORK_TIMEOUT_MS = 30_000L

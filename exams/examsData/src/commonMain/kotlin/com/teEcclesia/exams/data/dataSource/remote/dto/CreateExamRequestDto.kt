@@ -41,7 +41,13 @@ data class CreateExamRequestDto(
     @SerialName("examType")
     val examType: ExamType,
     @SerialName("passingScore")
-    val passingScore: Double?
+    val passingScore: Double?,
+    @SerialName("durationMinutes")
+    val durationMinutes: Int?,
+    @SerialName("resourceUrl")
+    val resourceUrl: String?,
+    @SerialName("resourceLabel")
+    val resourceLabel: String?
 )
 
 fun CreateExamParam.toDto() = CreateExamRequestDto(
@@ -61,5 +67,8 @@ fun CreateExamParam.toDto() = CreateExamRequestDto(
     minAttendancePercentage = minAttendancePercentage,
     attendanceEventIds = attendanceEventIds,
     examType = examType,
-    passingScore = passingScore
+    passingScore = passingScore,
+    durationMinutes = durationMinutes,
+    resourceUrl = resourceUrl?.ifEmpty { null },
+    resourceLabel = resourceLabel?.ifEmpty { null }
 )

@@ -26,5 +26,8 @@ data class AdminExamDetail(
     val pinnedQuestions: List<AdminPinnedQuestion>,
     val blockedUsers: List<AdminBlockedUser>,
     val minAttendancePercentage: Int?,
-    val attendanceEvents: List<AdminExamAttendanceEvent>
+    val attendanceEvents: List<AdminExamAttendanceEvent>,
+    val durationMinutes: Int?,
+    val resourceUrl: String?,
+    val resourceLabel: String?
 )

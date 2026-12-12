@@ -57,7 +57,13 @@ data class AdminExamDetailDto(
     @SerialName("minAttendancePercentage")
     val minAttendancePercentage: Int? = null,
     @SerialName("attendanceEvents")
-    val attendanceEvents: List<AdminExamAttendanceEventDto> = emptyList()
+    val attendanceEvents: List<AdminExamAttendanceEventDto> = emptyList(),
+    @SerialName("durationMinutes")
+    val durationMinutes: Int? = null,
+    @SerialName("resourceUrl")
+    val resourceUrl: String? = null,
+    @SerialName("resourceLabel")
+    val resourceLabel: String? = null
 )
 
 fun AdminExamDetailDto.toDomain() = AdminExamDetail(
@@ -84,5 +90,8 @@ fun AdminExamDetailDto.toDomain() = AdminExamDetail(
     pinnedQuestions = pinnedQuestions.map { it.toDomain() },
     blockedUsers = blockedUsers.map { it.toDomain() },
     minAttendancePercentage = minAttendancePercentage,
-    attendanceEvents = attendanceEvents.map { it.toDomain() }
+    attendanceEvents = attendanceEvents.map { it.toDomain() },
+    durationMinutes = durationMinutes,
+    resourceUrl = resourceUrl?.ifEmpty { null },
+    resourceLabel = resourceLabel?.ifEmpty { null }
 )
