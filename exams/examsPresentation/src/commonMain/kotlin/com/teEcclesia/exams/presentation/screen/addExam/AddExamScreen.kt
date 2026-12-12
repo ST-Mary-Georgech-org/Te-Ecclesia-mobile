@@ -98,8 +98,14 @@ import teecclesia.designsystem.generated.resources.exam_audio_kids_scaling_notic
 import teecclesia.designsystem.generated.resources.exam_date_end_label
 import teecclesia.designsystem.generated.resources.exam_date_start_label
 import teecclesia.designsystem.generated.resources.exam_description
+import teecclesia.designsystem.generated.resources.exam_duration_minutes_helper
+import teecclesia.designsystem.generated.resources.exam_duration_minutes_label
 import teecclesia.designsystem.generated.resources.exam_mode_label
 import teecclesia.designsystem.generated.resources.exam_passing_score_label
+import teecclesia.designsystem.generated.resources.exam_resource_title_hint
+import teecclesia.designsystem.generated.resources.exam_resource_title_label
+import teecclesia.designsystem.generated.resources.exam_resource_url_hint
+import teecclesia.designsystem.generated.resources.exam_resource_url_label
 import teecclesia.designsystem.generated.resources.exam_structure_title
 import teecclesia.designsystem.generated.resources.exam_summary_line
 import teecclesia.designsystem.generated.resources.exam_title
@@ -316,6 +322,50 @@ private fun AddExamContent(
                     checked = state.showQuestionPoints,
                     onCheckedChange = listener::onShowQuestionPointsChange
                 )
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    CustomTextField(
+                        value = state.resourceUrlText,
+                        onValueChange = listener::onResourceUrlChange,
+                        labelText = stringResource(Res.string.exam_resource_url_label),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    val resourceUrlError = state.resourceUrlValidationError()
+                    if (resourceUrlError != null) {
+                        Text(
+                            text = stringResource(resourceUrlError),
+                            style = Theme.typography.bodySmall,
+                            color = Theme.colorScheme.error
+                        )
+                    } else {
+                        Text(
+                            text = stringResource(Res.string.exam_resource_url_hint),
+                            style = Theme.typography.bodySmall,
+                            color = Theme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+                if (state.resourceUrlText.isNotBlank()) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        CustomTextField(
+                            value = state.resourceLabelText,
+                            onValueChange = listener::onResourceLabelChange,
+                            labelText = stringResource(Res.string.exam_resource_title_label),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        Text(
+                            text = stringResource(Res.string.exam_resource_title_hint),
+                            style = Theme.typography.bodySmall,
+                            color = Theme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
             }
 
             Column(
@@ -428,6 +478,35 @@ private fun AddExamContent(
                     else -> null
                 }
             )
+
+            if (state.examType == ExamType.ONLINE) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    CustomTextField(
+                        value = state.durationMinutesText,
+                        onValueChange = listener::onDurationMinutesChange,
+                        labelText = stringResource(Res.string.exam_duration_minutes_label),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    val durationError = state.durationMinutesValidationError()
+                    if (durationError != null) {
+                        Text(
+                            text = stringResource(durationError),
+                            style = Theme.typography.bodySmall,
+                            color = Theme.colorScheme.error
+                        )
+                    } else {
+                        Text(
+                            text = stringResource(Res.string.exam_duration_minutes_helper),
+                            style = Theme.typography.bodySmall,
+                            color = Theme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
 
             if (state.examType == ExamType.ONLINE) {
                 Column(
@@ -819,6 +898,9 @@ private fun AddExamScreenPreview() {
                 override fun onPassingScoreChange(text: String) = Unit
                 override fun onShuffleQuestionsChange(shuffle: Boolean) = Unit
                 override fun onShowQuestionPointsChange(show: Boolean) = Unit
+                override fun onDurationMinutesChange(text: String) = Unit
+                override fun onResourceUrlChange(text: String) = Unit
+                override fun onResourceLabelChange(text: String) = Unit
                 override fun onClickAddBlueprintRule() = Unit
                 override fun onClickPinQuestion() = Unit
                 override fun onMoveStructureItemUp(localId: Int) = Unit

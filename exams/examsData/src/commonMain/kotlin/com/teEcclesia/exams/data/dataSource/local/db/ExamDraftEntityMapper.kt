@@ -32,6 +32,8 @@ fun ExamDraftEntity.toDomain(json: Json): LocalExamDraft? {
         status = status,
         pendingSubmissionReason = pendingSubmissionReason,
         pendingSubmittedAt = pendingSubmittedAt?.toLocalDateTimeOrDefault(),
+        resourceLinkOpenedAt = resourceLinkOpenedAt?.toLocalDateTimeOrDefault(),
+        resourceLinkCopiedAt = resourceLinkCopiedAt?.toLocalDateTimeOrDefault(),
         lastUpdatedAt = lastUpdatedAt.toLocalDateTimeOrDefault()
     )
 }
@@ -51,6 +53,8 @@ fun LocalExamDraft.toEntity(effectiveUserId: String, json: Json): ExamDraftEntit
         status = status,
         pendingSubmissionReason = pendingSubmissionReason,
         pendingSubmittedAt = pendingSubmittedAt?.toUtcInstant()?.toString(),
+        resourceLinkOpenedAt = resourceLinkOpenedAt?.toUtcInstant()?.toString(),
+        resourceLinkCopiedAt = resourceLinkCopiedAt?.toUtcInstant()?.toString(),
         lastUpdatedAt = lastUpdatedAt.toUtcInstant().toString()
     )
 }

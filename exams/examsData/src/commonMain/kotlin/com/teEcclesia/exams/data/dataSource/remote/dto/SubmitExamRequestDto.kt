@@ -13,12 +13,18 @@ data class SubmitExamRequestDto(
     @SerialName("submissionReason")
     val submissionReason: ExamSubmissionReason,
     @SerialName("submittedAt")
-    val submittedAt: String?
+    val submittedAt: String?,
+    @SerialName("resourceLinkOpenedAt")
+    val resourceLinkOpenedAt: String?,
+    @SerialName("resourceLinkCopiedAt")
+    val resourceLinkCopiedAt: String?
 )
 
 fun SubmitExamParam.toDto() = SubmitExamRequestDto(
     answers = answers.map { it.toDto() },
     submissionReason = submissionReason,
-    submittedAt = submittedAt?.toUtcInstant()?.toString()
+    submittedAt = submittedAt?.toUtcInstant()?.toString(),
+    resourceLinkOpenedAt = resourceLinkOpenedAt?.toUtcInstant()?.toString(),
+    resourceLinkCopiedAt = resourceLinkCopiedAt?.toUtcInstant()?.toString()
 )
 

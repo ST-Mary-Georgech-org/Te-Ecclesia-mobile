@@ -33,6 +33,10 @@ data class TakeExamUiState(
     val leaveCount: Int = 0,
     val killCount: Int = 0,
     val isPickingMedia: Boolean = false,
+    val isOpeningResourceUrl: Boolean = false,
+    val preserveClipboardOnNextFocus: Boolean = false,
+    val resourceLinkOpenedAt: LocalDateTime? = null,
+    val resourceLinkCopiedAt: LocalDateTime? = null,
     val zoomImageUrl: String? = null,
     val zoomLocalImageBytes: SafeByteArray? = null,
     val isPdfViewerVisible: Boolean = false,
@@ -171,6 +175,8 @@ fun TakeExamUiState.toLocalDraft(
         status = status,
         pendingSubmissionReason = pendingSubmissionReason,
         pendingSubmittedAt = pendingSubmittedAt,
+        resourceLinkOpenedAt = resourceLinkOpenedAt,
+        resourceLinkCopiedAt = resourceLinkCopiedAt,
         lastUpdatedAt = getNow()
     )
 }

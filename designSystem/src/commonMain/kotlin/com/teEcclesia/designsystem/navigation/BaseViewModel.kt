@@ -9,6 +9,7 @@ import com.teEcclesia.designsystem.navigation.effector.Effector
 import com.teEcclesia.designsystem.utils.UiText
 import com.teEcclesia.designsystem.utils.pagination.PagedData
 import com.teEcclesia.designsystem.utils.pagination.Paginator
+import com.teEcclesia.shared.domain.exception.ForceUpdateException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineExceptionHandler
@@ -51,7 +52,7 @@ abstract class BaseViewModel<STATE>(
         block: suspend CoroutineScope.() -> Unit
     ): Job {
         val exceptionHandler = CoroutineExceptionHandler { _, throwable ->
-            if (throwable !is CancellationException) {
+            if (throwable !is CancellationException && throwable !is ForceUpdateException) {
                 onException?.invoke(throwable)
             }
         }
@@ -61,6 +62,7 @@ abstract class BaseViewModel<STATE>(
                 block()
             } catch (e: CancellationException) {
                 throw e
+            } catch (_: ForceUpdateException) {
             } catch (e: Throwable) {
                 onException?.invoke(e)
             }
@@ -133,7 +135,7 @@ abstract class BaseViewModel<STATE>(
         dispatcher: CoroutineDispatcher = dispatchers.io
     ): Job {
         val exceptionHandler = CoroutineExceptionHandler { _, throwable ->
-            if (throwable !is CancellationException) {
+            if (throwable !is CancellationException && throwable !is ForceUpdateException) {
                 onError(throwable)
             }
         }
@@ -144,6 +146,7 @@ abstract class BaseViewModel<STATE>(
                 onSuccess(result)
             } catch (e: CancellationException) {
                 throw e
+            } catch (_: ForceUpdateException) {
             } catch (e: Throwable) {
                 
                 onError(e)
@@ -163,7 +166,7 @@ abstract class BaseViewModel<STATE>(
         scope: CoroutineScope = viewModelScope
     ): Job {
         val exceptionHandler = CoroutineExceptionHandler { _, exception ->
-            if (exception !is CancellationException) {
+            if (exception !is CancellationException && exception !is ForceUpdateException) {
                 onError(exception)
             }
         }
@@ -174,7 +177,7 @@ abstract class BaseViewModel<STATE>(
                 .onEach { onEach(it) }
                 .onCompletion { throwable ->
                     if (throwable != null) {
-                        if (throwable !is CancellationException) {
+                        if (throwable !is CancellationException && throwable !is ForceUpdateException) {
                             
                             onError(throwable)
                         }
@@ -183,11 +186,11 @@ abstract class BaseViewModel<STATE>(
                     }
                 }
                 .catch { throwable ->
-                    if (throwable !is CancellationException) {
+                    if (throwable is CancellationException) {
+                        throw throwable
+                    } else if (throwable !is ForceUpdateException) {
                         
                         onError(throwable)
-                    } else {
-                        throw throwable
                     }
                 }
                 .collect()
@@ -210,7 +213,9 @@ abstract class BaseViewModel<STATE>(
             onRequest = { pageNumber -> loadPage(pageNumber) },
             getNextKey = { currentKey, _ -> currentKey + 1 },
             onError = { throwable ->
-                onError(throwable)
+                if (throwable !is ForceUpdateException) {
+                    onError(throwable)
+                }
             },
             onSuccess = { items, _ -> onSuccess(items) },
             endReached = { _, result -> endReached(result) },

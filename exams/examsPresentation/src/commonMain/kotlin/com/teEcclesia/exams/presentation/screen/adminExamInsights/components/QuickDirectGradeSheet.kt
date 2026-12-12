@@ -227,7 +227,10 @@ private fun QuickDirectGradeSheetContentPreview() {
                 graderNotes = null,
                 submittedAt = null,
                 gradedAt = null,
-                gradedByName = null
+                gradedByName = null,
+                examResourceUrl = null,
+                resourceLinkOpenedAt = null,
+                resourceLinkCopiedAt = null
             ),
             scoreText = "18",
             absent = false,

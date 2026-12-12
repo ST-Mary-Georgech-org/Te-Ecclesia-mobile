@@ -43,14 +43,17 @@ import com.teEcclesia.identity.data.dataSource.remote.dto.auth.response.toCached
 
 import io.ktor.client.plugins.timeout
 import com.teEcclesia.identity.data.utils.calculateUploadTimeoutMillis
+import com.teEcclesia.identity.data.utils.invalidateAuthTokens
+import kotlin.coroutines.cancellation.CancellationException
 
 class ProfileRepositoryImpl(
-    client: HttpClient,
+    private val httpClient: HttpClient,
     private val settingsRepository: SettingsRepository,
     private val authorizationService: AuthorizationService
-) : BaseRepository(client), ProfileRepository {
+) : BaseRepository(httpClient), ProfileRepository {
 
     override suspend fun getRegistrationProfile(): ProfileResponse {
+        val previousRole = authorizationService.getUserRole()
         val response = tryToExecute<ProfileResponseDto> {
             get(GET_ME_ENDPOINT)
         }
@@ -68,6 +71,17 @@ class ProfileRepositoryImpl(
         if (wasRegistrationPending && domainProfile.status == UserStatus.APPROVED) {
             try {
                 authorizationService.upgradeRegistrationToken()
+                httpClient.invalidateAuthTokens()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+            }
+        } else if (previousRole != null && previousRole != domainProfile.role && domainProfile.status == UserStatus.APPROVED) {
+            try {
+                authorizationService.getNewAccessToken()
+                httpClient.invalidateAuthTokens()
+            } catch (e: CancellationException) {
+                throw e
             } catch (_: Exception) {
             }
         }

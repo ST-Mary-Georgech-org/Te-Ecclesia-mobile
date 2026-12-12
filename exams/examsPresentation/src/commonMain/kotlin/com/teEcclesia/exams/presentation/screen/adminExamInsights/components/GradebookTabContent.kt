@@ -256,7 +256,10 @@ private fun GradebookTabContentPreview() {
                     graderNotes = null,
                     submittedAt = null,
                     gradedAt = null,
-                    gradedByName = null
+                    gradedByName = null,
+                    examResourceUrl = null,
+                    resourceLinkOpenedAt = null,
+                    resourceLinkCopiedAt = null
                 )
             ),
             searchQuery = "",

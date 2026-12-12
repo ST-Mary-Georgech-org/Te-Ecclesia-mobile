@@ -269,6 +269,7 @@ class AddExamViewModel(
                 serviceId = current.selectedServiceFilter?.id,
                 fromDate = current.eventFromDateFilter,
                 toDate = current.eventToDateFilter,
+                managedOnly = false,
                 pageQuery = PageQuery(page = page, size = PAGE_SIZE)
             ).toPagedData()
         },
@@ -366,6 +367,9 @@ class AddExamViewModel(
                             startTime = examDetail.startAt.time,
                             endDate = examDetail.endAt.date,
                             endTime = examDetail.endAt.time,
+                            durationMinutesText = examDetail.durationMinutes?.toString().orEmpty(),
+                            resourceUrlText = examDetail.resourceUrl.orEmpty(),
+                            resourceLabelText = examDetail.resourceLabel.orEmpty(),
                             structureItems = buildStructureItems(examDetail, topics),
                             blockedUsers = examDetail.blockedUsers,
                             minAttendancePercentageText = examDetail.minAttendancePercentage?.toString().orEmpty(),
@@ -583,6 +587,19 @@ class AddExamViewModel(
 
     override fun onShowQuestionPointsChange(show: Boolean) {
         updateState { it.copy(showQuestionPoints = show) }
+    }
+
+    override fun onDurationMinutesChange(text: String) {
+        val filtered = text.filter { it.isDigit() }
+        updateState { it.copy(durationMinutesText = filtered) }
+    }
+
+    override fun onResourceUrlChange(text: String) {
+        updateState { it.copy(resourceUrlText = text) }
+    }
+
+    override fun onResourceLabelChange(text: String) {
+        updateState { it.copy(resourceLabelText = text) }
     }
 
     override fun onClickAddBlueprintRule() {
@@ -1108,7 +1125,14 @@ class AddExamViewModel(
             minAttendancePercentage = if (isDirectGrade) null else currentState.parsedMinAttendancePercentage(),
             attendanceEventIds = if (isDirectGrade) emptyList() else currentState.selectedAttendanceEvents.map { it.id },
             examType = currentState.examType,
-            passingScore = currentState.parsedPassingScore()
+            passingScore = currentState.parsedPassingScore(),
+            durationMinutes = if (isDirectGrade) null else currentState.parsedDurationMinutes(),
+            resourceUrl = if (isDirectGrade) null else currentState.resourceUrlText.trim().ifEmpty { null },
+            resourceLabel = if (isDirectGrade || currentState.resourceUrlText.isBlank()) {
+                null
+            } else {
+                currentState.resourceLabelText.trim().ifEmpty { null }
+            }
         )
 
         updateState { it.copy(isSaving = true) }

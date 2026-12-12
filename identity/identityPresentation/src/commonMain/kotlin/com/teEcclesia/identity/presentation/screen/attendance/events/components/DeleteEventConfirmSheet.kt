@@ -109,6 +109,7 @@ private fun DeleteEventConfirmSheetPreview() = Theme {
             override fun onClickEvent(event: ServiceEvent) {}
             override fun onRefresh() {}
             override fun onLoadMore() {}
+            override fun onClickExportAttendance() {}
         }
     )
 }

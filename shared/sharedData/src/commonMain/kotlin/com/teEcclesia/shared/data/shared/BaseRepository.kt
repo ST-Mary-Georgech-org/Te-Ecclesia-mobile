@@ -2,10 +2,12 @@ package com.teEcclesia.shared.data.shared
 
 import com.teEcclesia.shared.data.dataSource.remote.dto.ApiErrorStatus
 import com.teEcclesia.shared.data.dataSource.remote.dto.ErrorResponse
+import com.teEcclesia.shared.data.dataSource.remote.dto.ForceUpdateErrorResponse
 import com.teEcclesia.shared.data.dataSource.remote.dto.IncompleteProfileResponse
 import com.teEcclesia.shared.domain.exception.AccountDeletedException
 import com.teEcclesia.shared.domain.exception.AccountPendingApprovalException
 import com.teEcclesia.shared.domain.exception.EmailNotVerifiedException
+import com.teEcclesia.shared.domain.exception.ForceUpdateException
 import com.teEcclesia.shared.domain.exception.IncompleteProfileException
 import com.teEcclesia.shared.domain.exception.InternetException
 import com.teEcclesia.shared.domain.exception.InvalidCredentialsException
@@ -46,6 +48,18 @@ abstract class BaseRepository(val client: HttpClient) : KoinComponent {
             val errorResponse = runCatching { e.response.body<ErrorResponse>() }.getOrNull()
             val serverMessage = errorResponse?.message?.takeIf { it.isNotBlank() }
             val path = e.response.call.request.url.encodedPath.removePrefix("/")
+            if (status == HttpStatusCode.UpgradeRequired) {
+                val forceUpdateBody = runCatching { e.response.body<ForceUpdateErrorResponse>() }.getOrNull()
+                val updateMessage = forceUpdateBody?.message?.takeIf { it.isNotBlank() } ?: serverMessage
+                sessionManager.onForceUpdateRequired(
+                    minVersion = forceUpdateBody?.minVersion,
+                    message = updateMessage
+                )
+                throw ForceUpdateException(
+                    minVersion = forceUpdateBody?.minVersion,
+                    message = updateMessage
+                )
+            }
             val isAuthEndpoint = path.startsWith("api/v1/identity/auth/login") ||
                     path.startsWith("api/v1/identity/auth/signup") ||
                     path.startsWith("api/v1/identity/auth/forgot-password") ||

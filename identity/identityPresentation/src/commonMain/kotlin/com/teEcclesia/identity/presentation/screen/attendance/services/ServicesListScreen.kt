@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -28,6 +29,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.teEcclesia.designsystem.components.dialog.DatePicker
 import com.teEcclesia.designsystem.components.dialog.TimePickerDialog
 import com.teEcclesia.designsystem.components.header.ScreenHeader
+import com.teEcclesia.designsystem.components.icon.Icon
+import com.teEcclesia.designsystem.components.icon.IconButton
 import com.teEcclesia.designsystem.components.indicator.PullToRefresh
 import com.teEcclesia.designsystem.components.text.Text
 import com.teEcclesia.designsystem.navigation.LocalNavigateBack
@@ -45,10 +48,13 @@ import com.teEcclesia.shared.domain.utils.parseDate
 import com.teEcclesia.shared.domain.utils.parseTime
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import teecclesia.designsystem.generated.resources.Res
 import teecclesia.designsystem.generated.resources.end_time
+import teecclesia.designsystem.generated.resources.ic_document
+import teecclesia.designsystem.generated.resources.ic_plus
 import teecclesia.designsystem.generated.resources.no_services_found
 import teecclesia.designsystem.generated.resources.services
 import teecclesia.designsystem.generated.resources.start_time
@@ -114,11 +120,37 @@ private fun ServicesListContent(
                 .fillMaxSize()
                 .padding(horizontal = 24.dp, vertical = 16.dp)
         ) {
+            val canExport = state.isAdmin || state.services.any { it.isResponsible }
             ScreenHeader(
                 title = stringResource(Res.string.services),
                 modifier = Modifier.padding(bottom = 8.dp),
                 onClickBack = LocalNavigateBack.current,
-                onAddClick = if (state.isAdmin) listener::onClickAddService else null
+                trailingContent = if (canExport || state.isAdmin) {
+                    {
+                        Row {
+                            if (canExport) {
+                                IconButton(onClick = listener::onClickExportAttendance) {
+                                    Icon(
+                                        painter = painterResource(Res.drawable.ic_document),
+                                        contentDescription = null,
+                                        tint = Theme.colorScheme.primary
+                                    )
+                                }
+                            }
+                            if (state.isAdmin) {
+                                IconButton(onClick = listener::onClickAddService) {
+                                    Icon(
+                                        painter = painterResource(Res.drawable.ic_plus),
+                                        contentDescription = null,
+                                        tint = Theme.colorScheme.primary
+                                    )
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    null
+                }
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -259,6 +291,7 @@ private fun ServicesListPreview() = Theme {
             override fun onRefresh() {}
             override fun onLoadMore() {}
             override fun onClickServant(servant: ResponsibleServant) {}
+            override fun onClickExportAttendance() {}
         }
     )
 }

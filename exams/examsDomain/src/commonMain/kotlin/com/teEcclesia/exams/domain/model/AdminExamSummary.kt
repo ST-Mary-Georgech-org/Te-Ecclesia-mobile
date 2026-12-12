@@ -22,5 +22,8 @@ data class AdminExamSummary(
     val resultsPublishedAt: LocalDateTime?,
     val questionCount: Int,
     val submissionCount: Int,
-    val pendingReviewCount: Int
+    val pendingReviewCount: Int,
+    val durationMinutes: Int?,
+    val resourceUrl: String?,
+    val resourceLabel: String?
 )

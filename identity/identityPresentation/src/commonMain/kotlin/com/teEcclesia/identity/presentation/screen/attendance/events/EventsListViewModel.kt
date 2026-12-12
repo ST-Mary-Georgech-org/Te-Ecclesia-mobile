@@ -2,11 +2,14 @@ package com.teEcclesia.identity.presentation.screen.attendance.events
 
 import com.teEcclesia.designsystem.navigation.BaseViewModel
 import com.teEcclesia.designsystem.utils.UiText
+import com.teEcclesia.identity.api.AttendanceExportRoute
 import com.teEcclesia.identity.api.AttendanceRegisterRoute
 import com.teEcclesia.identity.domain.model.attendance.ServiceEvent
 import com.teEcclesia.identity.domain.repository.AttendanceRepository
+import com.teEcclesia.identity.domain.service.AuthorizationService
 import com.teEcclesia.designsystem.utils.getLocalizedErrorMessage
 import com.teEcclesia.identity.presentation.util.toPagedData
+import com.teEcclesia.shared.domain.model.UserRole
 import com.teEcclesia.shared.domain.utils.formatTime
 import com.teEcclesia.shared.domain.utils.getNow
 import com.teEcclesia.shared.domain.utils.parseDate
@@ -23,8 +26,16 @@ class EventsListViewModel(
     serviceId: Long,
     serviceName: String,
     isResponsible: Boolean,
-    private val attendanceRepository: AttendanceRepository
-) : BaseViewModel<EventsListUiState>(EventsListUiState(serviceId = serviceId, serviceName = serviceName, isResponsible = isResponsible)), EventsListInteractionListener {
+    private val attendanceRepository: AttendanceRepository,
+    private val authorizationService: AuthorizationService
+) : BaseViewModel<EventsListUiState>(
+    EventsListUiState(
+        serviceId = serviceId,
+        serviceName = serviceName,
+        isResponsible = isResponsible,
+        isAdmin = authorizationService.getUserRole() == UserRole.ADMIN
+    )
+), EventsListInteractionListener {
 
     private val pageSize = 20
 
@@ -101,6 +112,16 @@ class EventsListViewModel(
 
     override fun onClickBack() {
         popBackStack()
+    }
+
+    override fun onClickExportAttendance() {
+        val current = state.value
+        navigate(
+            AttendanceExportRoute(
+                preselectedServiceId = current.serviceId,
+                preselectedServiceName = current.serviceName
+            )
+        )
     }
 
     override fun onClickAddEvent() {

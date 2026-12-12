@@ -25,4 +25,5 @@ interface EventsListInteractionListener {
     fun onClickEvent(event: ServiceEvent)
     fun onRefresh()
     fun onLoadMore()
+    fun onClickExportAttendance()
 }

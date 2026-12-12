@@ -4,6 +4,7 @@ import com.teEcclesia.identity.presentation.screen.academicYear.AcademicYearSett
 import com.teEcclesia.identity.presentation.screen.deaconsLevelsSettings.DeaconsSchoolLevelsSettingsViewModel
 import com.teEcclesia.identity.presentation.screen.deaconsYearsSettings.DeaconsSchoolYearsSettingsViewModel
 import com.teEcclesia.identity.presentation.screen.attendance.events.EventsListViewModel
+import com.teEcclesia.identity.presentation.screen.attendance.export.AttendanceExportViewModel
 import com.teEcclesia.identity.presentation.screen.attendance.history.AttendanceHistoryViewModel
 import com.teEcclesia.identity.presentation.screen.attendance.myAttendance.MyAttendanceViewModel
 import com.teEcclesia.identity.presentation.screen.attendance.register.AttendanceRegisterViewModel
@@ -77,7 +78,17 @@ val identityScreensModule = module {
             serviceId = parameters.get(),
             serviceName = parameters.get(),
             isResponsible = parameters.get(),
-            attendanceRepository = get()
+            attendanceRepository = get(),
+            authorizationService = get()
+        )
+    }
+    viewModel { parameters ->
+        AttendanceExportViewModel(
+            preselectedServiceId = parameters.getOrNull<Long>(),
+            preselectedServiceName = parameters.getOrNull<String>(),
+            attendanceRepository = get(),
+            lookupRepository = get(),
+            authorizationService = get()
         )
     }
     viewModel { parameters ->

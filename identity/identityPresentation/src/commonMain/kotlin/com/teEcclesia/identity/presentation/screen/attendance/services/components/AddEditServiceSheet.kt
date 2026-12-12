@@ -455,6 +455,7 @@ fun AddEditServiceSheetContentPreview() = Theme {
             override fun onConfirmSaveService() {}
             override fun onConfirmDeleteService() {}
             override fun onClickServant(servant: ResponsibleServant) {}
+            override fun onClickExportAttendance() {}
         }
     )
 }

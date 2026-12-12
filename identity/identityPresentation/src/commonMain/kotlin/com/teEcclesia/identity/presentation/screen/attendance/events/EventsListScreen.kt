@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -34,14 +35,19 @@ import com.teEcclesia.identity.presentation.screen.attendance.events.components.
 import com.teEcclesia.identity.presentation.screen.attendance.events.components.DeleteEventConfirmSheet
 import com.teEcclesia.identity.presentation.screen.attendance.events.components.EventCard
 import com.teEcclesia.designsystem.components.header.ScreenHeader
+import com.teEcclesia.designsystem.components.icon.Icon
+import com.teEcclesia.designsystem.components.icon.IconButton
 import com.teEcclesia.shared.domain.utils.getNow
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import teecclesia.designsystem.generated.resources.Res
 import teecclesia.designsystem.generated.resources.events
+import teecclesia.designsystem.generated.resources.ic_document
+import teecclesia.designsystem.generated.resources.ic_plus
 import teecclesia.designsystem.generated.resources.no_events_found
 
 @Composable
@@ -85,10 +91,36 @@ private fun EventsListContent(
                 .fillMaxSize()
                 .padding(horizontal = 24.dp, vertical = 16.dp)
         ) {
+            val canExport = state.isResponsible || state.isAdmin
             ScreenHeader(
                 title = state.serviceName.ifBlank { stringResource(Res.string.events) },
                 onClickBack = listener::onClickBack,
-                onAddClick = if (state.isResponsible) listener::onClickAddEvent else null,
+                trailingContent = if (canExport || state.isResponsible) {
+                    {
+                        Row {
+                            if (canExport) {
+                                IconButton(onClick = listener::onClickExportAttendance) {
+                                    Icon(
+                                        painter = painterResource(Res.drawable.ic_document),
+                                        contentDescription = null,
+                                        tint = Theme.colorScheme.primary
+                                    )
+                                }
+                            }
+                            if (state.isResponsible) {
+                                IconButton(onClick = listener::onClickAddEvent) {
+                                    Icon(
+                                        painter = painterResource(Res.drawable.ic_plus),
+                                        contentDescription = null,
+                                        tint = Theme.colorScheme.primary
+                                    )
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    null
+                },
                 modifier = Modifier
             )
 
@@ -211,6 +243,7 @@ private fun EventsListPreview() = Theme {
             override fun onClickEvent(event: ServiceEvent) {}
             override fun onRefresh() {}
             override fun onLoadMore() {}
+            override fun onClickExportAttendance() {}
         }
     )
 }

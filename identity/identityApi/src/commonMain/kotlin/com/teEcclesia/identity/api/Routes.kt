@@ -100,6 +100,12 @@ data class AttendanceEventsRoute(
 ) : NavKey
 
 @Serializable
+data class AttendanceExportRoute(
+    val preselectedServiceId: Long? = null,
+    val preselectedServiceName: String? = null
+) : NavKey
+
+@Serializable
 data object AcademicYearSettingsRoute : NavKey
 
 @Serializable
