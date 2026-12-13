@@ -370,6 +370,7 @@ private fun ReviewAndEditRequestUiState.toAdminKhademProfileRequest(): AdminKhad
     if (!isAdmin || selectedRole != UserRole.KHADEM) return null
     return AdminKhademProfileRequest(
         canManageExams = canManageExams,
+        canManageMaterials = userProfile?.khademProfile?.canManageMaterials ?: false,
         canManageAllExamLevels = canManageAllExamLevels,
         responsibleDeaconsSchoolLevelIds = if (canManageExams && !canManageAllExamLevels) {
             responsibleDeaconsSchoolLevels.map { it.id }

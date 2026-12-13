@@ -196,17 +196,26 @@ class AdminExamManagersViewModel(
     }
 
     override fun onClickManager(manager: ExamManager) {
-        openEditSheet(manager = manager, preEnable = manager.canManageExams)
+        openEditSheet(
+            manager = manager,
+            preEnableExams = manager.canManageExams,
+            preEnableMaterials = manager.canManageMaterials
+        )
     }
 
-    private fun openEditSheet(manager: ExamManager, preEnable: Boolean) {
+    private fun openEditSheet(
+        manager: ExamManager,
+        preEnableExams: Boolean,
+        preEnableMaterials: Boolean
+    ) {
         if (state.value.availableLevels.isEmpty() && !state.value.isLoadingLevels) {
             loadAvailableLevels()
         }
         updateState {
             it.copy(
                 editingManager = manager,
-                editCanManageExams = preEnable,
+                editCanManageExams = preEnableExams,
+                editCanManageMaterials = preEnableMaterials,
                 editCanManageAllLevels = manager.canManageAllExamLevels,
                 editSelectedLevelIds = manager.responsibleDeaconsSchoolLevels.map { level -> level.id }.toSet()
             )
@@ -220,6 +229,10 @@ class AdminExamManagersViewModel(
 
     override fun onEditCanManageExamsChange(enabled: Boolean) {
         updateState { it.copy(editCanManageExams = enabled) }
+    }
+
+    override fun onEditCanManageMaterialsChange(enabled: Boolean) {
+        updateState { it.copy(editCanManageMaterials = enabled) }
     }
 
     override fun onEditCanManageAllLevelsChange(allLevels: Boolean) {
@@ -246,10 +259,12 @@ class AdminExamManagersViewModel(
         val manager = current.editingManager ?: return
         if (!current.isSavePermissionsEnabled()) return
 
+        val hasAnyManagementRole = current.editCanManageExams || current.editCanManageMaterials
         val param = UpdateExamManagerPermissionsParam(
             canManageExams = current.editCanManageExams,
-            canManageAllExamLevels = if (current.editCanManageExams) current.editCanManageAllLevels else false,
-            responsibleDeaconsSchoolLevelIds = if (current.editCanManageExams && !current.editCanManageAllLevels) {
+            canManageMaterials = current.editCanManageMaterials,
+            canManageAllExamLevels = if (hasAnyManagementRole) current.editCanManageAllLevels else false,
+            responsibleDeaconsSchoolLevelIds = if (hasAnyManagementRole && !current.editCanManageAllLevels) {
                 current.editSelectedLevelIds.toList()
             } else {
                 emptyList()
@@ -312,7 +327,11 @@ class AdminExamManagersViewModel(
 
     override fun onSelectServantToEdit(servant: ExamManager) {
         updateState { it.copy(isAddSheetVisible = false) }
-        openEditSheet(manager = servant, preEnable = true)
+        openEditSheet(
+            manager = servant,
+            preEnableExams = true,
+            preEnableMaterials = servant.canManageMaterials
+        )
     }
 
     private companion object {

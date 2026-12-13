@@ -22,6 +22,7 @@ import com.teEcclesia.forceUpdate.ForceUpdateScreen
 import com.teEcclesia.home.api.HomeFeatureApi
 import com.teEcclesia.identity.api.ForceUpdateRoute
 import com.teEcclesia.identity.api.IdentityFeatureApi
+import com.teEcclesia.materials.api.MaterialsFeatureApi
 import com.teEcclesia.notifications.api.NotificationsFeatureApi
 import org.koin.compose.koinInject
 
@@ -32,6 +33,7 @@ fun NavigationRoot(
     homeFeatureApi: HomeFeatureApi = koinInject(),
     notificationsFeatureApi: NotificationsFeatureApi = koinInject(),
     examsFeatureApi: ExamsFeatureApi = koinInject(),
+    materialsFeatureApi: MaterialsFeatureApi = koinInject(),
 ) {
     NavDisplay(
         modifier = Modifier
@@ -63,7 +65,7 @@ fun NavigationRoot(
                     ForceUpdateScreen(minVersion = key.minVersion)
                 }
             }
-            appEntryProvider + identityFeatureApi() + homeFeatureApi() + notificationsFeatureApi() + examsFeatureApi()
+            appEntryProvider + identityFeatureApi() + homeFeatureApi() + notificationsFeatureApi() + examsFeatureApi() + materialsFeatureApi()
         },
     )
 }

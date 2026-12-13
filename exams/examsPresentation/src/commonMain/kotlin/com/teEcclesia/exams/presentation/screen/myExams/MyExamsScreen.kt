@@ -3,6 +3,7 @@ package com.teEcclesia.exams.presentation.screen.myExams
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
@@ -52,29 +53,39 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
+import com.teEcclesia.materials.api.MaterialsFeatureApi
 import teecclesia.designsystem.generated.resources.Res
 import teecclesia.designsystem.generated.resources.exam_duration_badge
 import teecclesia.designsystem.generated.resources.exam_type_direct_grade
 import teecclesia.designsystem.generated.resources.failed_to_load_exams
-import teecclesia.designsystem.generated.resources.my_exams
 import teecclesia.designsystem.generated.resources.no_exams_found
 import teecclesia.designsystem.generated.resources.question_points_badge
+import teecclesia.designsystem.generated.resources.study_tab_title
 import teecclesia.designsystem.generated.resources.take_exam
 
 @Composable
 fun MyExamsScreen(
-    viewModel: MyExamsViewModel = koinViewModel()
+    viewModel: MyExamsViewModel = koinViewModel(),
+    materialsFeatureApi: MaterialsFeatureApi = koinInject()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    MyExamsContent(state = state, listener = viewModel)
+    MyExamsContent(
+        state = state,
+        listener = viewModel,
+        materialsTabContent = {
+            materialsFeatureApi.MyMaterialsTabContent(modifier = Modifier.weight(1f))
+        }
+    )
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun MyExamsContent(
     state: MyExamsUiState,
-    listener: MyExamsInteractionListener
+    listener: MyExamsInteractionListener,
+    materialsTabContent: @Composable ColumnScope.() -> Unit
 ) {
     val listState = rememberLazyListState()
 
@@ -85,31 +96,45 @@ private fun MyExamsContent(
         loadNextItems = listener::onLoadMoreExams
     )
 
-    PullToRefresh(
-        isRefreshing = state.isRefreshing,
-        onRefresh = listener::onReload,
-        modifier = Modifier.fillMaxSize()
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Theme.colorScheme.background)
+            .statusBarsPadding()
+            .navigationBarsPadding()
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(Theme.colorScheme.background)
-                .statusBarsPadding()
-                .navigationBarsPadding()
-        ) {
-            ScreenHeader(
-                title = stringResource(Res.string.my_exams)
-            )
+        ScreenHeader(
+            title = stringResource(Res.string.study_tab_title)
+        )
 
-            if (state.showRoleSwitcher) {
-                AppSegmentedControl(
-                    options = ExamsRoleTab.entries,
-                    selectedOption = ExamsRoleTab.MY_EXAMS,
-                    onOptionSelected = listener::onSelectRoleTab,
-                    getName = ExamsRoleTab::toLabelResource,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
-                )
-            }
+        if (state.showRoleSwitcher) {
+            AppSegmentedControl(
+                options = ExamsRoleTab.entries,
+                selectedOption = ExamsRoleTab.MY_EXAMS,
+                onOptionSelected = listener::onSelectRoleTab,
+                getName = ExamsRoleTab::toLabelResource,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+            )
+        }
+
+        if (state.showMaterialsTab && state.showExamsTab) {
+            AppSegmentedControl(
+                options = StudyTab.entries,
+                selectedOption = state.selectedStudyTab,
+                onOptionSelected = listener::onSelectStudyTab,
+                getName = StudyTab::toLabelResource,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+            )
+        }
+
+        if (state.selectedStudyTab == StudyTab.MATERIALS && state.showMaterialsTab) {
+            materialsTabContent()
+        } else {
+            PullToRefresh(
+                isRefreshing = state.isRefreshing,
+                onRefresh = listener::onReload,
+                modifier = Modifier.weight(1f)
+            ) {
 
             when {
                 state.isLoading -> {
@@ -236,6 +261,7 @@ private fun MyExamsContent(
             }
         }
     }
+    }
 }
 
 @Preview
@@ -245,13 +271,15 @@ private fun MyExamsScreenEmptyPreview() {
         MyExamsContent(
             state = MyExamsUiState(),
             listener = object : MyExamsInteractionListener {
+                override fun onSelectStudyTab(tab: StudyTab) = Unit
                 override fun onClickTakeExam(exam: StudentExamSummary) = Unit
                 override fun onClickViewResult(exam: StudentExamSummary) = Unit
                 override fun onSelectRoleTab(tab: ExamsRoleTab) = Unit
                 override fun onRetryPendingSubmission(draft: LocalExamDraft) = Unit
                 override fun onReload() = Unit
                 override fun onLoadMoreExams() = Unit
-            }
+            },
+            materialsTabContent = {}
         )
     }
 }
@@ -384,13 +412,15 @@ private fun MyExamsScreenWithDataPreview() {
                 )
             ),
             listener = object : MyExamsInteractionListener {
+                override fun onSelectStudyTab(tab: StudyTab) = Unit
                 override fun onClickTakeExam(exam: StudentExamSummary) = Unit
                 override fun onClickViewResult(exam: StudentExamSummary) = Unit
                 override fun onSelectRoleTab(tab: ExamsRoleTab) = Unit
                 override fun onRetryPendingSubmission(draft: LocalExamDraft) = Unit
                 override fun onReload() = Unit
                 override fun onLoadMoreExams() = Unit
-            }
+            },
+            materialsTabContent = {}
         )
     }
 }

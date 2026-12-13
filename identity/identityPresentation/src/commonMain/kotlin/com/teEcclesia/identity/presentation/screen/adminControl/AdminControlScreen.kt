@@ -63,12 +63,15 @@ import teecclesia.designsystem.generated.resources.ic_bell
 import teecclesia.designsystem.generated.resources.ic_calendar
 import teecclesia.designsystem.generated.resources.ic_document
 import teecclesia.designsystem.generated.resources.ic_edit
+import teecclesia.designsystem.generated.resources.ic_folder
 import teecclesia.designsystem.generated.resources.ic_plus
 import teecclesia.designsystem.generated.resources.ic_school
 import teecclesia.designsystem.generated.resources.ic_search
 import teecclesia.designsystem.generated.resources.ic_trash
 import teecclesia.designsystem.generated.resources.manage_deacons_school_levels
 import teecclesia.designsystem.generated.resources.manage_deacons_school_years
+import teecclesia.designsystem.generated.resources.materials_storage_usage
+import teecclesia.designsystem.generated.resources.materials_storage_usage_desc
 import teecclesia.designsystem.generated.resources.quick_actions
 import teecclesia.designsystem.generated.resources.search_users
 import teecclesia.designsystem.generated.resources.search_users_desc
@@ -192,6 +195,13 @@ private fun AdminControlContent(
                     title = stringResource(Res.string.exam_managers),
                     description = stringResource(Res.string.exam_managers_desc),
                     onClick = listener::onClickExamManagers
+                )
+
+                DashboardItemRow(
+                    icon = painterResource(Res.drawable.ic_folder),
+                    title = stringResource(Res.string.materials_storage_usage),
+                    description = stringResource(Res.string.materials_storage_usage_desc),
+                    onClick = listener::onClickMaterialsStorage
                 )
             }
 
@@ -540,6 +550,7 @@ private fun AdminControlContentPreview() = Theme {
             override fun onClickManageDeaconsLevels() {}
             override fun onClickManageDeaconsYears() {}
             override fun onClickExamManagers() {}
+            override fun onClickMaterialsStorage() {}
             override fun onClickEditSuggestions() {}
             override fun onClickAttendance() {}
             override fun onRefresh() {}

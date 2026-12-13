@@ -9,6 +9,7 @@ data class ExamManager(
     val email: String?,
     val imageUrl: String?,
     val canManageExams: Boolean,
+    val canManageMaterials: Boolean,
     val canManageAllExamLevels: Boolean,
     val responsibleDeaconsSchoolLevels: List<ExamManagerLevelSummary>
 )

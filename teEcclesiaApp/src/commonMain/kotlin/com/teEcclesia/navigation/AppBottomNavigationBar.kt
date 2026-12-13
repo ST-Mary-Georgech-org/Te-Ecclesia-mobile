@@ -35,12 +35,12 @@ import com.teEcclesia.identity.api.MyAttendanceRoute
 import com.teEcclesia.identity.api.ProfileRoute
 import com.teEcclesia.identity.api.RegistrationRequestsRoute
 import com.teEcclesia.identity.domain.model.NavigationPermissions
+import com.teEcclesia.materials.api.MyMaterialsRoute
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import teecclesia.designsystem.generated.resources.Res
 import teecclesia.designsystem.generated.resources.admin
 import teecclesia.designsystem.generated.resources.attendance
-import teecclesia.designsystem.generated.resources.exams
 import teecclesia.designsystem.generated.resources.ic_calendar
 import teecclesia.designsystem.generated.resources.ic_document
 import teecclesia.designsystem.generated.resources.ic_folder
@@ -50,6 +50,7 @@ import teecclesia.designsystem.generated.resources.ic_user_settings
 import teecclesia.designsystem.generated.resources.my_attendance
 import teecclesia.designsystem.generated.resources.profile
 import teecclesia.designsystem.generated.resources.requests
+import teecclesia.designsystem.generated.resources.study_tab_title
 
 @Composable
 fun BoxScope.AppBottomNavigationBar(
@@ -126,12 +127,13 @@ fun BoxScope.AppBottomNavigationBar(
                         )
                     }
 
-                    if (permissions.hasExamsAccess) {
-                        val targetRoute = if (permissions.canManageExams) AdminExamLevelsRoute else MyExamsRoute
+                    if (permissions.hasDeaconsStudyAccess) {
+                        val canManageStudy = permissions.canManageExams || permissions.canManageMaterials
+                        val targetRoute = if (canManageStudy) AdminExamLevelsRoute else MyExamsRoute
                         bottomNavigationItem(
                             selectedIcon = painterResource(Res.drawable.ic_school),
                             notSelectedIcon = painterResource(Res.drawable.ic_school),
-                            title = stringResource(Res.string.exams),
+                            title = stringResource(Res.string.study_tab_title),
                             entry = {
                                 interactionListener.resetToRoute(targetRoute)
                             }
@@ -182,8 +184,9 @@ private fun getBottomNavRoutes(permissions: NavigationPermissions): List<NavKey>
     if (permissions.isAdmin) items.add(AdminControlRoute)
     if (permissions.hasAttendanceAccess && !permissions.isAdmin) items.add(AttendanceServicesRoute)
     if (permissions.hasRequestsAccess) items.add(RegistrationRequestsRoute)
-    if (permissions.hasExamsAccess) {
-        if (permissions.canManageExams) items.add(AdminExamLevelsRoute) else items.add(MyExamsRoute)
+    if (permissions.hasDeaconsStudyAccess) {
+        val canManageStudy = permissions.canManageExams || permissions.canManageMaterials
+        if (canManageStudy) items.add(AdminExamLevelsRoute) else items.add(MyExamsRoute)
     }
     if (!permissions.isAdmin) items.add(MyAttendanceRoute)
     items.add(ProfileRoute)
@@ -195,12 +198,16 @@ private fun getSelectedNavigationIndex(
     permissions: NavigationPermissions
 ): Int {
     val items = getBottomNavRoutes(permissions)
+    val canManageStudy = permissions.canManageExams || permissions.canManageMaterials
+    val hasStudentStudy = permissions.hasStudentExamsAccess || permissions.hasReadableMaterialsAccess
     val effectiveRoute = if (
-        permissions.canManageExams &&
-        permissions.hasStudentExamsAccess &&
-        route is MyExamsRoute
+        canManageStudy &&
+        hasStudentStudy &&
+        (route is MyExamsRoute || route is MyMaterialsRoute)
     ) {
         AdminExamLevelsRoute
+    } else if (route is MyMaterialsRoute) {
+        MyExamsRoute
     } else {
         route
     }

@@ -46,6 +46,10 @@ kotlin {
                 implementation(projects.exams.examsDomain)
                 implementation(projects.exams.examsApi)
                 implementation(projects.exams.examsPresentation)
+                implementation(projects.materials.materialsData)
+                implementation(projects.materials.materialsDomain)
+                implementation(projects.materials.materialsApi)
+                implementation(projects.materials.materialsPresentation)
                 implementation(libs.kmpnotifier)
                 api(projects.logging)
             }

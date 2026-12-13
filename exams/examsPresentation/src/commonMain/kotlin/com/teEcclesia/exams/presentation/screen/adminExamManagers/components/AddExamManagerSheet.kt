@@ -233,6 +233,7 @@ private fun AddExamManagerSheetContentPreview() {
                     email = null,
                     imageUrl = null,
                     canManageExams = true,
+                    canManageMaterials = true,
                     canManageAllExamLevels = true,
                     responsibleDeaconsSchoolLevels = emptyList()
                 ),
@@ -245,6 +246,7 @@ private fun AddExamManagerSheetContentPreview() {
                     email = null,
                     imageUrl = null,
                     canManageExams = false,
+                    canManageMaterials = false,
                     canManageAllExamLevels = false,
                     responsibleDeaconsSchoolLevels = emptyList()
                 )

@@ -15,6 +15,7 @@ data class AdminExamManagersUiState(
     val isLevelsError: Boolean = false,
     val editingManager: ExamManager? = null,
     val editCanManageExams: Boolean = false,
+    val editCanManageMaterials: Boolean = false,
     val editCanManageAllLevels: Boolean = false,
     val editSelectedLevelIds: Set<Long> = emptySet(),
     val isSavingPermissions: Boolean = false,
@@ -27,7 +28,7 @@ data class AdminExamManagersUiState(
 )
 
 fun AdminExamManagersUiState.isEditLevelsRequiredError(): Boolean {
-    return editCanManageExams && !editCanManageAllLevels && editSelectedLevelIds.isEmpty()
+    return (editCanManageExams || editCanManageMaterials) && !editCanManageAllLevels && editSelectedLevelIds.isEmpty()
 }
 
 fun AdminExamManagersUiState.isSavePermissionsEnabled(): Boolean {

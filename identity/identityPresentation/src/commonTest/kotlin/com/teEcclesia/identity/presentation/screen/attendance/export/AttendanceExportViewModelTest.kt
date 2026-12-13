@@ -257,8 +257,9 @@ class AttendanceExportViewModelTest {
         override fun getResponsibleStageIds(): List<Long> = emptyList()
         override fun getResponsibleYearIds(): List<Long> = emptyList()
         override fun saveKhademAuthorizationDetails(stageId: Long?, yearId: Long?, responsibleStageIds: List<Long>, responsibleYearIds: List<Long>) {}
-        override fun saveExamAuthorizationDetails(canManageExams: Boolean, canManageAllExamLevels: Boolean, responsibleDeaconsLevelIds: List<Long>) {}
+        override fun saveExamAuthorizationDetails(canManageExams: Boolean, canManageMaterials: Boolean, canManageAllExamLevels: Boolean, responsibleDeaconsLevelIds: List<Long>) {}
         override fun canManageExams(): Boolean = false
+        override fun canManageMaterials(): Boolean = false
         override fun canManageAllExamLevels(): Boolean = false
         override fun getResponsibleDeaconsLevelIds(): List<Long> = emptyList()
         override fun saveDeaconsSchoolDetails(isEnrolled: Boolean, hasLevel: Boolean, hasYear: Boolean) {}
@@ -270,8 +271,11 @@ class AttendanceExportViewModelTest {
                 hasRequestsAccess = false,
                 hasAttendanceAccess = true,
                 canManageExams = false,
+                canManageMaterials = false,
+                hasReadableMaterialsAccess = false,
                 hasStudentExamsAccess = false,
-                hasExamsAccess = false
+                hasExamsAccess = false,
+                hasDeaconsStudyAccess = false
             )
         )
     }

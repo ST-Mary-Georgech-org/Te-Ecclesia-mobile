@@ -48,8 +48,8 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import teecclesia.designsystem.generated.resources.Res
-import teecclesia.designsystem.generated.resources.admin_exam_levels
 import teecclesia.designsystem.generated.resources.exam_managers
+import teecclesia.designsystem.generated.resources.study_management
 import teecclesia.designsystem.generated.resources.exams_count
 import teecclesia.designsystem.generated.resources.failed_to_load_levels
 import teecclesia.designsystem.generated.resources.ic_arrow_right
@@ -93,7 +93,7 @@ private fun AdminExamLevelsContent(
                 .navigationBarsPadding()
         ) {
             ScreenHeader(
-                title = stringResource(Res.string.admin_exam_levels),
+                title = stringResource(Res.string.study_management),
                 trailingContent = if (state.isAdmin) {
                     {
                         IconButton(onClick = listener::onClickExamManagers) {
