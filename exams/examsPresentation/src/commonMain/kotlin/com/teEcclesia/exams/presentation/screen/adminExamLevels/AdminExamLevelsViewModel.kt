@@ -79,7 +79,8 @@ class AdminExamLevelsViewModel(
                 updateState {
                     it.copy(
                         isAdmin = permissions.isAdmin,
-                        showRoleSwitcher = permissions.canManageExams && permissions.hasStudentExamsAccess
+                        showRoleSwitcher = (permissions.canManageExams || permissions.canManageMaterials) &&
+                            (permissions.hasStudentExamsAccess || permissions.hasReadableMaterialsAccess)
                     )
                 }
             }

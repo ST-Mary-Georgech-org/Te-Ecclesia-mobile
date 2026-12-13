@@ -32,6 +32,7 @@ import org.jetbrains.compose.resources.stringResource
 import teecclesia.designsystem.generated.resources.Res
 import teecclesia.designsystem.generated.resources.can_manage_all_exam_levels_label
 import teecclesia.designsystem.generated.resources.can_manage_exams_label
+import teecclesia.designsystem.generated.resources.can_manage_materials_label
 import teecclesia.designsystem.generated.resources.cancel
 import teecclesia.designsystem.generated.resources.edit_exam_manager_permissions
 import teecclesia.designsystem.generated.resources.error_exam_manager_levels_required
@@ -44,6 +45,7 @@ import teecclesia.designsystem.generated.resources.select_responsible_exam_level
 fun EditExamManagerPermissionsSheet(
     manager: ExamManager?,
     canManageExams: Boolean,
+    canManageMaterials: Boolean,
     canManageAllLevels: Boolean,
     selectedLevelIds: Set<Long>,
     availableLevels: List<LookupResponse>,
@@ -53,6 +55,7 @@ fun EditExamManagerPermissionsSheet(
     isSaveEnabled: Boolean,
     showLevelsRequiredError: Boolean,
     onCanManageExamsChange: (Boolean) -> Unit,
+    onCanManageMaterialsChange: (Boolean) -> Unit,
     onCanManageAllLevelsChange: (Boolean) -> Unit,
     onToggleLevel: (LookupResponse) -> Unit,
     onRetryLoadLevels: () -> Unit,
@@ -68,6 +71,7 @@ fun EditExamManagerPermissionsSheet(
             EditExamManagerPermissionsSheetContent(
                 manager = manager,
                 canManageExams = canManageExams,
+                canManageMaterials = canManageMaterials,
                 canManageAllLevels = canManageAllLevels,
                 selectedLevelIds = selectedLevelIds,
                 availableLevels = availableLevels,
@@ -77,6 +81,7 @@ fun EditExamManagerPermissionsSheet(
                 isSaveEnabled = isSaveEnabled,
                 showLevelsRequiredError = showLevelsRequiredError,
                 onCanManageExamsChange = onCanManageExamsChange,
+                onCanManageMaterialsChange = onCanManageMaterialsChange,
                 onCanManageAllLevelsChange = onCanManageAllLevelsChange,
                 onToggleLevel = onToggleLevel,
                 onRetryLoadLevels = onRetryLoadLevels,
@@ -91,6 +96,7 @@ fun EditExamManagerPermissionsSheet(
 fun EditExamManagerPermissionsSheetContent(
     manager: ExamManager,
     canManageExams: Boolean,
+    canManageMaterials: Boolean,
     canManageAllLevels: Boolean,
     selectedLevelIds: Set<Long>,
     availableLevels: List<LookupResponse>,
@@ -100,6 +106,7 @@ fun EditExamManagerPermissionsSheetContent(
     isSaveEnabled: Boolean,
     showLevelsRequiredError: Boolean,
     onCanManageExamsChange: (Boolean) -> Unit,
+    onCanManageMaterialsChange: (Boolean) -> Unit,
     onCanManageAllLevelsChange: (Boolean) -> Unit,
     onToggleLevel: (LookupResponse) -> Unit,
     onRetryLoadLevels: () -> Unit,
@@ -142,7 +149,13 @@ fun EditExamManagerPermissionsSheetContent(
             onCheckedChange = onCanManageExamsChange
         )
 
-        if (canManageExams) {
+        LabeledToggleRow(
+            label = stringResource(Res.string.can_manage_materials_label),
+            checked = canManageMaterials,
+            onCheckedChange = onCanManageMaterialsChange
+        )
+
+        if (canManageExams || canManageMaterials) {
             LabeledToggleRow(
                 label = stringResource(Res.string.can_manage_all_exam_levels_label),
                 checked = canManageAllLevels,
@@ -293,10 +306,12 @@ private fun EditExamManagerPermissionsSheetContentPreview() {
                 email = null,
                 imageUrl = null,
                 canManageExams = true,
+                canManageMaterials = true,
                 canManageAllExamLevels = false,
                 responsibleDeaconsSchoolLevels = emptyList()
             ),
             canManageExams = true,
+            canManageMaterials = true,
             canManageAllLevels = false,
             selectedLevelIds = setOf(1L),
             availableLevels = listOf(
@@ -309,6 +324,7 @@ private fun EditExamManagerPermissionsSheetContentPreview() {
             isSaveEnabled = true,
             showLevelsRequiredError = false,
             onCanManageExamsChange = {},
+            onCanManageMaterialsChange = {},
             onCanManageAllLevelsChange = {},
             onToggleLevel = {},
             onRetryLoadLevels = {},

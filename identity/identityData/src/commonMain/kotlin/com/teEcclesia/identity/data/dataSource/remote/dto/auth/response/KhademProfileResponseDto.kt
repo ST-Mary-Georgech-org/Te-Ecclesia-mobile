@@ -20,6 +20,8 @@ data class KhademProfileResponseDto(
     val responsibleYears: List<LookupResponseDto> = emptyList(),
     @SerialName("canManageExams")
     val canManageExams: Boolean = false,
+    @SerialName("canManageMaterials")
+    val canManageMaterials: Boolean = false,
     @SerialName("canManageAllExamLevels")
     val canManageAllExamLevels: Boolean = false,
     @SerialName("responsibleDeaconsSchoolLevels")
@@ -33,6 +35,7 @@ fun KhademProfileResponseDto.toDomain() = KhademProfileResponse(
     responsibleStages = responsibleStages.map { it.toDomain() },
     responsibleYears = responsibleYears.map { it.toDomain() },
     canManageExams = canManageExams,
+    canManageMaterials = canManageMaterials,
     canManageAllExamLevels = canManageAllExamLevels,
     responsibleDeaconsSchoolLevels = responsibleDeaconsSchoolLevels.map { it.toDomain() }
 )

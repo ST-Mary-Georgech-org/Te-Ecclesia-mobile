@@ -88,7 +88,7 @@ fun ExamManagerCard(
             )
         }
 
-        if (manager.canManageExams) {
+        if (manager.canManageExams || manager.canManageMaterials) {
             if (manager.canManageAllExamLevels) {
                 ExamTagBadge(
                     text = stringResource(Res.string.all_exam_levels_badge),
@@ -131,6 +131,7 @@ private fun ExamManagerCardPreview() {
                 email = null,
                 imageUrl = null,
                 canManageExams = true,
+                canManageMaterials = true,
                 canManageAllExamLevels = false,
                 responsibleDeaconsSchoolLevels = listOf(
                     ExamManagerLevelSummary(1L, "المستوى الأول"),

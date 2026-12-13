@@ -3,8 +3,8 @@ package com.teEcclesia.exams.presentation.screen.adminExamLevels
 import com.teEcclesia.exams.domain.model.DeaconsSchoolLevelWithExamCount
 import org.jetbrains.compose.resources.StringResource
 import teecclesia.designsystem.generated.resources.Res
-import teecclesia.designsystem.generated.resources.admin_exam_levels
-import teecclesia.designsystem.generated.resources.my_exams
+import teecclesia.designsystem.generated.resources.my_study
+import teecclesia.designsystem.generated.resources.study_management
 
 data class AdminExamLevelsUiState(
     val levels: List<DeaconsSchoolLevelWithExamCount> = emptyList(),
@@ -18,8 +18,8 @@ data class AdminExamLevelsUiState(
 
 fun ExamsRoleTab.toLabelResource(): StringResource {
     return when (this) {
-        ExamsRoleTab.MANAGE_EXAMS -> Res.string.admin_exam_levels
-        ExamsRoleTab.MY_EXAMS -> Res.string.my_exams
+        ExamsRoleTab.MANAGE_EXAMS -> Res.string.study_management
+        ExamsRoleTab.MY_EXAMS -> Res.string.my_study
     }
 }
 

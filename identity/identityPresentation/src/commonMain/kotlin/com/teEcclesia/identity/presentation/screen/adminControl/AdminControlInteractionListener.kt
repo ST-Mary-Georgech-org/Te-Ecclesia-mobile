@@ -10,6 +10,7 @@ interface AdminControlInteractionListener {
     fun onClickManageDeaconsLevels()
     fun onClickManageDeaconsYears()
     fun onClickExamManagers()
+    fun onClickMaterialsStorage()
     fun onClickEditSuggestions()
     fun onClickAttendance()
     fun onRefresh()

@@ -12,6 +12,7 @@ interface AdminExamManagersInteractionListener {
     fun onClickManager(manager: ExamManager)
     fun onDismissEditSheet()
     fun onEditCanManageExamsChange(enabled: Boolean)
+    fun onEditCanManageMaterialsChange(enabled: Boolean)
     fun onEditCanManageAllLevelsChange(allLevels: Boolean)
     fun onToggleEditLevel(level: LookupResponse)
     fun onRetryLoadLevels()

@@ -8,6 +8,7 @@ import com.teEcclesia.exams.api.StudentExamResultRoute
 import com.teEcclesia.identity.api.ProfileRoute
 import com.teEcclesia.identity.api.RegistrationRequestsRoute
 import com.teEcclesia.identity.api.ReviewAndEditRequestRoute
+import com.teEcclesia.materials.api.MaterialDetailsRoute
 import com.teEcclesia.notifications.api.NotificationsRoute
 import com.teEcclesia.notifications.domain.model.NotificationType
 import kotlinx.coroutines.CoroutineExceptionHandler
@@ -30,6 +31,23 @@ fun handleNotificationClick(
 
     coroutineScope.launch(exceptionHandler) {
         when {
+            action == "MATERIAL_PUBLISHED" -> {
+                val materialId = (data["materialId"] as? String)?.toLongOrNull()
+                    ?: (data["materialId"] as? Number)?.toLong()
+                val materialTitle = (data["materialTitle"] as? String).orEmpty()
+                if (materialId != null) {
+                    effector.resetTo(
+                        listOf(
+                            MyExamsRoute,
+                            MaterialDetailsRoute(materialId = materialId, materialTitle = materialTitle)
+                        ),
+                        forceNavigate = true
+                    )
+                } else {
+                    effector.resetTo(MyExamsRoute, forceNavigate = true)
+                }
+            }
+
             action == "EXAM_RESULT" -> {
                 val examId = (data["examId"] as? String)?.toLongOrNull()
                     ?: (data["examId"] as? Number)?.toLong()

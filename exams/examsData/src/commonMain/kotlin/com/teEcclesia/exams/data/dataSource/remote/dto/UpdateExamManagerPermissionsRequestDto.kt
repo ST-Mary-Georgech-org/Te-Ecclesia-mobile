@@ -8,6 +8,8 @@ import kotlinx.serialization.Serializable
 data class UpdateExamManagerPermissionsRequestDto(
     @SerialName("canManageExams")
     val canManageExams: Boolean,
+    @SerialName("canManageMaterials")
+    val canManageMaterials: Boolean,
     @SerialName("canManageAllExamLevels")
     val canManageAllExamLevels: Boolean,
     @SerialName("responsibleDeaconsSchoolLevelIds")
@@ -16,6 +18,7 @@ data class UpdateExamManagerPermissionsRequestDto(
 
 fun UpdateExamManagerPermissionsParam.toDto() = UpdateExamManagerPermissionsRequestDto(
     canManageExams = canManageExams,
+    canManageMaterials = canManageMaterials,
     canManageAllExamLevels = canManageAllExamLevels,
     responsibleDeaconsSchoolLevelIds = responsibleDeaconsSchoolLevelIds
 )

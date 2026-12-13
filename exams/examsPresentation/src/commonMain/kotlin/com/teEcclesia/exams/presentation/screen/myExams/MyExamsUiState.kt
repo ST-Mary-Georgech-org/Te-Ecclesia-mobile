@@ -21,6 +21,9 @@ import teecclesia.designsystem.generated.resources.status_submitted
 import teecclesia.designsystem.generated.resources.status_upcoming
 
 data class MyExamsUiState(
+    val selectedStudyTab: StudyTab = StudyTab.MATERIALS,
+    val showMaterialsTab: Boolean = true,
+    val showExamsTab: Boolean = true,
     val exams: List<StudentExamSummary> = emptyList(),
     val pendingDrafts: List<LocalExamDraft> = emptyList(),
     val retryingAttemptIds: Set<String> = emptySet(),

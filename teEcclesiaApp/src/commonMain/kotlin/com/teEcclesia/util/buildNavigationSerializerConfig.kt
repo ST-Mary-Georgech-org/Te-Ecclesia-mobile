@@ -46,6 +46,12 @@ import com.teEcclesia.identity.api.EditSuggestionsRoute
 import com.teEcclesia.identity.api.DeaconsSchoolLevelsSettingsRoute
 import com.teEcclesia.identity.api.DeaconsSchoolYearsSettingsRoute
 import com.teEcclesia.identity.api.ViewProfileDetailsRoute
+import com.teEcclesia.materials.api.AdminLevelActivityLogRoute
+import com.teEcclesia.materials.api.AdminMaterialEditorRoute
+import com.teEcclesia.materials.api.AdminMaterialInsightsRoute
+import com.teEcclesia.materials.api.AdminStorageUsageRoute
+import com.teEcclesia.materials.api.MaterialDetailsRoute
+import com.teEcclesia.materials.api.MyMaterialsRoute
 import com.teEcclesia.notifications.api.NotificationsRoute
 import com.teEcclesia.notifications.api.SendNotificationRoute
 import kotlinx.serialization.modules.SerializersModule
@@ -99,6 +105,12 @@ fun buildNavigationSerializerConfig(): SavedStateConfiguration = SavedStateConfi
             subclass(AdminImportDirectGradesRoute::class, AdminImportDirectGradesRoute.serializer())
             subclass(AdminImportQuestionsRoute::class, AdminImportQuestionsRoute.serializer())
             subclass(StudentExamResultRoute::class, StudentExamResultRoute.serializer())
+            subclass(MyMaterialsRoute::class, MyMaterialsRoute.serializer())
+            subclass(MaterialDetailsRoute::class, MaterialDetailsRoute.serializer())
+            subclass(AdminMaterialEditorRoute::class, AdminMaterialEditorRoute.serializer())
+            subclass(AdminMaterialInsightsRoute::class, AdminMaterialInsightsRoute.serializer())
+            subclass(AdminLevelActivityLogRoute::class, AdminLevelActivityLogRoute.serializer())
+            subclass(AdminStorageUsageRoute::class, AdminStorageUsageRoute.serializer())
             subclass(ForceUpdateRoute::class, ForceUpdateRoute.serializer())
         }
     }

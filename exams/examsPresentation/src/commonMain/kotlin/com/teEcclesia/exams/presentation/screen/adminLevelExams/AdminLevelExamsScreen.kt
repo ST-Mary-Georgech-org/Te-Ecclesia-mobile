@@ -3,6 +3,7 @@ package com.teEcclesia.exams.presentation.screen.adminLevelExams
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
@@ -51,7 +52,9 @@ import com.teEcclesia.exams.presentation.shared.components.LessonPickerSheet
 import com.teEcclesia.exams.presentation.shared.components.QuestionTypePickerSheet
 import com.teEcclesia.exams.presentation.shared.components.TopicPickerSheet
 import com.teEcclesia.exams.presentation.shared.mapper.formatScore
+import com.teEcclesia.materials.api.MaterialsFeatureApi
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import teecclesia.designsystem.generated.resources.Res
@@ -82,42 +85,51 @@ fun AdminLevelExamsScreen(
     levelName: String,
     viewModel: AdminLevelExamsViewModel = koinViewModel(
         parameters = { parametersOf(levelId, levelName) }
-    )
+    ),
+    materialsFeatureApi: MaterialsFeatureApi = koinInject()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    AdminLevelExamsContent(state = state, listener = viewModel)
+    AdminLevelExamsContent(
+        state = state,
+        listener = viewModel,
+        materialsTabContent = {
+            materialsFeatureApi.AdminLevelMaterialsTabContent(
+                levelId = state.levelId,
+                levelName = state.levelName,
+                modifier = Modifier.weight(1f)
+            )
+        }
+    )
 }
 
 @Composable
 private fun AdminLevelExamsContent(
     state: AdminLevelExamsUiState,
-    listener: AdminLevelExamsInteractionListener
+    listener: AdminLevelExamsInteractionListener,
+    materialsTabContent: @Composable ColumnScope.() -> Unit
 ) {
     val isRefreshing = when (state.selectedTab) {
+        AdminLevelTab.MATERIALS -> false
         AdminLevelTab.EXAMS -> state.isRefreshing
         AdminLevelTab.QUESTION_BANK -> state.isRefreshingBank
     }
 
-    PullToRefresh(
-        isRefreshing = isRefreshing,
-        onRefresh = listener::onReload,
-        modifier = Modifier.fillMaxSize()
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Theme.colorScheme.background)
+            .statusBarsPadding()
+            .navigationBarsPadding()
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(Theme.colorScheme.background)
-                .statusBarsPadding()
-                .navigationBarsPadding()
-        ) {
-            ScreenHeader(
-                title = state.levelName,
-                onClickBack = listener::onClickBack,
-                onAddClick = listener::onClickPrimaryAdd
-            )
+        ScreenHeader(
+            title = state.levelName,
+            onClickBack = listener::onClickBack,
+            onAddClick = listener::onClickPrimaryAdd
+        )
 
+        if (state.availableTabs.size > 1) {
             AppSegmentedControl(
-                options = AdminLevelTab.entries,
+                options = state.availableTabs,
                 selectedOption = state.selectedTab,
                 onOptionSelected = listener::onSelectTab,
                 getName = { toLabelResource() },
@@ -125,18 +137,32 @@ private fun AdminLevelExamsContent(
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 4.dp)
             )
+        }
 
-            when (state.selectedTab) {
-                AdminLevelTab.EXAMS -> AdminExamsTabContent(
+        when (state.selectedTab) {
+            AdminLevelTab.MATERIALS -> materialsTabContent()
+
+            AdminLevelTab.EXAMS -> PullToRefresh(
+                isRefreshing = isRefreshing,
+                onRefresh = listener::onReload,
+                modifier = Modifier.weight(1f)
+            ) {
+                AdminExamsTabContent(
                     state = state,
                     listener = listener,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.fillMaxSize()
                 )
+            }
 
-                AdminLevelTab.QUESTION_BANK -> AdminQuestionBankTabContent(
+            AdminLevelTab.QUESTION_BANK -> PullToRefresh(
+                isRefreshing = isRefreshing,
+                onRefresh = listener::onReload,
+                modifier = Modifier.weight(1f)
+            ) {
+                AdminQuestionBankTabContent(
                     state = state,
                     listener = listener,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.fillMaxSize()
                 )
             }
         }
@@ -483,7 +509,8 @@ private fun AdminLevelExamsScreenPreview() {
                 override fun onClickManageTopics() = Unit
                 override fun onClickExportLevelExcel() = Unit
                 override fun onClickImportQuestions() = Unit
-            }
+            },
+            materialsTabContent = {}
         )
     }
 }

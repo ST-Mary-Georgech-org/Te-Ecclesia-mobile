@@ -27,6 +27,8 @@ class MyExamsViewModel(
 ) : BaseViewModel<MyExamsUiState>(MyExamsUiState()),
     MyExamsInteractionListener {
 
+    private var hasLoadedExams = false
+
     private val paginator = createPaginator(
         initialKey = 0,
         loadPage = { page ->
@@ -74,16 +76,32 @@ class MyExamsViewModel(
 
     init {
         observePermissions()
-        paginator.loadNextItems()
         listenForExamSubmitted()
-        syncPendingSubmissions(showErrorSnackbar = false)
     }
 
     private fun observePermissions() {
         viewModelScope.launch {
             authorizationService.observeNavigationPermissions().collectLatest { permissions ->
-                updateState {
-                    it.copy(showRoleSwitcher = permissions.canManageExams && permissions.hasStudentExamsAccess)
+                val showMaterials = permissions.hasReadableMaterialsAccess
+                val showExams = permissions.hasStudentExamsAccess
+                val canManageAny = permissions.canManageExams || permissions.canManageMaterials
+                updateState { current ->
+                    val nextTab = when {
+                        current.selectedStudyTab == StudyTab.MATERIALS && !showMaterials && showExams -> StudyTab.EXAMS
+                        current.selectedStudyTab == StudyTab.EXAMS && !showExams && showMaterials -> StudyTab.MATERIALS
+                        else -> current.selectedStudyTab
+                    }
+                    current.copy(
+                        selectedStudyTab = nextTab,
+                        showMaterialsTab = showMaterials,
+                        showExamsTab = showExams,
+                        showRoleSwitcher = canManageAny && (showMaterials || showExams)
+                    )
+                }
+                if (showExams && !hasLoadedExams) {
+                    hasLoadedExams = true
+                    paginator.loadNextItems()
+                    syncPendingSubmissions(showErrorSnackbar = false)
                 }
             }
         }
@@ -148,6 +166,10 @@ class MyExamsViewModel(
                 }
             }
         }
+    }
+
+    override fun onSelectStudyTab(tab: StudyTab) {
+        updateState { it.copy(selectedStudyTab = tab) }
     }
 
     override fun onClickTakeExam(exam: StudentExamSummary) {

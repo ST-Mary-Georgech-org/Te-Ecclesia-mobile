@@ -21,6 +21,8 @@ import com.teEcclesia.exams.presentation.screen.adminImportQuestions.AdminImport
 import com.teEcclesia.exams.presentation.screen.manageTopics.ManageTopicsViewModel.Companion.TOPICS_UPDATED
 import com.teEcclesia.designsystem.utils.ExcelFileSaver
 import com.teEcclesia.exams.presentation.util.toPagedData
+import com.teEcclesia.identity.domain.service.AuthorizationService
+import com.teEcclesia.materials.api.AdminMaterialEditorRoute
 import com.teEcclesia.shared.domain.utils.PageQuery
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -38,13 +40,15 @@ import teecclesia.designsystem.generated.resources.question_deleted_successfully
 class AdminLevelExamsViewModel(
     private val levelId: Long,
     private val levelName: String,
-    private val examRepository: ExamRepository
+    private val examRepository: ExamRepository,
+    private val authorizationService: AuthorizationService
 ) : BaseViewModel<AdminLevelExamsUiState>(
     AdminLevelExamsUiState(levelId = levelId, levelName = levelName)
 ),
     AdminLevelExamsInteractionListener {
 
     private var searchDebounceJob: Job? = null
+    private var hasLoadedExams = false
 
     private val examsPaginator = createPaginator(
         initialKey = 0,
@@ -160,9 +164,31 @@ class AdminLevelExamsViewModel(
     )
 
     init {
-        examsPaginator.loadNextItems()
+        observePermissions()
         loadTopics()
         listenForNavigationResults()
+    }
+
+    private fun observePermissions() {
+        viewModelScope.launch {
+            authorizationService.observeNavigationPermissions().collectLatest { permissions ->
+                val tabs = buildList {
+                    if (permissions.canManageMaterials) add(AdminLevelTab.MATERIALS)
+                    if (permissions.canManageExams) {
+                        add(AdminLevelTab.EXAMS)
+                        add(AdminLevelTab.QUESTION_BANK)
+                    }
+                }.ifEmpty { listOf(AdminLevelTab.EXAMS, AdminLevelTab.QUESTION_BANK) }
+                updateState { current ->
+                    val nextTab = if (current.selectedTab in tabs) current.selectedTab else tabs.first()
+                    current.copy(availableTabs = tabs, selectedTab = nextTab)
+                }
+                if (permissions.canManageExams && !hasLoadedExams) {
+                    hasLoadedExams = true
+                    examsPaginator.loadNextItems()
+                }
+            }
+        }
     }
 
     private fun loadTopics() {
@@ -252,6 +278,9 @@ class AdminLevelExamsViewModel(
 
     override fun onClickPrimaryAdd() {
         when (state.value.selectedTab) {
+            AdminLevelTab.MATERIALS -> navigate(
+                AdminMaterialEditorRoute(levelId = levelId, levelName = levelName, materialId = null)
+            )
             AdminLevelTab.EXAMS -> navigate(AddExamRoute(levelId = levelId, levelName = levelName))
             AdminLevelTab.QUESTION_BANK -> navigate(
                 AddEditBankQuestionRoute(levelId = levelId, levelName = levelName, questionId = null)
@@ -289,6 +318,7 @@ class AdminLevelExamsViewModel(
 
     override fun onReload() {
         when (state.value.selectedTab) {
+            AdminLevelTab.MATERIALS -> Unit
             AdminLevelTab.EXAMS -> {
                 updateState { it.copy(isRefreshing = true, isError = false) }
                 examsPaginator.reset()

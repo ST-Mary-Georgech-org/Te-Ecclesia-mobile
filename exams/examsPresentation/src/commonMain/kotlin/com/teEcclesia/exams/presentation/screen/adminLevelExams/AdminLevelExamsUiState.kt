@@ -18,6 +18,7 @@ import teecclesia.designsystem.generated.resources.status_upcoming
 data class AdminLevelExamsUiState(
     val levelId: Long = 0L,
     val levelName: String = "",
+    val availableTabs: List<AdminLevelTab> = listOf(AdminLevelTab.EXAMS, AdminLevelTab.QUESTION_BANK),
     val selectedTab: AdminLevelTab = AdminLevelTab.EXAMS,
     val exams: List<AdminExamSummary> = emptyList(),
     val isLoading: Boolean = false,
