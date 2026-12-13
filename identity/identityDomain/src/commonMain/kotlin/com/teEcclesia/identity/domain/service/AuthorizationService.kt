@@ -66,11 +66,13 @@ class AuthorizationService(private val authenticationRepository: AuthenticationR
 
     fun saveExamAuthorizationDetails(
         canManageExams: Boolean,
+        canManageMaterials: Boolean,
         canManageAllExamLevels: Boolean,
         responsibleDeaconsLevelIds: List<Long>
     ) {
         authenticationRepository.saveExamAuthorizationDetails(
             canManageExams = canManageExams,
+            canManageMaterials = canManageMaterials,
             canManageAllExamLevels = canManageAllExamLevels,
             responsibleDeaconsLevelIds = responsibleDeaconsLevelIds
         )
@@ -79,6 +81,15 @@ class AuthorizationService(private val authenticationRepository: AuthenticationR
     fun canManageExams(): Boolean {
         val role = getUserRole()
         return role == UserRole.ADMIN || (role == UserRole.KHADEM && authenticationRepository.canManageExams())
+    }
+
+    fun canManageMaterials(): Boolean {
+        val role = getUserRole()
+        return role == UserRole.ADMIN || (role == UserRole.KHADEM && authenticationRepository.canManageMaterials())
+    }
+
+    fun hasReadableMaterialsAccess(): Boolean {
+        return authenticationRepository.observeNavigationPermissions().value.hasReadableMaterialsAccess
     }
 
     fun canManageAllExamLevels(): Boolean =

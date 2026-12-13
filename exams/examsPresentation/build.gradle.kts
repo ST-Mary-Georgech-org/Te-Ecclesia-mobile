@@ -14,6 +14,7 @@ kotlin {
                 implementation(projects.designSystem)
                 implementation(projects.exams.examsDomain)
                 implementation(projects.exams.examsApi)
+                implementation(projects.materials.materialsApi)
                 implementation(projects.identity.identityDomain)
                 implementation(projects.lookups.lookupsDomain)
                 implementation(projects.shared.sharedDomain)

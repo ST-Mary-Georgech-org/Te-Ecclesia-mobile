@@ -149,6 +149,7 @@ private fun AdminExamManagersContent(
     EditExamManagerPermissionsSheet(
         manager = state.editingManager,
         canManageExams = state.editCanManageExams,
+        canManageMaterials = state.editCanManageMaterials,
         canManageAllLevels = state.editCanManageAllLevels,
         selectedLevelIds = state.editSelectedLevelIds,
         availableLevels = state.availableLevels,
@@ -158,6 +159,7 @@ private fun AdminExamManagersContent(
         isSaveEnabled = state.isSavePermissionsEnabled(),
         showLevelsRequiredError = state.isEditLevelsRequiredError(),
         onCanManageExamsChange = listener::onEditCanManageExamsChange,
+        onCanManageMaterialsChange = listener::onEditCanManageMaterialsChange,
         onCanManageAllLevelsChange = listener::onEditCanManageAllLevelsChange,
         onToggleLevel = listener::onToggleEditLevel,
         onRetryLoadLevels = listener::onRetryLoadLevels,
@@ -197,6 +199,7 @@ private fun AdminExamManagersScreenPreview() {
                         email = null,
                         imageUrl = null,
                         canManageExams = true,
+                        canManageMaterials = true,
                         canManageAllExamLevels = false,
                         responsibleDeaconsSchoolLevels = listOf(
                             ExamManagerLevelSummary(1L, "المستوى الأول")
@@ -213,6 +216,7 @@ private fun AdminExamManagersScreenPreview() {
                 override fun onClickManager(manager: ExamManager) = Unit
                 override fun onDismissEditSheet() = Unit
                 override fun onEditCanManageExamsChange(enabled: Boolean) = Unit
+                override fun onEditCanManageMaterialsChange(enabled: Boolean) = Unit
                 override fun onEditCanManageAllLevelsChange(allLevels: Boolean) = Unit
                 override fun onToggleEditLevel(level: LookupResponse) = Unit
                 override fun onRetryLoadLevels() = Unit

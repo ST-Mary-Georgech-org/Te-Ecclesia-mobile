@@ -27,7 +27,8 @@ val examsPresentationModule = module {
         AdminLevelExamsViewModel(
             levelId = levelId,
             levelName = levelName,
-            examRepository = get()
+            examRepository = get(),
+            authorizationService = get()
         )
     }
     viewModel { params ->

@@ -8,6 +8,8 @@ import kotlinx.serialization.Serializable
 data class AdminKhademProfileRequestDto(
     @SerialName("canManageExams")
     val canManageExams: Boolean,
+    @SerialName("canManageMaterials")
+    val canManageMaterials: Boolean,
     @SerialName("canManageAllExamLevels")
     val canManageAllExamLevels: Boolean,
     @SerialName("responsibleDeaconsSchoolLevelIds")
@@ -16,6 +18,7 @@ data class AdminKhademProfileRequestDto(
 
 fun AdminKhademProfileRequest.toDto() = AdminKhademProfileRequestDto(
     canManageExams = canManageExams,
+    canManageMaterials = canManageMaterials,
     canManageAllExamLevels = canManageAllExamLevels,
     responsibleDeaconsSchoolLevelIds = responsibleDeaconsSchoolLevelIds
 )

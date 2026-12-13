@@ -5,6 +5,7 @@ import com.teEcclesia.identity.data.dataSource.local.setting.accessToken
 import com.teEcclesia.identity.data.dataSource.local.setting.canApproveRequests
 import com.teEcclesia.identity.data.dataSource.local.setting.canManageAllExamLevels
 import com.teEcclesia.identity.data.dataSource.local.setting.canManageExams
+import com.teEcclesia.identity.data.dataSource.local.setting.canManageMaterials
 import com.teEcclesia.identity.data.dataSource.local.setting.hasDeaconsSchoolLevel
 import com.teEcclesia.identity.data.dataSource.local.setting.hasDeaconsSchoolYear
 import com.teEcclesia.identity.data.dataSource.local.setting.isDeaconsSchoolEnrolled
@@ -62,14 +63,25 @@ class AuthenticationRepositoryImpl(
             if (roleStr.isBlank()) null else runCatching { UserRole.valueOf(roleStr) }.getOrNull()
         val canApprove = settings.canApproveRequests
         val canManageExams = role == UserRole.ADMIN || (role == UserRole.KHADEM && settings.canManageExams)
+        val canManageMaterials = role == UserRole.ADMIN || (role == UserRole.KHADEM && settings.canManageMaterials)
+        val responsibleLevels = getResponsibleDeaconsLevelIds()
         val hasStudentExamsAccess = settings.isDeaconsSchoolEnrolled && settings.hasDeaconsSchoolLevel && settings.hasDeaconsSchoolYear
+        val hasReadableMaterialsAccess = role == UserRole.ADMIN ||
+            hasStudentExamsAccess ||
+            canManageMaterials ||
+            (role == UserRole.KHADEM && (settings.canManageAllExamLevels || responsibleLevels.isNotEmpty()))
+        val hasExamsAccess = canManageExams || hasStudentExamsAccess
+        val hasDeaconsStudyAccess = hasExamsAccess || hasReadableMaterialsAccess
         return NavigationPermissions(
             isAdmin = role == UserRole.ADMIN,
             hasRequestsAccess = role == UserRole.ADMIN || (role == UserRole.KHADEM && canApprove),
             hasAttendanceAccess = role == UserRole.ADMIN || role == UserRole.KHADEM,
             canManageExams = canManageExams,
+            canManageMaterials = canManageMaterials,
+            hasReadableMaterialsAccess = hasReadableMaterialsAccess,
             hasStudentExamsAccess = hasStudentExamsAccess,
-            hasExamsAccess = canManageExams || hasStudentExamsAccess
+            hasExamsAccess = hasExamsAccess,
+            hasDeaconsStudyAccess = hasDeaconsStudyAccess
         )
     }
 
@@ -237,6 +249,7 @@ class AuthenticationRepositoryImpl(
         settings.hasDeaconsSchoolLevel = false
         settings.hasDeaconsSchoolYear = false
         settings.canManageExams = false
+        settings.canManageMaterials = false
         settings.canManageAllExamLevels = false
         settings.responsibleDeaconsLevelIds = ""
         settingsRepository.clearCachedProfile()
@@ -315,16 +328,20 @@ class AuthenticationRepositoryImpl(
 
     override fun saveExamAuthorizationDetails(
         canManageExams: Boolean,
+        canManageMaterials: Boolean,
         canManageAllExamLevels: Boolean,
         responsibleDeaconsLevelIds: List<Long>
     ) {
         settings.canManageExams = canManageExams
+        settings.canManageMaterials = canManageMaterials
         settings.canManageAllExamLevels = canManageAllExamLevels
         settings.responsibleDeaconsLevelIds = responsibleDeaconsLevelIds.joinToString(",")
         updateRequestsAccess()
     }
 
     override fun canManageExams(): Boolean = settings.canManageExams
+
+    override fun canManageMaterials(): Boolean = settings.canManageMaterials
 
     override fun canManageAllExamLevels(): Boolean = settings.canManageAllExamLevels
 

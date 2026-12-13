@@ -22,6 +22,8 @@ data class ExamManagerDto(
     val imageUrl: String?,
     @SerialName("canManageExams")
     val canManageExams: Boolean,
+    @SerialName("canManageMaterials")
+    val canManageMaterials: Boolean = false,
     @SerialName("canManageAllExamLevels")
     val canManageAllExamLevels: Boolean,
     @SerialName("responsibleDeaconsSchoolLevels")
@@ -37,6 +39,7 @@ fun ExamManagerDto.toDomain() = ExamManager(
     email = email?.ifEmpty { null },
     imageUrl = imageUrl?.ifEmpty { null },
     canManageExams = canManageExams,
+    canManageMaterials = canManageMaterials,
     canManageAllExamLevels = canManageAllExamLevels,
     responsibleDeaconsSchoolLevels = responsibleDeaconsSchoolLevels.map { it.toDomain() }
 )
