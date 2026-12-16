@@ -56,9 +56,19 @@ jobs:
           path: |
             ~/Library/Caches/org.swift.swiftpm
             iosApp/DerivedData/SourcePackages
-          key: ${{ runner.os }}-spm-${{ hashFiles('iosApp/iosApp.xcodeproj/project.pbxproj') }}
+          key: ${{ runner.os }}-spm-${{ hashFiles('iosApp/iosApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved', 'iosApp/iosApp.xcodeproj/project.pbxproj') }}
           restore-keys: |
             ${{ runner.os }}-spm-
+
+      - name: Cache Xcode DerivedData
+        if: needs.detect.outputs.has_ios_changes == 'true'
+        uses: actions/cache@v4
+        with:
+          path: iosApp/DerivedData/Build
+          key: ${{ runner.os }}-deriveddata-${{ hashFiles('iosApp/iosApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved', 'iosApp/iosApp.xcodeproj/project.pbxproj') }}-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-deriveddata-${{ hashFiles('iosApp/iosApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved', 'iosApp/iosApp.xcodeproj/project.pbxproj') }}-
+            ${{ runner.os }}-deriveddata-
 
       - name: Grant execute permission
         run: chmod +x gradlew
@@ -95,9 +105,17 @@ jobs:
       - name: Generate SwiftPM Linkage Package
         if: needs.detect.outputs.has_ios_changes == 'true'
         run: |
-          ./gradlew :teEcclesiaApp:generateSyntheticLinkageSwiftPMImportProjectForEmbedAndSignLinkage || true
+          ./gradlew :teEcclesiaApp:generateSyntheticLinkageSwiftPMImportProjectForEmbedAndSignLinkage --parallel --build-cache || true
           mkdir -p iosApp/KotlinMultiplatformLinkedPackage
           cp -R teEcclesiaApp/build/kotlin/swiftImport/ iosApp/KotlinMultiplatformLinkedPackage/
+
+      - name: Compile & Link Kotlin iOS Framework (Fail Fast)
+        if: needs.detect.outputs.has_ios_changes == 'true'
+        run: |
+          ./gradlew :teEcclesiaApp:linkDebugFrameworkIosSimulatorArm64 \
+            --parallel \
+            --build-cache \
+            -Dorg.gradle.jvmargs="-Xmx6144M -XX:+UseParallelGC"
 
       - name: Build iOS app
         if: needs.detect.outputs.has_ios_changes == 'true'
@@ -110,6 +128,8 @@ jobs:
             -configuration Debug-Full \
             -destination "generic/platform=iOS Simulator" \
             -derivedDataPath iosApp/DerivedData \
+            -onlyUsePackageVersionsFromResolvedFile \
+            -skipPackagePluginValidation \
             build \
             ARCHS=arm64 \
             ONLY_ACTIVE_ARCH=YES \
@@ -129,6 +149,8 @@ jobs:
             -configuration Debug-Kids \
             -destination "generic/platform=iOS Simulator" \
             -derivedDataPath iosApp/DerivedData \
+            -onlyUsePackageVersionsFromResolvedFile \
+            -skipPackagePluginValidation \
             build \
             ARCHS=arm64 \
             ONLY_ACTIVE_ARCH=YES \

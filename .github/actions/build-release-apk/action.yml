@@ -19,6 +19,14 @@ inputs:
   credential-file-content-base64:
     required: true
     description: Content of the google-services.json file
+  app-module:
+    required: false
+    default: "androidApp"
+    description: Android application Gradle module name
+  apk-prefix:
+    required: false
+    default: "TeEcclesia"
+    description: Output APK filename prefix
 
 runs:
   using: "composite"
@@ -41,7 +49,7 @@ runs:
 
     - name: Create google-services.json
       shell: bash
-      run: echo "${{ inputs.credential-file-content-base64 }}" | base64 --decode > androidApp/google-services.json
+      run: echo "${{ inputs.credential-file-content-base64 }}" | base64 --decode > ${{ inputs.app-module }}/google-services.json
 
     - name: Create keystore file
       shell: bash
@@ -65,18 +73,18 @@ runs:
     - name: Version Bump
       uses: chkfung/android-version-actions@v1.2.3
       with:
-        gradlePath: androidApp/build.gradle.kts
+        gradlePath: ${{ inputs.app-module }}/build.gradle.kts
         versionCode: ${{ github.run_number }}
         versionName: ${{ env.APK_VERSION }}
 
     - name: Generate unsigned APK
       shell: bash
-      run: ./gradlew :androidApp:assembleRelease --build-cache -x test -x lint
+      run: ./gradlew :${{ inputs.app-module }}:assembleRelease --build-cache -x test -x lint
 
     - name: Sign APK
       uses: r0adkll/sign-android-release@v1
       with:
-        releaseDirectory: androidApp/build/outputs/apk/release
+        releaseDirectory: ${{ inputs.app-module }}/build/outputs/apk/release
         signingKeyBase64: ${{ inputs.android-keystore-base64 }}
         keyStorePassword: ${{ inputs.keystore-password }}
         alias: ${{ inputs.android-key-alias }}
@@ -87,11 +95,11 @@ runs:
     - name: Set signed APK path to env
       shell: bash
       run: |
-        RELEASE_DIRECTORY="androidApp/build/outputs/apk/release"
-        APK_NAME="TeEcclesia-v${APK_VERSION}"
- 
-        mv "$RELEASE_DIRECTORY/androidApp-release-unsigned-signed.apk" \
-        "$RELEASE_DIRECTORY/$APK_NAME.apk"        
- 
+        RELEASE_DIRECTORY="${{ inputs.app-module }}/build/outputs/apk/release"
+        APK_NAME="${{ inputs.apk-prefix }}-v${APK_VERSION}"
+
+        mv "$RELEASE_DIRECTORY/${{ inputs.app-module }}-release-unsigned-signed.apk" \
+        "$RELEASE_DIRECTORY/$APK_NAME.apk"
+
         echo "APK_NAME=$APK_NAME" >> $GITHUB_ENV
         echo "SIGNED_APK_PATH=$RELEASE_DIRECTORY/$APK_NAME.apk" >> $GITHUB_ENV
