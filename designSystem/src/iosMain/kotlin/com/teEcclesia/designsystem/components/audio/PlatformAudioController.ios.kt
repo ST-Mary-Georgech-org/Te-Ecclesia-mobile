@@ -49,6 +49,8 @@ import platform.AVFoundation.currentTime
 import platform.AVFoundation.duration
 import platform.AVFoundation.pause
 import platform.AVFoundation.play
+import platform.AVFoundation.rate
+import platform.AVFoundation.seekToTime
 import platform.CoreAudioTypes.kAudioFormatMPEG4AAC
 import platform.CoreMedia.CMTimeGetSeconds
 import platform.CoreMedia.CMTimeMakeWithSeconds
@@ -239,7 +241,7 @@ private class IosPlatformAudioController(
 
             player.play()
             if (_state.value.playbackSpeed != 1f) {
-                player.setRate(_state.value.playbackSpeed)
+                player.rate = _state.value.playbackSpeed
             }
             startRemotePlaybackTicker(onError)
         } catch (expected: Exception) {
@@ -271,7 +273,7 @@ private class IosPlatformAudioController(
         }
         remotePlayer?.let { player ->
             if (!isPausedByUser) {
-                player.setRate(clamped)
+                player.rate = clamped
             }
         }
     }
@@ -490,7 +492,7 @@ private class IosPlatformAudioController(
                 isPausedByUser = false
                 remote.play()
                 if (_state.value.playbackSpeed != 1f) {
-                    remote.setRate(_state.value.playbackSpeed)
+                    remote.rate = _state.value.playbackSpeed
                 }
                 _state.update { it.copy(isPlaying = true) }
             }
