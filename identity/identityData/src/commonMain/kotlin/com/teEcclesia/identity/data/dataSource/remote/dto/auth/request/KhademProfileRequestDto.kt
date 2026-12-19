@@ -9,13 +9,13 @@ data class KhademProfileRequestDto(
     @SerialName("educationalStageId")
     val educationalStageId: Long,
     @SerialName("educationalYearId")
-    val educationalYearId: Long? = null,
+    val educationalYearId: Long?,
     @SerialName("canApproveRequests")
-    val canApproveRequests: Boolean = false,
+    val canApproveRequests: Boolean,
     @SerialName("responsibleStageIds")
-    val responsibleStageIds: List<Long> = emptyList(),
+    val responsibleStageIds: List<Long>,
     @SerialName("responsibleYearIds")
-    val responsibleYearIds: List<Long> = emptyList()
+    val responsibleYearIds: List<Long>
 )
 
 fun KhademProfileRequest.toDto() = KhademProfileRequestDto(

@@ -41,6 +41,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
@@ -217,6 +218,7 @@ private fun TakeExamContent(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .keepScreenOn()
             .background(Theme.colorScheme.background)
             .statusBarsPadding()
             .navigationBarsPadding()

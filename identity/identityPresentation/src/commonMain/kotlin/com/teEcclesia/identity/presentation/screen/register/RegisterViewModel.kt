@@ -1074,7 +1074,10 @@ class RegisterViewModel(
             identityDocumentImageUrl = s.identityCertificateFileName,
             khademProfile = if (role == UserRole.KHADEM) KhademProfileRequest(
                 educationalStageId = s.servantEducationalStage?.id ?: 1L,
-                educationalYearId = s.servantEducationalYear?.id
+                educationalYearId = s.servantEducationalYear?.id,
+                canApproveRequests = false,
+                responsibleStageIds = emptyList(),
+                responsibleYearIds = emptyList()
             ) else null,
             kahenProfile = if (role == UserRole.KAHEN) KahenProfileRequest(
                 educationalStageIds = s.kahenEducationalStages.map { it.id }

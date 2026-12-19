@@ -11,6 +11,7 @@ import com.teEcclesia.exams.presentation.screen.adminExamManagers.AdminExamManag
 import com.teEcclesia.exams.presentation.screen.adminExamSubmissions.AdminExamSubmissionsViewModel
 import com.teEcclesia.exams.presentation.screen.adminGradeSubmission.AdminGradeSubmissionViewModel
 import com.teEcclesia.exams.presentation.screen.adminImportDirectGrades.AdminImportDirectGradesViewModel
+import com.teEcclesia.exams.presentation.screen.adminImportManualGrades.AdminImportManualGradesViewModel
 import com.teEcclesia.exams.presentation.screen.adminImportQuestions.AdminImportQuestionsViewModel
 import com.teEcclesia.exams.presentation.screen.adminLevelExams.AdminLevelExamsViewModel
 import com.teEcclesia.exams.presentation.screen.manageTopics.ManageTopicsViewModel
@@ -97,6 +98,13 @@ val examsPresentationModule = module {
             examId = examId,
             examTitle = examTitle,
             maxScore = maxScore,
+            examRepository = get()
+        )
+    }
+    viewModel { (examId: Long, examTitle: String) ->
+        AdminImportManualGradesViewModel(
+            examId = examId,
+            examTitle = examTitle,
             examRepository = get()
         )
     }

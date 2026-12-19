@@ -12,6 +12,7 @@ import com.teEcclesia.exams.data.dataSource.remote.dto.AdminExamSummaryDto
 import com.teEcclesia.exams.data.dataSource.remote.dto.AdminGradingLogDto
 import com.teEcclesia.exams.data.dataSource.remote.dto.AdminSubmissionDetailDto
 import com.teEcclesia.exams.data.dataSource.remote.dto.BankInventoryItemDto
+import com.teEcclesia.exams.data.dataSource.remote.dto.ConfirmManualGradeImportRequestDto
 import com.teEcclesia.exams.data.dataSource.remote.dto.ConfirmQuestionImportRequestDto
 import com.teEcclesia.exams.data.dataSource.remote.dto.ConfirmQuestionImportResponseDto
 import com.teEcclesia.exams.data.dataSource.remote.dto.CreateQuestionTopicRequestDto
@@ -24,6 +25,8 @@ import com.teEcclesia.exams.data.dataSource.remote.dto.ExamMediaUploadResponseDt
 import com.teEcclesia.exams.data.dataSource.remote.dto.ExamResultReleaseStatusDto
 import com.teEcclesia.exams.data.dataSource.remote.dto.ExamSubmissionResponseDto
 import com.teEcclesia.exams.data.dataSource.remote.dto.GradebookStudentDto
+import com.teEcclesia.exams.data.dataSource.remote.dto.ManualGradeImportConfirmResponseDto
+import com.teEcclesia.exams.data.dataSource.remote.dto.ManualGradeImportPreviewDto
 import com.teEcclesia.exams.data.dataSource.remote.dto.QuestionImportPreviewDto
 import com.teEcclesia.exams.data.dataSource.remote.dto.QuestionTopicDto
 import com.teEcclesia.exams.data.dataSource.remote.dto.QuestionTopicLessonDto
@@ -64,6 +67,10 @@ import com.teEcclesia.exams.domain.model.GradebookStudent
 import com.teEcclesia.exams.domain.model.GradebookStudentStatus
 import com.teEcclesia.exams.domain.model.LocalExamAnswer
 import com.teEcclesia.exams.domain.model.LocalExamDraft
+import com.teEcclesia.exams.domain.model.ManualGradeEntryParam
+import com.teEcclesia.exams.domain.model.ManualGradeImportConfirmResult
+import com.teEcclesia.exams.domain.model.ManualGradeImportPreview
+import com.teEcclesia.exams.domain.model.ManualGradingExportScope
 import com.teEcclesia.exams.domain.model.PublishExamResultsParam
 import com.teEcclesia.exams.domain.model.QuestionDifficulty
 import com.teEcclesia.exams.domain.model.QuestionImportPreview
@@ -709,6 +716,40 @@ class ExamRepositoryImpl(
         return tryToExecute<ConfirmQuestionImportResponseDto> {
             post("/api/v1/exams/admin/levels/$levelId/bank/import/confirm") {
                 setBody(ConfirmQuestionImportRequestDto(items = items.map { it.toDto() }))
+            }
+        }.toDomain()
+    }
+
+    override suspend fun exportManualGradingExcel(
+        examId: Long,
+        scope: ManualGradingExportScope,
+        hideStudentIdentity: Boolean
+    ): ByteArray {
+        return downloadExcelBytes("/api/v1/exams/admin/$examId/manual-grades/export-excel") {
+            parameter("scope", scope.name)
+            parameter("hideStudentIdentity", hideStudentIdentity)
+        }
+    }
+
+    override suspend fun previewManualGradesExcelImport(
+        examId: Long,
+        fileBytes: ByteArray,
+        fileName: String
+    ): ManualGradeImportPreview {
+        return uploadExcelFile<ManualGradeImportPreviewDto>(
+            url = "/api/v1/exams/admin/$examId/manual-grades/import/preview",
+            fileBytes = fileBytes,
+            fileName = fileName
+        ).toDomain()
+    }
+
+    override suspend fun confirmManualGradesExcelImport(
+        examId: Long,
+        grades: List<ManualGradeEntryParam>
+    ): ManualGradeImportConfirmResult {
+        return tryToExecute<ManualGradeImportConfirmResponseDto> {
+            post("/api/v1/exams/admin/$examId/manual-grades/import/confirm") {
+                setBody(ConfirmManualGradeImportRequestDto(grades = grades.map { it.toDto() }))
             }
         }.toDomain()
     }

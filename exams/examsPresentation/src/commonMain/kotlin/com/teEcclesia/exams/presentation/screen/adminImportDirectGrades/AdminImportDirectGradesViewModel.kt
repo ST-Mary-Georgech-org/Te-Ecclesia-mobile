@@ -48,7 +48,11 @@ class AdminImportDirectGradesViewModel(
             block = {
                 val bytes = examRepository.downloadDirectGradesImportTemplate(examId)
                 val saved = ExcelFileSaver.saveExcelFile(
-                    suggestedName = "direct-grades-template-exam-$examId.xlsx",
+                    suggestedName = ExcelFileSaver.buildSafeFileName(
+                        title = examTitle,
+                        fallback = "exam-$examId",
+                        suffix = "direct-grades-template"
+                    ),
                     bytes = bytes
                 )
                 updateState { it.copy(isDownloadingTemplate = false) }

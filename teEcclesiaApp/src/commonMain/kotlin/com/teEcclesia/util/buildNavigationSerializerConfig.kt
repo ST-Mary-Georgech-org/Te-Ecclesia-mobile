@@ -10,6 +10,7 @@ import com.teEcclesia.exams.api.AdminExamManagersRoute
 import com.teEcclesia.exams.api.AdminExamSubmissionsRoute
 import com.teEcclesia.exams.api.AdminGradeSubmissionRoute
 import com.teEcclesia.exams.api.AdminImportDirectGradesRoute
+import com.teEcclesia.exams.api.AdminImportManualGradesRoute
 import com.teEcclesia.exams.api.AdminImportQuestionsRoute
 import com.teEcclesia.exams.api.AdminLevelExamsRoute
 import com.teEcclesia.exams.api.ManageTopicsRoute
@@ -103,6 +104,7 @@ fun buildNavigationSerializerConfig(): SavedStateConfiguration = SavedStateConfi
             subclass(AdminExamManagersRoute::class, AdminExamManagersRoute.serializer())
             subclass(AdminExamInsightsRoute::class, AdminExamInsightsRoute.serializer())
             subclass(AdminImportDirectGradesRoute::class, AdminImportDirectGradesRoute.serializer())
+            subclass(AdminImportManualGradesRoute::class, AdminImportManualGradesRoute.serializer())
             subclass(AdminImportQuestionsRoute::class, AdminImportQuestionsRoute.serializer())
             subclass(StudentExamResultRoute::class, StudentExamResultRoute.serializer())
             subclass(MyMaterialsRoute::class, MyMaterialsRoute.serializer())

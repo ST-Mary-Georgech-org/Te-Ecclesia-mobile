@@ -19,6 +19,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.teEcclesia.designsystem.components.button.AppButton
+import com.teEcclesia.designsystem.components.button.AppButtonSize
+import com.teEcclesia.designsystem.components.button.AppButtonType
 import com.teEcclesia.designsystem.components.text.Text
 import com.teEcclesia.designsystem.theme.theme.Theme
 import com.teEcclesia.designsystem.utils.pagination.PaginationTrigger
@@ -35,6 +38,7 @@ import org.jetbrains.compose.resources.stringResource
 import teecclesia.designsystem.generated.resources.Res
 import teecclesia.designsystem.generated.resources.archived_count_badge
 import teecclesia.designsystem.generated.resources.failed_to_load_submissions
+import teecclesia.designsystem.generated.resources.manual_grading_excel_action
 import teecclesia.designsystem.generated.resources.no_submissions_found
 import teecclesia.designsystem.generated.resources.pending_review_count_badge
 import teecclesia.designsystem.generated.resources.submissions_count_badge
@@ -54,6 +58,7 @@ fun SubmissionsTabContent(
     onLoadMore: () -> Unit,
     onRetry: () -> Unit,
     onClickSubmission: (AdminSubmissionSummary) -> Unit,
+    onClickManualGradingExcel: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val listState = rememberLazyListState()
@@ -90,6 +95,16 @@ fun SubmissionsTabContent(
                 color = Theme.colorScheme.onSurfaceVariant
             )
         }
+
+        AppButton(
+            type = AppButtonType.Secondary,
+            size = AppButtonSize.Small,
+            text = stringResource(Res.string.manual_grading_excel_action),
+            onClick = onClickManualGradingExcel,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 6.dp)
+        )
 
         Row(
             modifier = Modifier
@@ -188,7 +203,8 @@ private fun SubmissionsTabContentPreview() {
             onSelectFilter = {},
             onLoadMore = {},
             onRetry = {},
-            onClickSubmission = {}
+            onClickSubmission = {},
+            onClickManualGradingExcel = {}
         )
     }
 }

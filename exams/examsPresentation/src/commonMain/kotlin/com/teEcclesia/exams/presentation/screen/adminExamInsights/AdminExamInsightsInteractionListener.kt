@@ -15,6 +15,7 @@ interface AdminExamInsightsInteractionListener {
     fun onSelectTab(tab: AdminExamInsightsTab)
     fun onClickExportExcel()
     fun onClickImportDirectGrades()
+    fun onClickManualGradingExcel()
     fun onClickOpenSubmissions()
     fun onClickOpenPublishSheet()
     fun onDismissPublishSheet()

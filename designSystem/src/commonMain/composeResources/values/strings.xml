@@ -1331,4 +1331,19 @@
     <string name="exam_blocked_status">Blocked</string>
     <string name="exam_direct_grade_status">Oral / Direct Grade Exam</string>
     <string name="exam_requires_internet">Internet connection required to open exam</string>
+    <string name="manual_grading_excel_action">Essay / Manual Grading (Excel)</string>
+    <string name="manual_grading_excel_title">Manual Grading (Excel)</string>
+    <string name="manual_grading_excel_instructions">Export manual-review answers to Excel, fill the Earned Score in the last column without changing answer_id, then re-upload the sheet to apply grades automatically. Blank score rows are skipped.</string>
+    <string name="manual_grading_scope_pending">Pending Review Only</string>
+    <string name="manual_grading_scope_all">All Answers</string>
+    <string name="manual_grading_hide_student_identity">Hide student identity (blind grading)</string>
+    <string name="export_manual_grading_sheet">Export Grading Sheet</string>
+    <string name="manual_grading_sheet_exported_successfully">Grading sheet exported successfully</string>
+    <string name="failed_to_export_manual_grading_sheet">Failed to export grading sheet</string>
+    <string name="manual_grading_unchanged_rows_count">Unchanged: %1$d</string>
+    <string name="manual_grades_saved_successfully">Saved %1$d grade(s) across %2$d submission(s)</string>
+    <string name="failed_to_save_manual_grades">Failed to save manual grades</string>
+    <string name="error_manual_grade_duplicate_answer_id">Duplicate answer ID in the uploaded file</string>
+    <string name="question_number_label">Q%1$d</string>
+    <string name="student_answer_prefix">Answer: %1$s</string>
 </resources>
