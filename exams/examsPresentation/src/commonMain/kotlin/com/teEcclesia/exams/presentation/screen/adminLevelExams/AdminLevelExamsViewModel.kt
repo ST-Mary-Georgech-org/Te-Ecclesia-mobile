@@ -467,7 +467,11 @@ class AdminLevelExamsViewModel(
             block = {
                 val bytes = examRepository.exportLevelGradebookExcel(levelId = levelId, yearId = null)
                 val saved = ExcelFileSaver.saveExcelFile(
-                    suggestedName = "level-$levelId-gradebook.xlsx",
+                    suggestedName = ExcelFileSaver.buildSafeFileName(
+                        title = levelName,
+                        fallback = "level-$levelId",
+                        suffix = "gradebook"
+                    ),
                     bytes = bytes
                 )
                 updateState { it.copy(isExportingLevelExcel = false) }

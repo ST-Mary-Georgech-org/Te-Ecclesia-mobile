@@ -10,5 +10,6 @@ data class EditManualGradeDraft(
     val questionOrder: Int?,
     val maxPoints: Double,
     val scoreInput: String,
+    val feedbackInput: String,
     val validationError: DirectGradeValidationError?
 )

@@ -524,7 +524,7 @@ private fun QuestionTypeEditorSection(
             onCaseSensitiveChange = listener::onCaseSensitiveChange,
             onAnswerTextChange = listener::onAcceptedAnswerTextChange,
             onFocusAnswer = { id -> onFocusCopticTarget(BankQuestionCopticTarget.AcceptedAnswer(id)) },
-            onAddAnswer = { listener.onAddAcceptedAnswer(blankIndex = 1) },
+            onAddAnswer = { listener.onAddAcceptedAnswer(blankIndex = 0) },
             onDeleteAnswer = listener::onDeleteAcceptedAnswer,
             modifier = paddedModifier
         )

@@ -47,7 +47,11 @@ class AdminImportQuestionsViewModel(
             block = {
                 val bytes = examRepository.downloadQuestionImportTemplate(levelId)
                 val saved = ExcelFileSaver.saveExcelFile(
-                    suggestedName = "question-bank-template-level-$levelId.xlsx",
+                    suggestedName = ExcelFileSaver.buildSafeFileName(
+                        title = levelName,
+                        fallback = "level-$levelId",
+                        suffix = "question-bank-template"
+                    ),
                     bytes = bytes
                 )
                 updateState { it.copy(isDownloadingTemplate = false) }

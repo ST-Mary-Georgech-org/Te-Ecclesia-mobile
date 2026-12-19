@@ -4,6 +4,7 @@ import com.teEcclesia.exams.domain.model.ManualGradeImportPreview
 import com.teEcclesia.exams.domain.model.ManualGradingExportScope
 import com.teEcclesia.exams.domain.model.ParsedManualGradeImportItem
 import com.teEcclesia.exams.domain.validation.ExcelFileValidationError
+import com.teEcclesia.shared.domain.model.SafeByteArray
 import org.jetbrains.compose.resources.StringResource
 import teecclesia.designsystem.generated.resources.Res
 import teecclesia.designsystem.generated.resources.manual_grading_scope_all
@@ -13,6 +14,7 @@ data class AdminImportManualGradesUiState(
     val examId: Long = 0L,
     val examTitle: String = "",
     val exportScope: ManualGradingExportScope = ManualGradingExportScope.PENDING_ONLY,
+    val hideStudentIdentity: Boolean = true,
     val selectedFileName: String? = null,
     val fileValidationError: ExcelFileValidationError? = null,
     val isExportingSheet: Boolean = false,
@@ -21,7 +23,13 @@ data class AdminImportManualGradesUiState(
     val preview: ManualGradeImportPreview? = null,
     val items: List<ParsedManualGradeImportItem> = emptyList(),
     val selectedFilter: ImportManualGradeFilter = ImportManualGradeFilter.ALL,
-    val editingDraft: EditManualGradeDraft? = null
+    val editingDraft: EditManualGradeDraft? = null,
+    val zoomImageUrl: String? = null,
+    val isPdfViewerVisible: Boolean = false,
+    val pdfBytes: SafeByteArray? = null,
+    val isLoadingPdf: Boolean = false,
+    val isPdfError: Boolean = false,
+    val activePdfUrl: String? = null
 ) {
     val duplicateAnswerIds: Set<Long>
         get() {

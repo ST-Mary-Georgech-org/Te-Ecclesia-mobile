@@ -679,7 +679,7 @@ class AddEditBankQuestionViewModel(
                 } else {
                     current.acceptedAnswers
                         .filter { it.text.isNotBlank() }
-                        .map { SaveBankQuestionAcceptedAnswerParam(blankIndex = 1, acceptedText = it.text.trim()) }
+                        .map { SaveBankQuestionAcceptedAnswerParam(blankIndex = 0, acceptedText = it.text.trim()) }
                 }
             }
 

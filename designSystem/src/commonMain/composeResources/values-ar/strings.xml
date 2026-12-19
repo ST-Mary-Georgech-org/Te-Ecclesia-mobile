@@ -1336,6 +1336,7 @@
     <string name="manual_grading_excel_instructions">قم بتصدير شيت الأسئلة المقالية، اكتب الدرجة المستحقة في العمود الأخير بدون تعديل عمود answer_id، ثم أعد رفع الشيت لتطبيق الدرجات تلقائياً. الصفوف الفارغة يتم تجاهلها تلقائياً.</string>
     <string name="manual_grading_scope_pending">غير المتصحح فقط</string>
     <string name="manual_grading_scope_all">كل الإجابات</string>
+    <string name="manual_grading_hide_student_identity">إخفاء هوية الطالب (تصحيح سري)</string>
     <string name="export_manual_grading_sheet">تصدير شيت التصحيح</string>
     <string name="manual_grading_sheet_exported_successfully">تم تصدير شيت التصحيح بنجاح</string>
     <string name="failed_to_export_manual_grading_sheet">فشل تصدير شيت التصحيح</string>

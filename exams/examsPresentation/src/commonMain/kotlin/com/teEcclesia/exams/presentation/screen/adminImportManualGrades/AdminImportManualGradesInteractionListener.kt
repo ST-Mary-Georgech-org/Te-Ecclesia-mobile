@@ -6,6 +6,7 @@ import com.teEcclesia.exams.domain.model.ParsedManualGradeImportItem
 interface AdminImportManualGradesInteractionListener {
     fun onClickBack()
     fun onSelectExportScope(scope: ManualGradingExportScope)
+    fun onToggleHideStudentIdentity(hide: Boolean)
     fun onClickExportSheet()
     fun onClickSelectExcelFile()
     fun onSelectFilter(filter: ImportManualGradeFilter)
@@ -16,4 +17,10 @@ interface AdminImportManualGradesInteractionListener {
     fun onDismissEditSheet()
     fun onSaveEditSheet()
     fun onEditDraftScoreChange(value: String)
+    fun onEditDraftFeedbackChange(value: String)
+    fun onClickOpenFile(url: String, mimeType: String?)
+    fun onDismissZoomImage()
+    fun onDismissPdfViewer()
+    fun onRetryLoadPdf()
+    fun onAudioPlaybackError(throwable: Throwable)
 }

@@ -13,15 +13,18 @@ import com.teEcclesia.exams.domain.validation.ExcelFileValidator
 import com.teEcclesia.exams.presentation.screen.adminExamSubmissions.AdminExamSubmissionsViewModel.Companion.SUBMISSION_GRADED
 import com.teEcclesia.exams.presentation.screen.adminImportDirectGrades.toStringResource
 import com.teEcclesia.exams.presentation.shared.mapper.formatScore
+import com.teEcclesia.shared.domain.model.toSafeByteArray
 import io.github.vinceglb.filekit.FileKit
 import io.github.vinceglb.filekit.dialogs.FileKitMode
 import io.github.vinceglb.filekit.dialogs.FileKitType
 import io.github.vinceglb.filekit.dialogs.openFilePicker
 import io.github.vinceglb.filekit.name
 import io.github.vinceglb.filekit.readBytes
+import kotlinx.coroutines.Job
 import org.jetbrains.compose.resources.getString
 import teecclesia.designsystem.generated.resources.Res
 import teecclesia.designsystem.generated.resources.failed_to_export_manual_grading_sheet
+import teecclesia.designsystem.generated.resources.failed_to_load_file
 import teecclesia.designsystem.generated.resources.failed_to_preview_excel
 import teecclesia.designsystem.generated.resources.failed_to_save_manual_grades
 import teecclesia.designsystem.generated.resources.manual_grades_saved_successfully
@@ -29,7 +32,7 @@ import teecclesia.designsystem.generated.resources.manual_grading_sheet_exported
 
 class AdminImportManualGradesViewModel(
     private val examId: Long,
-    examTitle: String,
+    private val examTitle: String,
     private val examRepository: ExamRepository
 ) : BaseViewModel<AdminImportManualGradesUiState>(
     AdminImportManualGradesUiState(
@@ -39,6 +42,8 @@ class AdminImportManualGradesViewModel(
 ),
     AdminImportManualGradesInteractionListener {
 
+    private var downloadPdfJob: Job? = null
+
     override fun onClickBack() {
         popBackStack()
     }
@@ -47,15 +52,29 @@ class AdminImportManualGradesViewModel(
         updateState { it.copy(exportScope = scope) }
     }
 
+    override fun onToggleHideStudentIdentity(hide: Boolean) {
+        updateState { it.copy(hideStudentIdentity = hide) }
+    }
+
     override fun onClickExportSheet() {
         if (state.value.isExportingSheet) return
         val scope = state.value.exportScope
+        val hideIdentity = state.value.hideStudentIdentity
         updateState { it.copy(isExportingSheet = true) }
         launch(
             block = {
-                val bytes = examRepository.exportManualGradingExcel(examId = examId, scope = scope)
+                val bytes = examRepository.exportManualGradingExcel(
+                    examId = examId,
+                    scope = scope,
+                    hideStudentIdentity = hideIdentity
+                )
+                val suffix = if (hideIdentity) "manual-grading-anonymous" else "manual-grading"
                 val saved = ExcelFileSaver.saveExcelFile(
-                    suggestedName = "exam-$examId-manual-grading.xlsx",
+                    suggestedName = ExcelFileSaver.buildSafeFileName(
+                        title = examTitle,
+                        fallback = "exam-$examId",
+                        suffix = suffix
+                    ),
                     bytes = bytes
                 )
                 updateState { it.copy(isExportingSheet = false) }
@@ -172,6 +191,7 @@ class AdminImportManualGradesViewModel(
                     questionOrder = item.questionOrder,
                     maxPoints = maxPoints,
                     scoreInput = scoreText,
+                    feedbackInput = item.newFeedback.orEmpty(),
                     validationError = DirectGradeValidator.validateScoreInput(
                         scoreInput = scoreText,
                         absent = false,
@@ -184,7 +204,14 @@ class AdminImportManualGradesViewModel(
 
     override fun onClickRemoveItem(item: ParsedManualGradeImportItem) {
         updateState { current ->
-            current.copy(items = current.items.filterNot { it.rowNumber == item.rowNumber })
+            val targetIndex = current.items.indexOfFirst { it === item }
+                .takeIf { it >= 0 }
+                ?: current.items.indexOfFirst { it == item }
+            if (targetIndex < 0) {
+                current
+            } else {
+                current.copy(items = current.items.filterIndexed { index, _ -> index != targetIndex })
+            }
         }
     }
 
@@ -217,6 +244,13 @@ class AdminImportManualGradesViewModel(
         }
     }
 
+    override fun onEditDraftFeedbackChange(value: String) {
+        updateState { current ->
+            val draft = current.editingDraft ?: return@updateState current
+            current.copy(editingDraft = draft.copy(feedbackInput = value))
+        }
+    }
+
     override fun onSaveEditSheet() {
         val draft = state.value.editingDraft ?: return
         val error = DirectGradeValidator.validateScoreInput(
@@ -232,9 +266,10 @@ class AdminImportManualGradesViewModel(
 
         updateState { current ->
             val updatedItems = current.items.map { item ->
-                if (item.rowNumber == draft.rowNumber) {
+                if (item.answerId == draft.answerId && item.rowNumber == draft.rowNumber) {
                     item.copy(
                         newEarnedPoints = parsedScore,
+                        newFeedback = draft.feedbackInput.trim().ifEmpty { null },
                         valid = true,
                         errors = emptyList()
                     )
@@ -258,7 +293,8 @@ class AdminImportManualGradesViewModel(
             val earnedPoints = item.newEarnedPoints ?: return@mapNotNull null
             ManualGradeEntryParam(
                 answerId = answerId,
-                earnedPoints = earnedPoints
+                earnedPoints = earnedPoints,
+                feedback = item.newFeedback
             )
         }
         if (entries.isEmpty()) return
@@ -292,5 +328,83 @@ class AdminImportManualGradesViewModel(
                 )
             }
         )
+    }
+
+    override fun onClickOpenFile(url: String, mimeType: String?) {
+        val isImage = mimeType?.startsWith("image/", ignoreCase = true) == true ||
+            url.substringBefore('?').substringAfterLast('.', "").lowercase() in IMAGE_EXTENSIONS
+        if (isImage) {
+            updateState { it.copy(zoomImageUrl = url) }
+        } else {
+            downloadPdf(url)
+        }
+    }
+
+    override fun onDismissZoomImage() {
+        updateState { it.copy(zoomImageUrl = null) }
+    }
+
+    override fun onDismissPdfViewer() {
+        downloadPdfJob?.cancel()
+        downloadPdfJob = null
+        updateState {
+            it.copy(
+                isPdfViewerVisible = false,
+                pdfBytes = null,
+                isLoadingPdf = false,
+                isPdfError = false,
+                activePdfUrl = null
+            )
+        }
+    }
+
+    override fun onRetryLoadPdf() {
+        val url = state.value.activePdfUrl ?: return
+        downloadPdf(url)
+    }
+
+    override fun onAudioPlaybackError(throwable: Throwable) {
+        showSnackBar(
+            title = UiText.StringRes(Res.string.failed_to_load_file),
+            message = getLocalizedErrorMessage(throwable),
+            isSuccess = false
+        )
+    }
+
+    private fun downloadPdf(url: String) {
+        downloadPdfJob?.cancel()
+        updateState {
+            it.copy(
+                isPdfViewerVisible = true,
+                activePdfUrl = url,
+                pdfBytes = null,
+                isLoadingPdf = true,
+                isPdfError = false
+            )
+        }
+        downloadPdfJob = launch(
+            block = {
+                val bytes = examRepository.downloadFileBytes(url)
+                updateState {
+                    it.copy(
+                        pdfBytes = bytes.toSafeByteArray(),
+                        isLoadingPdf = false,
+                        isPdfError = false
+                    )
+                }
+            },
+            onException = { throwable ->
+                updateState { it.copy(isLoadingPdf = false, isPdfError = true) }
+                showSnackBar(
+                    title = UiText.StringRes(Res.string.failed_to_load_file),
+                    message = getLocalizedErrorMessage(throwable),
+                    isSuccess = false
+                )
+            }
+        )
+    }
+
+    private companion object {
+        val IMAGE_EXTENSIONS = setOf("jpg", "jpeg", "png", "webp", "gif")
     }
 }

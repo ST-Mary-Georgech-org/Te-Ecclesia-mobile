@@ -212,7 +212,8 @@ interface ExamRepository {
 
     suspend fun exportManualGradingExcel(
         examId: Long,
-        scope: ManualGradingExportScope
+        scope: ManualGradingExportScope,
+        hideStudentIdentity: Boolean
     ): ByteArray
 
     suspend fun previewManualGradesExcelImport(

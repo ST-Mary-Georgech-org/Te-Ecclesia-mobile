@@ -295,7 +295,14 @@ class AdminExamInsightsViewModel(
         launch(
             block = {
                 val bytes = examRepository.exportExamExcel(examId)
-                val saved = ExcelFileSaver.saveExcelFile("exam-$examId-grades", bytes)
+                val saved = ExcelFileSaver.saveExcelFile(
+                    suggestedName = ExcelFileSaver.buildSafeFileName(
+                        title = state.value.examTitle,
+                        fallback = "exam-$examId",
+                        suffix = "grades"
+                    ),
+                    bytes = bytes
+                )
                 updateState { it.copy(isExportingExcel = false) }
                 if (saved) {
                     showSnackBar(

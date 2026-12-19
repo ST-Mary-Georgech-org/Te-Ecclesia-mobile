@@ -1336,6 +1336,7 @@
     <string name="manual_grading_excel_instructions">Export manual-review answers to Excel, fill the Earned Score in the last column without changing answer_id, then re-upload the sheet to apply grades automatically. Blank score rows are skipped.</string>
     <string name="manual_grading_scope_pending">Pending Review Only</string>
     <string name="manual_grading_scope_all">All Answers</string>
+    <string name="manual_grading_hide_student_identity">Hide student identity (blind grading)</string>
     <string name="export_manual_grading_sheet">Export Grading Sheet</string>
     <string name="manual_grading_sheet_exported_successfully">Grading sheet exported successfully</string>
     <string name="failed_to_export_manual_grading_sheet">Failed to export grading sheet</string>

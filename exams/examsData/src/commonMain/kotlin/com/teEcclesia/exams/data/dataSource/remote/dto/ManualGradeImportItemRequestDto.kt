@@ -9,10 +9,13 @@ data class ManualGradeImportItemRequestDto(
     @SerialName("answerId")
     val answerId: Long,
     @SerialName("earnedPoints")
-    val earnedPoints: Double
+    val earnedPoints: Double,
+    @SerialName("feedback")
+    val feedback: String?
 )
 
 fun ManualGradeEntryParam.toDto() = ManualGradeImportItemRequestDto(
     answerId = answerId,
-    earnedPoints = earnedPoints
+    earnedPoints = earnedPoints,
+    feedback = feedback?.trim()?.ifEmpty { null }
 )

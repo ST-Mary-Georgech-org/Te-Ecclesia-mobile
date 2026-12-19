@@ -30,6 +30,7 @@ import org.jetbrains.compose.resources.stringResource
 import teecclesia.designsystem.generated.resources.Res
 import teecclesia.designsystem.generated.resources.cancel
 import teecclesia.designsystem.generated.resources.edit_imported_grade
+import teecclesia.designsystem.generated.resources.grader_notes_label
 import teecclesia.designsystem.generated.resources.save_changes
 import teecclesia.designsystem.generated.resources.student_score_label
 
@@ -79,6 +80,13 @@ fun EditManualGradeSheetContent(
             value = draft.scoreInput,
             onValueChange = listener::onEditDraftScoreChange,
             labelText = stringResource(Res.string.student_score_label, draft.maxPoints.formatScore()),
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        CustomTextField(
+            value = draft.feedbackInput,
+            onValueChange = listener::onEditDraftFeedbackChange,
+            labelText = stringResource(Res.string.grader_notes_label),
             modifier = Modifier.fillMaxWidth()
         )
 
@@ -132,11 +140,13 @@ private fun EditManualGradeSheetContentPreview() {
                 questionOrder = 3,
                 maxPoints = 10.0,
                 scoreInput = "8.5",
+                feedbackInput = "",
                 validationError = null
             ),
             listener = object : AdminImportManualGradesInteractionListener {
                 override fun onClickBack() = Unit
                 override fun onSelectExportScope(scope: ManualGradingExportScope) = Unit
+                override fun onToggleHideStudentIdentity(hide: Boolean) = Unit
                 override fun onClickExportSheet() = Unit
                 override fun onClickSelectExcelFile() = Unit
                 override fun onSelectFilter(filter: ImportManualGradeFilter) = Unit
@@ -147,6 +157,12 @@ private fun EditManualGradeSheetContentPreview() {
                 override fun onDismissEditSheet() = Unit
                 override fun onSaveEditSheet() = Unit
                 override fun onEditDraftScoreChange(value: String) = Unit
+                override fun onEditDraftFeedbackChange(value: String) = Unit
+                override fun onClickOpenFile(url: String, mimeType: String?) = Unit
+                override fun onDismissZoomImage() = Unit
+                override fun onDismissPdfViewer() = Unit
+                override fun onRetryLoadPdf() = Unit
+                override fun onAudioPlaybackError(throwable: Throwable) = Unit
             }
         )
     }

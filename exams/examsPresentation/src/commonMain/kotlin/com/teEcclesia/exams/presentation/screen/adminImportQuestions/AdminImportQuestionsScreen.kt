@@ -1,22 +1,23 @@
 package com.teEcclesia.exams.presentation.screen.adminImportQuestions
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -74,7 +75,7 @@ fun AdminImportQuestionsScreen(
     AdminImportQuestionsContent(state = state, listener = viewModel)
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @Composable
 private fun AdminImportQuestionsContent(
     state: AdminImportQuestionsUiState,
@@ -93,189 +94,217 @@ private fun AdminImportQuestionsContent(
             onClickBack = listener::onClickBack
         )
 
-        Column(
+        LazyColumn(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(Theme.colorScheme.surface)
-                .border(1.dp, Theme.colorScheme.outlineVariant, RoundedCornerShape(12.dp))
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+                .weight(1f)
+                .fillMaxWidth(),
+            contentPadding = PaddingValues(top = 8.dp, bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text(
-                text = stringResource(Res.string.excel_upload_instructions),
-                style = Theme.typography.bodySmall,
-                color = Theme.colorScheme.onSurfaceVariant
-            )
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                AppButton(
-                    type = AppButtonType.Secondary,
-                    size = AppButtonSize.Small,
-                    text = stringResource(Res.string.download_excel_template),
-                    state = if (state.isDownloadingTemplate) AppButtonState.Loading else AppButtonState.Enabled,
-                    onClick = listener::onClickDownloadTemplate,
-                    modifier = Modifier.weight(1f)
-                )
-                AppButton(
-                    type = AppButtonType.Primary,
-                    size = AppButtonSize.Small,
-                    text = stringResource(Res.string.select_excel_file),
-                    state = if (state.isUploadingPreview) AppButtonState.Loading else AppButtonState.Enabled,
-                    onClick = listener::onClickSelectExcelFile,
-                    modifier = Modifier.weight(1f)
-                )
-            }
-
-            state.selectedFileName?.let { fileName ->
-                Text(
-                    text = stringResource(Res.string.selected_file_name, fileName),
-                    style = Theme.typography.labelSmall,
-                    color = Theme.colorScheme.onSurfaceVariant
-                )
-            }
-
-            state.fileValidationError?.let { error ->
-                Text(
-                    text = stringResource(error.toStringResource()),
-                    style = Theme.typography.labelSmall,
-                    color = Theme.colorScheme.error
-                )
-            }
-        }
-
-        if (state.isUploadingPreview) {
-            LazyColumn(
-                modifier = Modifier.weight(1f).fillMaxWidth(),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                items(4) { ExamSummaryCardShimmer() }
-            }
-        } else if (state.preview != null) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 4.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(Theme.colorScheme.surface)
-                    .border(1.dp, Theme.colorScheme.outlineVariant, RoundedCornerShape(12.dp))
-                    .padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
+            item(key = "upload_card") {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(Theme.colorScheme.surface)
+                        .border(1.dp, Theme.colorScheme.outlineVariant, RoundedCornerShape(12.dp))
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    ExamTagBadge(
-                        text = stringResource(Res.string.total_rows_count, state.items.size),
+                    Text(
+                        text = stringResource(Res.string.excel_upload_instructions),
+                        style = Theme.typography.bodySmall,
                         color = Theme.colorScheme.onSurfaceVariant
                     )
-                    ExamTagBadge(
-                        text = stringResource(Res.string.valid_rows_count, state.validCount),
-                        color = Theme.colorScheme.primary
-                    )
-                    ExamTagBadge(
-                        text = stringResource(Res.string.invalid_rows_count, state.invalidCount),
-                        color = if (state.invalidCount > 0) Theme.colorScheme.error else Theme.colorScheme.onSurfaceVariant
-                    )
-                }
 
-                val newItemsCount = state.newTopicsToCreate.size + state.newLessonsToCreate.size
-                if (newItemsCount > 0) {
-                    Text(
-                        text = stringResource(Res.string.new_topics_lessons_notice, newItemsCount),
-                        style = Theme.typography.labelMedium,
-                        color = Theme.colorScheme.tertiary,
-                        modifier = Modifier.clickableNoRipple(onClick = listener::onToggleNewTopicsExpanded)
-                    )
-                    if (state.isNewTopicsExpanded) {
-                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            state.newTopicsToCreate.forEach { topic ->
-                                Text(
-                                    text = "• $topic",
-                                    style = Theme.typography.bodySmall,
-                                    color = Theme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                            state.newLessonsToCreate.forEach { lesson ->
-                                Text(
-                                    text = "• ${lesson.topicName} — ${formatLessonLabel(lesson.lessonNumber, lesson.lessonTitle)}",
-                                    style = Theme.typography.bodySmall,
-                                    color = Theme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        AppButton(
+                            type = AppButtonType.Secondary,
+                            size = AppButtonSize.Small,
+                            text = stringResource(Res.string.download_excel_template),
+                            state = if (state.isDownloadingTemplate) AppButtonState.Loading else AppButtonState.Enabled,
+                            onClick = listener::onClickDownloadTemplate,
+                            modifier = Modifier.weight(1f)
+                        )
+                        AppButton(
+                            type = AppButtonType.Primary,
+                            size = AppButtonSize.Small,
+                            text = stringResource(Res.string.select_excel_file),
+                            state = if (state.isUploadingPreview) AppButtonState.Loading else AppButtonState.Enabled,
+                            onClick = listener::onClickSelectExcelFile,
+                            modifier = Modifier.weight(1f)
+                        )
                     }
-                }
-            }
 
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp, vertical = 6.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                ImportQuestionFilter.entries.forEach { filter ->
-                    FilterChip(
-                        selected = state.selectedFilter == filter,
-                        onClick = { listener.onSelectFilter(filter) },
-                        label = {
-                            Text(
-                                text = stringResource(filter.toLabelResource()),
-                                style = Theme.typography.labelMedium,
-                                color = Theme.colorScheme.onSurface
-                            )
-                        }
-                    )
-                }
-            }
+                    state.selectedFileName?.let { fileName ->
+                        Text(
+                            text = stringResource(Res.string.selected_file_name, fileName),
+                            style = Theme.typography.labelSmall,
+                            color = Theme.colorScheme.onSurfaceVariant
+                        )
+                    }
 
-            if (state.filteredItems.isEmpty()) {
-                ExamsEmptyState(
-                    message = stringResource(Res.string.no_rows_to_import),
-                    modifier = Modifier.weight(1f)
-                )
-            } else {
-                LazyColumn(
-                    modifier = Modifier.weight(1f).fillMaxWidth(),
-                    contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    items(items = state.filteredItems, key = { it.rowNumber }) { item ->
-                        ImportQuestionPreviewCard(
-                            item = item,
-                            onClickEdit = { listener.onClickEditItem(item) },
-                            onClickRemove = { listener.onClickRemoveItem(item) }
+                    state.fileValidationError?.let { error ->
+                        Text(
+                            text = stringResource(error.toStringResource()),
+                            style = Theme.typography.labelSmall,
+                            color = Theme.colorScheme.error
                         )
                     }
                 }
             }
 
+            if (state.isUploadingPreview) {
+                items(4) {
+                    Box(modifier = Modifier.padding(horizontal = 16.dp)) {
+                        ExamSummaryCardShimmer()
+                    }
+                }
+            } else if (state.preview != null) {
+                item(key = "summary_section") {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(Theme.colorScheme.surface)
+                                .border(1.dp, Theme.colorScheme.outlineVariant, RoundedCornerShape(12.dp))
+                                .padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                ExamTagBadge(
+                                    text = stringResource(Res.string.total_rows_count, state.items.size),
+                                    color = Theme.colorScheme.onSurfaceVariant
+                                )
+                                ExamTagBadge(
+                                    text = stringResource(Res.string.valid_rows_count, state.validCount),
+                                    color = Theme.colorScheme.primary
+                                )
+                                ExamTagBadge(
+                                    text = stringResource(Res.string.invalid_rows_count, state.invalidCount),
+                                    color = if (state.invalidCount > 0) Theme.colorScheme.error else Theme.colorScheme.onSurfaceVariant
+                                )
+                            }
+
+                            val newItemsCount = state.newTopicsToCreate.size + state.newLessonsToCreate.size
+                            if (newItemsCount > 0) {
+                                Text(
+                                    text = stringResource(Res.string.new_topics_lessons_notice, newItemsCount),
+                                    style = Theme.typography.labelMedium,
+                                    color = Theme.colorScheme.tertiary,
+                                    modifier = Modifier.clickableNoRipple(onClick = listener::onToggleNewTopicsExpanded)
+                                )
+                                if (state.isNewTopicsExpanded) {
+                                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        state.newTopicsToCreate.forEach { topic ->
+                                            Text(
+                                                text = "• $topic",
+                                                style = Theme.typography.bodySmall,
+                                                color = Theme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                        state.newLessonsToCreate.forEach { lesson ->
+                                            Text(
+                                                text = "• ${lesson.topicName} — ${formatLessonLabel(lesson.lessonNumber, lesson.lessonTitle)}",
+                                                style = Theme.typography.bodySmall,
+                                                color = Theme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        if (state.invalidCount > 0) {
+                            AppButton(
+                                type = AppButtonType.Secondary,
+                                size = AppButtonSize.Small,
+                                text = stringResource(Res.string.exclude_invalid_rows),
+                                onClick = listener::onClickExcludeInvalidRows,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                    }
+                }
+
+                stickyHeader(key = "filter_chips") {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(Theme.colorScheme.background)
+                            .horizontalScroll(rememberScrollState())
+                            .padding(horizontal = 16.dp, vertical = 6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        ImportQuestionFilter.entries.forEach { filter ->
+                            FilterChip(
+                                selected = state.selectedFilter == filter,
+                                onClick = { listener.onSelectFilter(filter) },
+                                label = {
+                                    Text(
+                                        text = stringResource(filter.toLabelResource()),
+                                        style = Theme.typography.labelMedium,
+                                        color = Theme.colorScheme.onSurface
+                                    )
+                                }
+                            )
+                        }
+                    }
+                }
+
+                if (state.filteredItems.isEmpty()) {
+                    item(key = "empty_state") {
+                        ExamsEmptyState(
+                            message = stringResource(Res.string.no_rows_to_import),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 48.dp),
+                            scrollable = false
+                        )
+                    }
+                } else {
+                    itemsIndexed(
+                        items = state.filteredItems,
+                        key = { index, item -> "${item.rowNumber}_$index" }
+                    ) { _, item ->
+                        Box(modifier = Modifier.padding(horizontal = 16.dp)) {
+                            ImportQuestionPreviewCard(
+                                item = item,
+                                onClickEdit = { listener.onClickEditItem(item) },
+                                onClickRemove = { listener.onClickRemoveItem(item) }
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        if (!state.isUploadingPreview && state.preview != null) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(Theme.colorScheme.surface)
                     .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 if (state.invalidCount > 0) {
                     Text(
                         text = stringResource(Res.string.fix_or_remove_invalid_rows, state.invalidCount),
                         style = Theme.typography.labelSmall,
                         color = Theme.colorScheme.error
-                    )
-                    AppButton(
-                        type = AppButtonType.Secondary,
-                        size = AppButtonSize.Small,
-                        text = stringResource(Res.string.exclude_invalid_rows),
-                        onClick = listener::onClickExcludeInvalidRows,
-                        modifier = Modifier.fillMaxWidth()
                     )
                 } else if (state.items.isEmpty()) {
                     Text(
@@ -298,8 +327,6 @@ private fun AdminImportQuestionsContent(
                     modifier = Modifier.fillMaxWidth()
                 )
             }
-        } else {
-            Spacer(modifier = Modifier.weight(1f))
         }
     }
 

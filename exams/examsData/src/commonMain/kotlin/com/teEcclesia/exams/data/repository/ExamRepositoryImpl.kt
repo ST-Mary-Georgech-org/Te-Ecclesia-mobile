@@ -722,10 +722,12 @@ class ExamRepositoryImpl(
 
     override suspend fun exportManualGradingExcel(
         examId: Long,
-        scope: ManualGradingExportScope
+        scope: ManualGradingExportScope,
+        hideStudentIdentity: Boolean
     ): ByteArray {
         return downloadExcelBytes("/api/v1/exams/admin/$examId/manual-grades/export-excel") {
             parameter("scope", scope.name)
+            parameter("hideStudentIdentity", hideStudentIdentity)
         }
     }
 

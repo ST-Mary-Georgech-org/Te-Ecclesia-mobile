@@ -24,12 +24,17 @@ import com.teEcclesia.designsystem.components.button.AppButtonType
 import com.teEcclesia.designsystem.components.text.Text
 import com.teEcclesia.designsystem.theme.theme.Theme
 import com.teEcclesia.exams.domain.model.ParsedManualGradeImportItem
+import com.teEcclesia.exams.domain.model.QuestionType
+import com.teEcclesia.exams.presentation.audio.ExamAudioState
+import com.teEcclesia.exams.presentation.shared.components.ExamAudioPlayerCard
 import com.teEcclesia.exams.presentation.shared.components.ExamTagBadge
 import com.teEcclesia.exams.presentation.shared.mapper.formatScore
 import org.jetbrains.compose.resources.stringResource
 import teecclesia.designsystem.generated.resources.Res
 import teecclesia.designsystem.generated.resources.edit
 import teecclesia.designsystem.generated.resources.error_manual_grade_duplicate_answer_id
+import teecclesia.designsystem.generated.resources.no_file_uploaded
+import teecclesia.designsystem.generated.resources.open_file
 import teecclesia.designsystem.generated.resources.question_number_label
 import teecclesia.designsystem.generated.resources.remove
 import teecclesia.designsystem.generated.resources.row_number_badge
@@ -42,6 +47,9 @@ fun ManualGradePreviewCard(
     item: ParsedManualGradeImportItem,
     isDuplicateAnswerId: Boolean,
     isValid: Boolean,
+    audioState: ExamAudioState,
+    onClickOpenFile: (String, String?) -> Unit,
+    onToggleAudioUrl: (String, String) -> Unit,
     onClickEdit: () -> Unit,
     onClickRemove: () -> Unit,
     modifier: Modifier = Modifier
@@ -118,10 +126,74 @@ fun ManualGradePreviewCard(
             )
         }
 
-        item.answerPreview?.takeIf { it.isNotBlank() }?.let { answer ->
+        when (item.questionType) {
+            QuestionType.AUDIO_RECORDING -> {
+                Spacer(modifier = Modifier.height(8.dp))
+                val audioUrl = item.fileUrl
+                if (audioUrl.isNullOrBlank()) {
+                    Text(
+                        text = stringResource(Res.string.no_file_uploaded),
+                        style = Theme.typography.bodySmall,
+                        color = Theme.colorScheme.error
+                    )
+                } else {
+                    val audioKey = "import_manual_audio_${item.answerId ?: item.rowNumber}"
+                    ExamAudioPlayerCard(
+                        audioKey = audioKey,
+                        durationSeconds = item.audioDurationSeconds ?: 0,
+                        audioState = audioState,
+                        onTogglePlay = { onToggleAudioUrl(audioKey, audioUrl) }
+                    )
+                }
+            }
+
+            QuestionType.FILE_UPLOAD -> {
+                Spacer(modifier = Modifier.height(8.dp))
+                val fileUrl = item.fileUrl
+                if (fileUrl.isNullOrBlank()) {
+                    Text(
+                        text = stringResource(Res.string.no_file_uploaded),
+                        style = Theme.typography.bodySmall,
+                        color = Theme.colorScheme.error
+                    )
+                } else {
+                    item.fileName?.takeIf { it.isNotBlank() }?.let { fileName ->
+                        Text(
+                            text = fileName,
+                            style = Theme.typography.bodySmall,
+                            color = Theme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                    }
+                    AppButton(
+                        type = AppButtonType.Secondary,
+                        size = AppButtonSize.Small,
+                        text = stringResource(Res.string.open_file),
+                        onClick = { onClickOpenFile(fileUrl, item.fileMimeType) }
+                    )
+                }
+            }
+
+            else -> {
+                item.answerPreview?.takeIf { it.isNotBlank() }?.let { answer ->
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = stringResource(Res.string.student_answer_prefix, answer),
+                        style = Theme.typography.bodySmall,
+                        color = Theme.colorScheme.onSurfaceVariant,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+        }
+
+        item.newFeedback?.takeIf { it.isNotBlank() }?.let { feedback ->
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = stringResource(Res.string.student_answer_prefix, answer),
+                text = feedback,
                 style = Theme.typography.bodySmall,
                 color = Theme.colorScheme.onSurfaceVariant,
                 maxLines = 2,
@@ -196,17 +268,27 @@ private fun ManualGradePreviewCardPreview() {
                 studentCode = "A00001234",
                 studentName = "مينا جورج",
                 questionOrder = 3,
+                questionType = QuestionType.ESSAY,
                 questionText = "اشرح معنى المرد في القداس الإلهي",
                 answerPreview = "إجابة الطالب المقالية هنا...",
+                fileUrl = null,
+                fileName = null,
+                fileMimeType = null,
+                audioDurationSeconds = null,
                 maxPoints = 10.0,
                 currentEarnedPoints = null,
                 newEarnedPoints = 8.5,
+                currentFeedback = null,
+                newFeedback = "إجابة جيدة",
                 valid = true,
                 errors = emptyList(),
                 warnings = emptyList()
             ),
             isDuplicateAnswerId = false,
             isValid = true,
+            audioState = ExamAudioState(),
+            onClickOpenFile = { _, _ -> },
+            onToggleAudioUrl = { _, _ -> },
             onClickEdit = {},
             onClickRemove = {}
         )
