@@ -11,6 +11,7 @@ import com.teEcclesia.exams.api.AdminExamManagersRoute
 import com.teEcclesia.exams.api.AdminExamSubmissionsRoute
 import com.teEcclesia.exams.api.AdminGradeSubmissionRoute
 import com.teEcclesia.exams.api.AdminImportDirectGradesRoute
+import com.teEcclesia.exams.api.AdminImportManualGradesRoute
 import com.teEcclesia.exams.api.AdminImportQuestionsRoute
 import com.teEcclesia.exams.api.AdminLevelExamsRoute
 import com.teEcclesia.exams.api.ExamsFeatureApi
@@ -26,6 +27,7 @@ import com.teEcclesia.exams.presentation.screen.adminExamManagers.AdminExamManag
 import com.teEcclesia.exams.presentation.screen.adminExamSubmissions.AdminExamSubmissionsScreen
 import com.teEcclesia.exams.presentation.screen.adminGradeSubmission.AdminGradeSubmissionScreen
 import com.teEcclesia.exams.presentation.screen.adminImportDirectGrades.AdminImportDirectGradesScreen
+import com.teEcclesia.exams.presentation.screen.adminImportManualGrades.AdminImportManualGradesScreen
 import com.teEcclesia.exams.presentation.screen.adminImportQuestions.AdminImportQuestionsScreen
 import com.teEcclesia.exams.presentation.screen.adminLevelExams.AdminLevelExamsScreen
 import com.teEcclesia.exams.presentation.screen.manageTopics.ManageTopicsScreen
@@ -84,6 +86,12 @@ class ExamsFeatureApiImpl : ExamsFeatureApi {
                     examId = key.examId,
                     examTitle = key.examTitle,
                     maxScore = key.maxScore
+                )
+            }
+            entry<AdminImportManualGradesRoute> { key ->
+                AdminImportManualGradesScreen(
+                    examId = key.examId,
+                    examTitle = key.examTitle
                 )
             }
             entry<AdminImportQuestionsRoute> { key ->

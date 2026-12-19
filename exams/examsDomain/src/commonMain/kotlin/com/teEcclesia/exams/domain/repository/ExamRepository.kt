@@ -25,6 +25,10 @@ import com.teEcclesia.exams.domain.model.GradebookSortOption
 import com.teEcclesia.exams.domain.model.GradebookStudent
 import com.teEcclesia.exams.domain.model.GradebookStudentStatus
 import com.teEcclesia.exams.domain.model.LocalExamDraft
+import com.teEcclesia.exams.domain.model.ManualGradeEntryParam
+import com.teEcclesia.exams.domain.model.ManualGradeImportConfirmResult
+import com.teEcclesia.exams.domain.model.ManualGradeImportPreview
+import com.teEcclesia.exams.domain.model.ManualGradingExportScope
 import com.teEcclesia.exams.domain.model.PublishExamResultsParam
 import com.teEcclesia.exams.domain.model.QuestionDifficulty
 import com.teEcclesia.exams.domain.model.QuestionImportPreview
@@ -205,4 +209,20 @@ interface ExamRepository {
         levelId: Long,
         items: List<ConfirmImportQuestionItemParam>
     ): ConfirmQuestionImportResult
+
+    suspend fun exportManualGradingExcel(
+        examId: Long,
+        scope: ManualGradingExportScope
+    ): ByteArray
+
+    suspend fun previewManualGradesExcelImport(
+        examId: Long,
+        fileBytes: ByteArray,
+        fileName: String
+    ): ManualGradeImportPreview
+
+    suspend fun confirmManualGradesExcelImport(
+        examId: Long,
+        grades: List<ManualGradeEntryParam>
+    ): ManualGradeImportConfirmResult
 }

@@ -1331,4 +1331,18 @@
     <string name="exam_blocked_status">محظور</string>
     <string name="exam_direct_grade_status">امتحان شفوي / تقييم مباشر</string>
     <string name="exam_requires_internet">يتطلب اتصال بالإنترنت لفتح الامتحان</string>
+    <string name="manual_grading_excel_action">تصحيح الأسئلة المقالية بـ Excel</string>
+    <string name="manual_grading_excel_title">تصحيح المقالي بـ Excel</string>
+    <string name="manual_grading_excel_instructions">قم بتصدير شيت الأسئلة المقالية، اكتب الدرجة المستحقة في العمود الأخير بدون تعديل عمود answer_id، ثم أعد رفع الشيت لتطبيق الدرجات تلقائياً. الصفوف الفارغة يتم تجاهلها تلقائياً.</string>
+    <string name="manual_grading_scope_pending">غير المتصحح فقط</string>
+    <string name="manual_grading_scope_all">كل الإجابات</string>
+    <string name="export_manual_grading_sheet">تصدير شيت التصحيح</string>
+    <string name="manual_grading_sheet_exported_successfully">تم تصدير شيت التصحيح بنجاح</string>
+    <string name="failed_to_export_manual_grading_sheet">فشل تصدير شيت التصحيح</string>
+    <string name="manual_grading_unchanged_rows_count">بدون تغيير: %1$d</string>
+    <string name="manual_grades_saved_successfully">تم حفظ %1$d درجة لعدد %2$d تسليم بنجاح</string>
+    <string name="failed_to_save_manual_grades">فشل حفظ درجات التصحيح</string>
+    <string name="error_manual_grade_duplicate_answer_id">معرّف الإجابة مكرر في الملف المرفوع</string>
+    <string name="question_number_label">س %1$d</string>
+    <string name="student_answer_prefix">الإجابة: %1$s</string>
 </resources>

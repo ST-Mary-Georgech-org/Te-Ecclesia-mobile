@@ -73,6 +73,12 @@ data class AdminImportDirectGradesRoute(
 ) : NavKey
 
 @Serializable
+data class AdminImportManualGradesRoute(
+    val examId: Long,
+    val examTitle: String
+) : NavKey
+
+@Serializable
 data class AdminImportQuestionsRoute(
     val levelId: Long,
     val levelName: String

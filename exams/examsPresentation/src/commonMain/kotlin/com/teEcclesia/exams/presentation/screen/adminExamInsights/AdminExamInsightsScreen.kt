@@ -195,6 +195,7 @@ private fun AdminExamInsightsContent(
                         onLoadMore = listener::onLoadMoreSubmissions,
                         onRetry = listener::onRetrySubmissions,
                         onClickSubmission = listener::onClickSubmission,
+                        onClickManualGradingExcel = listener::onClickManualGradingExcel,
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -313,6 +314,7 @@ private fun AdminExamInsightsScreenPreview() {
                 override fun onSelectTab(tab: AdminExamInsightsTab) = Unit
                 override fun onClickExportExcel() = Unit
                 override fun onClickImportDirectGrades() = Unit
+                override fun onClickManualGradingExcel() = Unit
                 override fun onClickOpenSubmissions() = Unit
                 override fun onClickOpenPublishSheet() = Unit
                 override fun onDismissPublishSheet() = Unit

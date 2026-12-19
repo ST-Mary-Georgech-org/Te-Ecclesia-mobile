@@ -7,6 +7,7 @@ import com.teEcclesia.designsystem.utils.getLocalizedErrorMessage
 import com.teEcclesia.exams.api.AdminExamSubmissionsRoute
 import com.teEcclesia.exams.api.AdminGradeSubmissionRoute
 import com.teEcclesia.exams.api.AdminImportDirectGradesRoute
+import com.teEcclesia.exams.api.AdminImportManualGradesRoute
 import com.teEcclesia.exams.domain.model.AdminSubmissionFilterStatus
 import com.teEcclesia.exams.domain.model.AdminSubmissionSummary
 import com.teEcclesia.exams.domain.model.AttemptEntrySource
@@ -321,6 +322,15 @@ class AdminExamInsightsViewModel(
                 examId = examId,
                 examTitle = current.examTitle,
                 maxScore = current.maxScore()
+            )
+        )
+    }
+
+    override fun onClickManualGradingExcel() {
+        navigate(
+            AdminImportManualGradesRoute(
+                examId = examId,
+                examTitle = state.value.examTitle
             )
         )
     }
